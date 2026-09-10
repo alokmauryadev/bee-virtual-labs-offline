@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEE Virtual Laboratory — IIT Kharagpur (Offline Workstation)</title>
+    <link rel="stylesheet" href="_offline_assets/bootstrap-5.3.1.min.css">
+    <style>
+        :root {
+            --bg-void: #06090e;
+            --bg-base: #0a0e17;
+            --bg-surface: #101622;
+            --bg-surface-elevated: #161e2e;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --border-highlight: rgba(56, 189, 248, 0.25);
+            --accent-cyan: #38bdf8;
+            --accent-teal: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-purple: #a855f7;
+            --accent-rose: #f43f5e;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: -1px -1px;
+        }
+
+        /* Top Technical Status Bar */
+        .hud-bar {
+            background: rgba(10, 14, 23, 0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.65rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .hud-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .hud-badge-online {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .hud-led {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: blink 2.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .hud-stat-item strong {
+            color: var(--text-secondary);
+        }
+
+        /* Hero Banner with Oscilloscope Wave Canvas */
+        .hero-section {
+            position: relative;
+            padding: 3.5rem 2rem 2.5rem 2rem;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-subtle);
+            background: linear-gradient(180deg, rgba(16, 22, 34, 0.6) 0%, rgba(6, 9, 14, 0.95) 100%);
+        }
+
+        .scope-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.28;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .dept-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 0.35rem 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 4vw, 2.9rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            color: #ffffff;
+            margin-bottom: 0.8rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            max-width: 780px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        /* Controls: Filter chips + Search bar */
+        .controls-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        .filter-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-mono);
+        }
+
+        .filter-btn:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            background: var(--bg-surface-elevated);
+        }
+
+        .filter-btn.active {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .search-box-wrap {
+            position: relative;
+            min-width: 320px;
+            flex: 1;
+            max-width: 440px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.65rem 1rem 0.65rem 2.6rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+            font-family: var(--font-sans);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+            background: var(--bg-surface-elevated);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon-svg {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-shortcut-hint {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        /* Laboratory Rack Cards Grid */
+        .workbench-grid {
+            max-width: 1280px;
+            margin: 2.5rem auto 4rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .lab-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+            position: relative;
+        }
+
+        .lab-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--card-accent, var(--accent-cyan));
+            opacity: 0.6;
+            transition: opacity 0.2s ease, width 0.2s ease;
+        }
+
+        .lab-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-highlight);
+            box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.65), 0 0 20px -5px rgba(56, 189, 248, 0.15);
+        }
+
+        .lab-card:hover::before {
+            opacity: 1;
+            width: 4px;
+        }
+
+        /* Top Module Header */
+        .card-topbar {
+            padding: 1rem 1.25rem 0.6rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+        }
+
+        .mod-code {
+            color: var(--card-accent, var(--accent-cyan));
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .mod-category {
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Schematic Diagram Window */
+        .schematic-window {
+            background: rgba(6, 9, 14, 0.85);
+            margin: 0.9rem 1.25rem 0.5rem 1.25rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .schematic-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 14px 14px;
+            opacity: 0.35;
+        }
+
+        .schematic-svg {
+            position: relative;
+            z-index: 2;
+            width: 82%;
+            height: 80%;
+            transition: transform 0.3s ease;
+        }
+
+        .lab-card:hover .schematic-svg {
+            transform: scale(1.04);
+        }
+
+        /* Card Body */
+        .card-main {
+            padding: 0.85rem 1.25rem 1.25rem 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title-text {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+            letter-spacing: -0.015em;
+        }
+
+        .card-description {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.52;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        /* Scientific Equation Chip */
+        .formula-chip {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 0.4rem 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+        }
+
+        .formula-chip span.label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .formula-chip span.eq {
+            color: var(--card-accent, var(--accent-cyan));
+            font-weight: 600;
+        }
+
+        /* Equipment tags */
+        .apparatus-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .app-tag {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+        }
+
+        /* Card Action Buttons */
+        .card-action-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.65rem;
+            margin-top: auto;
+            padding-top: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-workbench {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--card-accent, var(--accent-cyan));
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.6rem 0.9rem;
+            border-radius: 6px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-workbench:hover {
+            background: var(--card-accent, var(--accent-cyan));
+            color: #06090e;
+            font-weight: 700;
+            box-shadow: 0 0 16px var(--card-accent, var(--accent-cyan));
+        }
+
+        .btn-manual {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            padding: 0.6rem 0.85rem;
+            border-radius: 6px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-manual:hover {
+            background: rgba(255, 255, 255, 0.09);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Empty search state */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            display: none;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Industrial Footer */
+        footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            padding: 2rem 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .kbd-key {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            color: #cbd5e1;
+            font-size: 0.72rem;
+        }
+
+        @media (max-width: 768px) {
+            .workbench-grid {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            .hud-bar {
+                padding: 0.6rem 1rem;
+            }
+            .hud-right {
+                display: none;
+            }
+            .search-box-wrap {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Heads-Up Display (HUD) Hardware Status -->
+    <header class="hud-bar">
+        <div class="hud-left">
+            <div class="hud-brand">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>VLAB // IIT KHARAGPUR</span>
+            </div>
+            <div class="hud-badge hud-badge-online">
+                <span class="hud-led"></span>
+                <span>AIR-GAPPED OFFLINE MODE</span>
+            </div>
+        </div>
+        <div class="hud-right">
+            <span class="hud-stat-item">PORT: <strong>8000</strong></span>
+            <span class="hud-stat-item">MODULES: <strong id="activeCount">09 / 09</strong></span>
+            <span class="hud-stat-item">LATENCY: <strong>0.1 ms</strong></span>
+        </div>
+    </header>
+
+    <!-- Hero Section with Oscilloscope Canvas -->
+    <section class="hero-section">
+        <canvas id="scopeCanvas" class="scope-canvas"></canvas>
+        <div class="hero-content">
+            <div class="dept-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                Basic Electronics & Electrical Engineering — Laboratory Workstation
+            </div>
+            <h1 class="hero-title">Virtual Simulation Suite (1 to 9)</h1>
+            <p class="hero-subtitle">
+                Autonomous, offline-first engineering apparatus environment developed for classroom and laboratory simulations. All 9 curriculum modules with full interactive circuit breadboards, curve tracers, and oscilloscopes.
+            </p>
+
+            <!-- Controls -->
+            <div class="controls-wrapper">
+                <div class="filter-nav" id="filterGroup">
+                    <button class="filter-btn active" data-filter="all">All Modules (9)</button>
+                    <button class="filter-btn" data-filter="passive">Passive R-L-C (01-03)</button>
+                    <button class="filter-btn" data-filter="laws">Circuit Laws (04)</button>
+                    <button class="filter-btn" data-filter="diodes">Diodes (05)</button>
+                    <button class="filter-btn" data-filter="rectifiers">Rectifiers (06-08)</button>
+                    <button class="filter-btn" data-filter="regulation">Regulation (09)</button>
+                </div>
+
+                <div class="search-box-wrap">
+                    <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Filter by keyword, component, or law..." autocomplete="off">
+                    <span class="search-shortcut-hint">/</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lab Modules Grid -->
+    <main class="workbench-grid" id="modulesContainer">
+
+        <!-- Module 1: Resistor -->
+        <article class="lab-card" data-category="passive" data-keywords="resistor resistance color code tolerance multiplier ohms 4-band 5-band" style="--card-accent: #38bdf8;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-01
+                </span>
+                <span class="mod-category">Passive Components</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Resistor Schematic SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="15" y1="35" x2="60" y2="35" stroke="#94a3b8"/>
+                    <!-- Resistor Body -->
+                    <rect x="60" y="16" width="140" height="38" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+                    <!-- Color bands -->
+                    <rect x="85" y="16" width="10" height="38" fill="#f59e0b" stroke="none"/>
+                    <rect x="105" y="16" width="10" height="38" fill="#ef4444" stroke="none"/>
+                    <rect x="125" y="16" width="10" height="38" fill="#10b981" stroke="none"/>
+                    <rect x="160" y="16" width="10" height="38" fill="#e2e8f0" stroke="none"/>
+                    <line x1="200" y1="35" x2="245" y2="35" stroke="#94a3b8"/>
+                    <!-- Small probe dots -->
+                    <circle cx="15" cy="35" r="3.5" fill="#38bdf8"/>
+                    <circle cx="245" cy="35" r="3.5" fill="#38bdf8"/>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Familiarisation with Resistor</h2>
+                <p class="card-description">
+                    Interactive chromatic resistor decoding workbench. Calculate resistance, evaluate precision multipliers, and test 4-band and 5-band tolerance bands in real-time.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">R = (10A + B) × 10ᶜ ± Tol%</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Color Code Bands</span>
+                    <span class="app-tag">Multiplier Table</span>
+                    <span class="app-tag">Ohmic Verification</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-1-resistor/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-1-resistor/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 2: Capacitor -->
+        <article class="lab-card" data-category="passive" data-keywords="capacitor capacitance dielectric charge farads electrostatic plates" style="--card-accent: #06b6d4;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-02
+                </span>
+                <span class="mod-category">Passive Components</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Capacitor Schematic SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="25" y1="35" x2="115" y2="35" stroke="#94a3b8"/>
+                    <!-- Parallel Plates -->
+                    <line x1="115" y1="12" x2="115" y2="58" stroke="#06b6d4" stroke-width="4"/>
+                    <line x1="145" y1="12" x2="145" y2="58" stroke="#06b6d4" stroke-width="4"/>
+                    <line x1="145" y1="35" x2="235" y2="35" stroke="#94a3b8"/>
+                    <!-- Dielectric field lines -->
+                    <line x1="123" y1="22" x2="137" y2="22" stroke="#38bdf8" stroke-dasharray="2 2" stroke-width="1.5"/>
+                    <line x1="123" y1="35" x2="137" y2="35" stroke="#38bdf8" stroke-dasharray="2 2" stroke-width="1.5"/>
+                    <line x1="123" y1="48" x2="137" y2="48" stroke="#38bdf8" stroke-dasharray="2 2" stroke-width="1.5"/>
+                    <circle cx="25" cy="35" r="3.5" fill="#06b6d4"/>
+                    <circle cx="235" cy="35" r="3.5" fill="#06b6d4"/>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Familiarisation with Capacitor</h2>
+                <p class="card-description">
+                    Investigation of electrostatic charge retention, dielectric polarization constants ($\varepsilon_r$), plate geometry relations, and capacitor marking conventions.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">C = (ε₀ · εᵣ · A) / d</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Electrolytic / Ceramic</span>
+                    <span class="app-tag">Dielectric Media</span>
+                    <span class="app-tag">Energy Storage</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-2-capacitor/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-2-capacitor/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 3: Inductor -->
+        <article class="lab-card" data-category="passive" data-keywords="inductor inductance coil magnetic flux henrys lenz self mutual" style="--card-accent: #10b981;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-03
+                </span>
+                <span class="mod-category">Passive Components</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Inductor Coil Schematic SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="25" y1="42" x2="65" y2="42" stroke="#94a3b8"/>
+                    <!-- Coils -->
+                    <path d="M 65 42 A 16 16 0 0 1 97 42 A 16 16 0 0 1 129 42 A 16 16 0 0 1 161 42 A 16 16 0 0 1 193 42" stroke="#10b981" stroke-width="3" fill="none"/>
+                    <line x1="193" y1="42" x2="235" y2="42" stroke="#94a3b8"/>
+                    <!-- Magnetic Core Line -->
+                    <line x1="75" y1="16" x2="183" y2="16" stroke="#10b981" stroke-dasharray="4 3" stroke-width="2"/>
+                    <circle cx="25" cy="42" r="3.5" fill="#10b981"/>
+                    <circle cx="235" cy="42" r="3.5" fill="#10b981"/>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Familiarisation with Inductor</h2>
+                <p class="card-description">
+                    Study of electromagnetic inductance, magnetic flux linkage, core permeability effects, and transient response based on Faraday's and Lenz's laws.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">v(t) = L · (di / dt)</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Toroid / Solenoid</span>
+                    <span class="app-tag">Core Permeability</span>
+                    <span class="app-tag">Inductive Reactance</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-3-inductor/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-3-inductor/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 4: Ohm's Law -->
+        <article class="lab-card" data-category="laws" data-keywords="ohm law v=ir series parallel non-ohmic resistance volt ampere" style="--card-accent: #f59e0b;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-04
+                </span>
+                <span class="mod-category">Circuit Theorems</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Ohm's Law V-I Graph & Loop SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round">
+                    <!-- Graph axes -->
+                    <line x1="35" y1="58" x2="140" y2="58" stroke="#94a3b8"/>
+                    <line x1="35" y1="58" x2="35" y2="12" stroke="#94a3b8"/>
+                    <!-- Linear slope V/I -->
+                    <line x1="35" y1="58" x2="130" y2="18" stroke="#f59e0b" stroke-width="3"/>
+                    <text x="135" y="62" fill="#94a3b8" font-size="10" font-family="monospace">I</text>
+                    <text x="32" y="10" fill="#94a3b8" font-size="10" font-family="monospace">V</text>
+                    <!-- Meter icons -->
+                    <circle cx="195" cy="35" r="18" stroke="#f59e0b" stroke-width="2" fill="#1e293b"/>
+                    <text x="189" y="41" fill="#f59e0b" font-weight="bold" font-size="14" font-family="monospace">Ω</text>
+                    <line x1="165" y1="35" x2="177" y2="35" stroke="#94a3b8"/>
+                    <line x1="213" y1="35" x2="230" y2="35" stroke="#94a3b8"/>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Verification of Ohm's Law</h2>
+                <p class="card-description">
+                    Full experimental suite containing 7 modules: series circuit verification, parallel combinations, interactive wire-draw circuits, and non-ohmic device verification.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">V = I × R  (Slope = dV/dI)</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">7 Sub-Simulators</span>
+                    <span class="app-tag">Series / Parallel</span>
+                    <span class="app-tag">Real-time V-I Plot</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-4-ohm-law/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-4-ohm-law/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 5: Diode VI Characteristics -->
+        <article class="lab-card" data-category="diodes" data-keywords="diode semiconductor forward bias reverse knee breakdown silicon germanium" style="--card-accent: #a855f7;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-05
+                </span>
+                <span class="mod-category">Semiconductors</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Diode Symbol & Knee Curve SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="25" y1="35" x2="80" y2="35" stroke="#94a3b8"/>
+                    <!-- Diode Symbol -->
+                    <polygon points="80,18 80,52 110,35" fill="#a855f7" stroke="#a855f7"/>
+                    <line x1="110" y1="18" x2="110" y2="52" stroke="#a855f7" stroke-width="3.5"/>
+                    <line x1="110" y1="35" x2="145" y2="35" stroke="#94a3b8"/>
+                    <!-- Knee curve -->
+                    <path d="M 170 54 L 205 54 Q 215 54 220 30 L 225 15" stroke="#a855f7" stroke-width="2.5" fill="none"/>
+                    <circle cx="216" cy="42" r="3" fill="#a855f7"/>
+                    <text x="180" y="24" fill="#94a3b8" font-size="9" font-family="monospace">Vγ ≈ 0.7V</text>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">VI Characteristics of Diode</h2>
+                <p class="card-description">
+                    Characterize P-N junction diodes under forward and reverse bias. Measure barrier potential, knee threshold ($V_\gamma = 0.7\text{V}$ Si), and reverse saturation current ($I_0$).
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">I = I₀ · [e^(qV / ηkT) - 1]</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Forward / Reverse</span>
+                    <span class="app-tag">Silicon / Germanium</span>
+                    <span class="app-tag">Curve Tracer</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-5-diode-characteristics/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-5-diode-characteristics/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 6: Half Wave Rectification -->
+        <article class="lab-card" data-category="rectifiers" data-keywords="half wave rectification rectifier ac dc conversion ripple factor diode" style="--card-accent: #38bdf8;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-06
+                </span>
+                <span class="mod-category">Power Electronics</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Half Wave Output Waveform SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="20" y1="48" x2="240" y2="48" stroke="#64748b" stroke-dasharray="3 3"/>
+                    <!-- Half wave: positive hump, flat zero, positive hump, flat zero -->
+                    <path d="M 30 48 Q 50 12 70 48 L 110 48 Q 130 12 150 48 L 190 48 Q 210 12 230 48" stroke="#38bdf8" stroke-width="2.8" fill="none"/>
+                    <text x="35" y="24" fill="#38bdf8" font-size="10" font-family="monospace">V_m</text>
+                    <text x="80" y="62" fill="#64748b" font-size="9" font-family="monospace">0 (Blocked)</text>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Half Wave Rectification</h2>
+                <p class="card-description">
+                    Single-diode AC sinusoidal to pulsating DC converter. Measure DC output voltage, examine peak inverse voltage ($V_{\text{PIV}} = V_m$), and quantify ripple factor ($\gamma = 1.21$).
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">V_dc = V_m / π  (Ripple γ = 1.21)</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Dual-Trace CRO</span>
+                    <span class="app-tag">AC Input Source</span>
+                    <span class="app-tag">Load Resistor R_L</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-6-half-wave-rectification/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-6-half-wave-rectification/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 7: Full Wave Rectification -->
+        <article class="lab-card" data-category="rectifiers" data-keywords="full wave bridge rectifier center tapped efficiency dual trace ac dc" style="--card-accent: #10b981;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-07
+                </span>
+                <span class="mod-category">Power Electronics</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Full Wave Waveform SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="20" y1="52" x2="240" y2="52" stroke="#64748b" stroke-dasharray="3 3"/>
+                    <!-- Continuous positive humps -->
+                    <path d="M 25 52 Q 45 16 65 52 Q 85 16 105 52 Q 125 16 145 52 Q 165 16 185 52 Q 205 16 225 52" stroke="#10b981" stroke-width="2.8" fill="none"/>
+                    <text x="35" y="24" fill="#10b981" font-size="10" font-family="monospace">2·V_m/π</text>
+                    <text x="180" y="64" fill="#64748b" font-size="9" font-family="monospace">η = 81.2%</text>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Full Wave Rectification</h2>
+                <p class="card-description">
+                    Double-conduction bridge rectification architecture. Doubles rectification efficiency to $81.2\%$ and reduces ripple factor to $0.482$ with both AC half-cycles utilized.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">V_dc = 2V_m / π  (Ripple γ = 0.48)</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Bridge Topology</span>
+                    <span class="app-tag">Dual Half-Cycle</span>
+                    <span class="app-tag">81.2% Efficiency</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-7-full-wave-rectification/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-7-full-wave-rectification/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 8: Capacitative Rectification -->
+        <article class="lab-card" data-category="rectifiers" data-keywords="capacitative filter capacitor ripple smoothing dc discharge tau" style="--card-accent: #f59e0b;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-08
+                </span>
+                <span class="mod-category">Filter Circuits</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Filter Ripple Smoothed Waveform SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="20" y1="52" x2="240" y2="52" stroke="#64748b" stroke-dasharray="3 3"/>
+                    <!-- Smoothed capacitor charge-discharge curve -->
+                    <path d="M 25 36 L 50 18 L 85 36 L 110 18 L 145 36 L 170 18 L 205 36 L 230 18" stroke="#f59e0b" stroke-width="2.8" fill="none"/>
+                    <text x="30" y="14" fill="#f59e0b" font-size="10" font-family="monospace">V_ripple</text>
+                    <text x="160" y="64" fill="#64748b" font-size="9" font-family="monospace">DC Smoothed</text>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Capacitative Rectification</h2>
+                <p class="card-description">
+                    Investigation of shunt capacitor filter networks. Observe exponential RC discharge slopes, quantify peak-to-peak ripple reduction, and calculate effective filter regulation.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">V_r(p-p) = I_dc / (2f · C)</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Shunt Capacitor</span>
+                    <span class="app-tag">Time Constant RC</span>
+                    <span class="app-tag">Ripple Reduction</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-8-capacitative-rectification/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-8-capacitative-rectification/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Module 9: Zener Diode Regulator -->
+        <article class="lab-card" data-category="regulation" data-keywords="zener diode voltage regulator line load breakdown avalanche constant" style="--card-accent: #f43f5e;">
+            <div class="card-topbar">
+                <span class="mod-code">
+                    <span style="font-size: 0.95rem;">⏚</span> MOD-09
+                </span>
+                <span class="mod-category">Voltage Regulation</span>
+            </div>
+            <div class="schematic-window">
+                <div class="schematic-grid-bg"></div>
+                <!-- Zener Diode Symbol SVG -->
+                <svg class="schematic-svg" viewBox="0 0 260 70" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="30" y1="35" x2="100" y2="35" stroke="#94a3b8"/>
+                    <!-- Zener symbol -->
+                    <polygon points="100,18 100,52 130,35" fill="#f43f5e" stroke="#f43f5e"/>
+                    <!-- Zener bent cathode bar -->
+                    <path d="M 125 18 L 130 18 L 130 52 L 135 52" stroke="#f43f5e" stroke-width="3.5" fill="none"/>
+                    <line x1="130" y1="35" x2="200" y2="35" stroke="#94a3b8"/>
+                    <circle cx="30" cy="35" r="3.5" fill="#f43f5e"/>
+                    <circle cx="200" cy="35" r="3.5" fill="#f43f5e"/>
+                    <text x="145" y="24" fill="#f43f5e" font-size="10" font-family="monospace">V_Z = Const</text>
+                </svg>
+            </div>
+            <div class="card-main">
+                <h2 class="card-title-text">Zener Diode - Voltage Regulator</h2>
+                <p class="card-description">
+                    Exploration of reverse avalanche breakdown physics. Evaluate line regulation across varying input voltages and load regulation across diverse load resistances $R_L$.
+                </p>
+                <div class="formula-chip">
+                    <span class="label">Governing Formula</span>
+                    <span class="eq">V_out = V_Z  (when I_Z > I_Z(min))</span>
+                </div>
+                <div class="apparatus-tags">
+                    <span class="app-tag">Line Regulation</span>
+                    <span class="app-tag">Load Regulation</span>
+                    <span class="app-tag">Zener Breakdown</span>
+                </div>
+                <div class="card-action-row">
+                    <a href="./exp-9-zener-voltage-regulator/simulation.html" class="btn-workbench">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Launch Workbench
+                    </a>
+                    <a href="./exp-9-zener-voltage-regulator/index.html" class="btn-manual">Theory & Manual</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Empty Filter State -->
+        <div id="emptySearchState" class="empty-state">
+            <h3>No matching laboratory experiments found</h3>
+            <p>Try searching by component name (e.g. "diode", "resistor"), theorem, or click "All Modules".</p>
+        </div>
+
+    </main>
+
+    <!-- Engineering Footer -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-left">
+                <span style="color: #fff; font-weight: 600;">VIRTUAL LABORATORIES (BEE MODULES 01-09)</span>
+                <span>Indian Institute of Technology Kharagpur // Ministry of Education Initiative</span>
+            </div>
+            <div class="footer-right">
+                <span>SHORTCUTS: <span class="kbd-key">/</span> TO SEARCH &nbsp; <span class="kbd-key">ESC</span> TO CLEAR</span>
+                <span>RUNNER: <span style="color: #38bdf8;">launch.bat</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Canvas Oscilloscope and Filtering Script -->
+    <script>
+        // --- 1. Dual-Channel Oscilloscope Simulation Background Canvas ---
+        (function() {
+            const canvas = document.getElementById('scopeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let phase = 0;
+
+            function resize() {
+                width = canvas.width = canvas.offsetWidth;
+                height = canvas.height = canvas.offsetHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Scope Reticle / Grid
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+                ctx.lineWidth = 1;
+                const gridSize = 40;
+                for (let x = 0; x < width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                // Channel 1: Primary Sine Wave (Electric Cyan)
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.lineWidth = 2.2;
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 8;
+                for (let x = 0; x < width; x += 3) {
+                    const y = (height * 0.45) + Math.sin((x * 0.015) + phase) * (height * 0.22);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Channel 2: Rectified Phase Wave (Phosphor Green)
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+                ctx.lineWidth = 1.8;
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 6;
+                for (let x = 0; x < width; x += 3) {
+                    const rawSin = Math.sin((x * 0.015) + phase + 1.2);
+                    // Full-wave rectified representation
+                    const y = (height * 0.55) + Math.abs(rawSin) * (height * 0.18);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                phase -= 0.025;
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+
+        // --- 2. Live Keyword Search & Dynamic Filter Logic ---
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.lab-card');
+        const emptyState = document.getElementById('emptySearchState');
+        const activeCountEl = document.getElementById('activeCount');
+
+        let currentFilter = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+                const cardText = card.innerText.toLowerCase();
+
+                const matchesCategory = (currentFilter === 'all' || category === currentFilter);
+                const matchesQuery = (!query || keywords.includes(query) || cardText.includes(query));
+
+                if (matchesCategory && matchesQuery) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (visibleCount === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            if (activeCountEl) {
+                activeCountEl.textContent = (visibleCount < 10 ? '0' + visibleCount : visibleCount) + ' / 09';
+            }
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                applyFilters();
+            });
+        });
+
+        // Keyboard navigation helper
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchInput) {
+                e.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            } else if (e.key === 'Escape') {
+                if (searchInput.value) {
+                    searchInput.value = '';
+                    applyFilters();
+                } else {
+                    searchInput.blur();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
