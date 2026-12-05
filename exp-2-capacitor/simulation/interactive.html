@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exp 02: Familiarisation with Capacitor — Interactive Studio</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --emerald:#10b981; --amber:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:18px; line-height:1.45; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:16px; }
+  h1 { font-size:1.25rem; color:#fff; }
+  .sub { font-size:0.82rem; color:var(--muted); }
+  .btn-row { display:flex; flex-wrap:wrap; gap:8px; }
+  .btn { border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover { border-color:var(--accent); color:#fff; }
+  .btn.primary { background:#0284c7; border-color:#0284c7; color:#fff; }
+  .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
+  .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media(max-width:920px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .panel h2 { font-size:0.95rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:12px; }
+  .ctrl { margin-bottom:12px; }
+  .ctrl label { display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px; color:#cbd5e1; }
+  .ctrl input[type=range], .ctrl select { width:100%; accent-color:var(--accent); }
+  select { background:#0f172a; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:6px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; }
+  .kpi .lbl { font-size:0.72rem; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:1.05rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
+  canvas { width:100%; background:#050a08; border:1px solid var(--border); border-radius:8px; display:block; }
+  .warn { margin-top:10px; padding:8px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; display:none; }
+  .warn.show { display:block; background:rgba(239,68,68,0.16); border:1px solid #ef4444; color:#fca5a5; }
+  .ok-banner { margin-top:10px; padding:8px 12px; border-radius:8px; font-size:0.82rem; background:rgba(16,185,129,0.12); border:1px solid #10b981; color:#6ee7b7; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:8px; }
+  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; }
+  th { background:#0f172a; color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Practical 02: Familiarisation with Capacitor (RC Charge, Energy &amp; Reactance)</h1>
+      <div class="sub">Interactive Parallel-Plate Geometry, RC Charging/Discharging Scope &amp; AC Capacitive Reactance</div>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="index.html">&larr; VLab Notice</a>
+      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt" target="_blank">Open in Falstad</a>
+      <button class="btn primary" id="btn-mode-toggle">Switch: Discharge Mode</button>
+      <button class="btn emerald" id="btn-record">+ Record Reading</button>
+      <button class="btn" id="btn-preset">Auto-Fill 4 Readings</button>
+      <button class="btn" id="btn-clear">Clear Table</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>1. Capacitor Construction &amp; Circuit Controls</h2>
+      <div class="ctrl">
+        <label><span>Dielectric Material (&epsilon;<sub>r</sub>)</span><strong id="lbl-diel">Mica (&epsilon;<sub>r</sub> = 6.0)</strong></label>
+        <select id="sel-diel">
+          <option value="1.0|25">Air (&epsilon;r = 1.0, Vmax = 25 V)</option>
+          <option value="3.5|50">Paper (&epsilon;r = 3.5, Vmax = 50 V)</option>
+          <option value="6.0|100" selected>Mica (&epsilon;r = 6.0, Vmax = 100 V)</option>
+          <option value="80|25">Electrolytic Al2O3 (&epsilon;r = 80, Vmax = 25 V)</option>
+          <option value="2000|50">Ceramic BaTiO3 (&epsilon;r = 2000, Vmax = 50 V)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Plate Area Multiplier (A)</span><strong id="lbl-area">1.0 &times; 10<sup>&minus;2</sup> m<sup>2</sup></strong></label>
+        <input type="range" id="sl-area" min="0.5" max="5" step="0.5" value="1">
+      </div>
+      <div class="ctrl">
+        <label><span>Plate Separation (d)</span><strong id="lbl-dist">0.10 mm</strong></label>
+        <input type="range" id="sl-dist" min="0.05" max="0.5" step="0.05" value="0.1">
+      </div>
+      <div class="ctrl">
+        <label><span>Circuit Capacitance Override (C for RC Scope)</span><strong id="lbl-cap">100 &mu;F</strong></label>
+        <input type="range" id="sl-cap" min="10" max="470" step="10" value="100">
+      </div>
+      <div class="ctrl">
+        <label><span>Series Resistance (R)</span><strong id="lbl-res">1.0 k&Omega;</strong></label>
+        <input type="range" id="sl-res" min="0.5" max="10" step="0.5" value="1">
+      </div>
+      <div class="ctrl">
+        <label><span>Supply Voltage (V<sub>S</sub>)</span><strong id="lbl-vs">12 V</strong></label>
+        <input type="range" id="sl-vs" min="2" max="60" step="1" value="12">
+      </div>
+      <div class="ctrl">
+        <label><span>AC Test Frequency (f for X<sub>C</sub>)</span><strong id="lbl-freq">50 Hz</strong></label>
+        <input type="range" id="sl-freq" min="50" max="2000" step="50" value="50">
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Parallel Plate C<sub>geom</sub></div><div class="val" id="k-cgeom">5.31 nF</div></div>
+        <div class="kpi"><div class="lbl">Time Constant &tau; = RC</div><div class="val" id="k-tau">100.0 ms</div></div>
+        <div class="kpi"><div class="lbl">Stored Energy &frac12;CV&sup2;</div><div class="val" id="k-energy">7.20 mJ</div></div>
+        <div class="kpi"><div class="lbl">Total Charge Q = CV</div><div class="val" id="k-q">1.20 mC</div></div>
+        <div class="kpi"><div class="lbl">Reactance X<sub>C</sub> = 1/(2&pi;fC)</div><div class="val" id="k-xc">31.83 &Omega;</div></div>
+        <div class="kpi"><div class="lbl">V<sub>C</sub> at t = 1&tau; (63.2%)</div><div class="val" id="k-vtau">7.58 V</div></div>
+      </div>
+      <div class="warn" id="warn-wv">WARNING: Supply Voltage V_S exceeds Capacitor Working Voltage V_max! Dielectric breakdown risk!</div>
+      <div class="ok-banner" id="ok-wv">Safe operating margin: V_S is within working voltage limit (recommended &le; 2/3 V_max).</div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Live Capacitor Dielectric &amp; RC Transient Scope</h2>
+      <canvas id="geom-canvas" width="560" height="165" style="margin-bottom:12px;"></canvas>
+      <canvas id="scope-canvas" width="560" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Observation Table — RC Time Constant, Energy &amp; Reactance</h2>
+    <table id="obs-tbl">
+      <thead>
+        <tr>
+          <th>S.No</th><th>Mode</th><th>V<sub>S</sub> (V)</th><th>R (k&Omega;)</th><th>C (&mu;F)</th>
+          <th>&tau; = RC (ms)</th><th>V<sub>C</sub>(t=&tau;) (V)</th><th>Energy &frac12;CV&sup2; (mJ)</th><th>X<sub>C</sub> at f (&Omega;)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let charging = true;
+const rows = [];
+
+function getState() {
+  const [er, vmax] = $('sel-diel').value.split('|').map(Number);
+  const area = parseFloat($('sl-area').value) * 1e-2;
+  const dist = parseFloat($('sl-dist').value) * 1e-3;
+  const cGeom = 8.854e-12 * er * area / dist;
+  const capUf = parseFloat($('sl-cap').value);
+  const capF = capUf * 1e-6;
+  const resK = parseFloat($('sl-res').value);
+  const resOhm = resK * 1000;
+  const vs = parseFloat($('sl-vs').value);
+  const freq = parseFloat($('sl-freq').value);
+  const tauMs = resOhm * capF * 1000;
+  const energyMj = 0.5 * capF * vs * vs * 1000;
+  const qMc = capF * vs * 1000;
+  const xc = 1 / (2 * Math.PI * freq * capF);
+  const vTau = charging ? vs * (1 - Math.exp(-1)) : vs * Math.exp(-1);
+  return { er, vmax, area, dist, cGeom, capUf, capF, resK, resOhm, vs, freq, tauMs, energyMj, qMc, xc, vTau };
+}
+
+function formatCap(f) {
+  if (f >= 1e-6) return (f * 1e6).toFixed(2) + ' µF';
+  if (f >= 1e-9) return (f * 1e9).toFixed(2) + ' nF';
+  return (f * 1e12).toFixed(1) + ' pF';
+}
+
+function drawGeometry(s) {
+  const cv = $('geom-canvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const gap = 24 + (s.dist * 1000) * 120;
+  const plateH = 55 + (s.area * 100) * 10;
+  // wires
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(60, cy); ctx.lineTo(cx - gap / 2, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + gap / 2, cy); ctx.lineTo(cv.width - 60, cy); ctx.stroke();
+  // dielectric block
+  ctx.fillStyle = s.vs > s.vmax ? 'rgba(239,68,68,0.35)' : 'rgba(56,189,248,0.22)';
+  ctx.fillRect(cx - gap / 2 + 6, cy - plateH / 2 + 4, gap - 12, plateH - 8);
+  // plates
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(cx - gap / 2 - 4, cy - plateH / 2, 10, plateH);
+  ctx.fillRect(cx + gap / 2 - 6, cy - plateH / 2, 10, plateH);
+  // charges
+  ctx.font = 'bold 13px Consolas'; ctx.fillStyle = '#f87171';
+  ctx.fillText('+Q', cx - gap / 2 - 28, cy - plateH / 2 + 12);
+  ctx.fillStyle = '#60a5fa';
+  ctx.fillText('−Q', cx + gap / 2 + 10, cy - plateH / 2 + 12);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '12px Segoe UI';
+  ctx.fillText(`C = ε₀εrA/d = ${formatCap(s.cGeom)} | Vmax = ${s.vmax}V`, 16, 20);
+  ctx.fillText(`Stored Energy E = ½CV² = ${s.energyMj.toFixed(2)} mJ`, 16, 152);
+}
+
+function drawScope(s) {
+  const cv = $('scope-canvas'), ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  // grid
+  ctx.strokeStyle = 'rgba(16,185,129,0.14)'; ctx.lineWidth = 1;
+  for (let x = 45; x < w - 15; x += 50) { ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, h - 28); ctx.stroke(); }
+  for (let y = 20; y < h - 28; y += 40) { ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(w - 15, y); ctx.stroke(); }
+  // axes
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(45, 15); ctx.lineTo(45, h - 28); ctx.lineTo(w - 15, h - 28); ctx.stroke();
+  // Vs dashed ref
+  const plotW = w - 65, plotH = h - 50, baseY = h - 28;
+  ctx.setLineDash([5, 5]); ctx.strokeStyle = '#94a3b8';
+  const yVs = baseY - plotH;
+  ctx.beginPath(); ctx.moveTo(45, yVs); ctx.lineTo(w - 15, yVs); ctx.stroke();
+  ctx.setLineDash([]);
+  // Vc(t) curve over 0..5*tau
+  ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const tNorm = (i / 200) * 5;
+    const vNorm = charging ? (1 - Math.exp(-tNorm)) : Math.exp(-tNorm);
+    const x = 45 + (i / 200) * plotW;
+    const y = baseY - vNorm * plotH;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // 1-tau marker
+  const xTau = 45 + (1 / 5) * plotW;
+  const yTau = baseY - (charging ? 0.6321 : 0.3679) * plotH;
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(xTau, yTau, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '12px Consolas'; ctx.fillStyle = '#fbbf24';
+  ctx.fillText(`t = 1τ (${s.tauMs.toFixed(1)} ms) -> ${s.vTau.toFixed(2)} V`, xTau + 10, yTau + 4);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText(charging ? `RC Charging: Vc(t) = Vs(1 - e^-t/RC)` : `RC Discharging: Vc(t) = Vs·e^-t/RC`, 55, 32);
+  ctx.fillText('0', 34, baseY + 14);
+  ctx.fillText(`${s.vs}V`, 12, yVs + 5);
+  ctx.fillText(`5τ (${(5 * s.tauMs).toFixed(0)} ms)`, w - 105, baseY + 16);
+}
+
+function update() {
+  const s = getState();
+  $('lbl-diel').textContent = `${$('sel-diel').selectedOptions[0].text.split(' (')[0]} (εr = ${s.er})`;
+  $('lbl-area').innerHTML = `${$('sl-area').value} &times; 10<sup>&minus;2</sup> m<sup>2</sup>`;
+  $('lbl-dist').textContent = `${parseFloat($('sl-dist').value).toFixed(2)} mm`;
+  $('lbl-cap').textContent = `${s.capUf} µF`;
+  $('lbl-res').textContent = `${s.resK.toFixed(1)} kΩ`;
+  $('lbl-vs').textContent = `${s.vs} V`;
+  $('lbl-freq').textContent = `${s.freq} Hz`;
+  $('k-cgeom').textContent = formatCap(s.cGeom);
+  $('k-tau').textContent = `${s.tauMs.toFixed(1)} ms`;
+  $('k-energy').textContent = `${s.energyMj.toFixed(2)} mJ`;
+  $('k-q').textContent = `${s.qMc.toFixed(2)} mC`;
+  $('k-xc').textContent = `${s.xc.toFixed(2)} Ω`;
+  $('k-vtau').textContent = `${s.vTau.toFixed(2)} V`;
+
+  const over = s.vs > s.vmax;
+  $('warn-wv').classList.toggle('show', over);
+  $('ok-wv').style.display = over ? 'none' : 'block';
+  if (!over && s.vs > (2 / 3) * s.vmax) {
+    $('ok-wv').textContent = `Caution: V_S (${s.vs}V) > 2/3 of V_max (${s.vmax}V). Recommended <= ${(2/3*s.vmax).toFixed(1)} V.`;
+  } else {
+    $('ok-wv').textContent = `Safe operating margin: V_S (${s.vs}V) <= 2/3 V_max (${(2/3*s.vmax).toFixed(1)}V).`;
+  }
+  drawGeometry(s);
+  drawScope(s);
+}
+
+function renderTable() {
+  const tbody = $('obs-tbl').querySelector('tbody');
+  tbody.innerHTML = rows.map((r, i) => `<tr>
+    <td>${i+1}</td><td>${r.mode}</td><td>${r.vs}</td><td>${r.resK}</td><td>${r.capUf}</td>
+    <td>${r.tauMs.toFixed(1)}</td><td>${r.vTau.toFixed(2)}</td><td>${r.energyMj.toFixed(2)}</td><td>${r.xc.toFixed(2)}</td>
+  </tr>`).join('');
+}
+
+function recordCurrent() {
+  const s = getState();
+  rows.push({ mode: charging ? 'Charge' : 'Discharge', ...s });
+  renderTable();
+}
+
+$('btn-mode-toggle').addEventListener('click', () => {
+  charging = !charging;
+  $('btn-mode-toggle').textContent = charging ? 'Switch: Discharge Mode' : 'Switch: Charge Mode';
+  update();
+});
+$('btn-record').addEventListener('click', recordCurrent);
+$('btn-clear').addEventListener('click', () => { rows.length = 0; renderTable(); });
+$('btn-preset').addEventListener('click', () => {
+  const presets = [
+    { cap: 100, res: 1, vs: 10, f: 50, chg: true },
+    { cap: 220, res: 1, vs: 10, f: 50, chg: true },
+    { cap: 100, res: 2, vs: 12, f: 100, chg: true },
+    { cap: 100, res: 1, vs: 12, f: 500, chg: false }
+  ];
+  presets.forEach(p => {
+    $('sl-cap').value = p.cap; $('sl-res').value = p.res; $('sl-vs').value = p.vs; $('sl-freq').value = p.f;
+    charging = p.chg;
+    $('btn-mode-toggle').textContent = charging ? 'Switch: Discharge Mode' : 'Switch: Charge Mode';
+    update(); recordCurrent();
+  });
+});
+
+['sel-diel','sl-area','sl-dist','sl-cap','sl-res','sl-vs','sl-freq'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+
+<script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>

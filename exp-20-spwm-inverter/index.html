@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practical 14: Single-Phase IGBT Inverter under SPWM Control — Studio</title>
+<style>
+  :root { --bg:#0b1120; --card:#131c31; --border:#2a3a5c; --text:#e2e8f0; --muted:#94a3b8; --accent:#a78bfa; --emerald:#10b981; --amber:#f59e0b; --sky:#38bdf8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px; line-height:1.45; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:14px; }
+  h1 { font-size:1.2rem; color:#fff; }
+  .sub { font-size:0.82rem; color:var(--muted); }
+  .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .btn.active, .btn.primary { background:#7c3aed; border-color:#7c3aed; color:#fff; }
+  .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
+  .grid { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; margin-bottom:14px; }
+  @media(max-width:960px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; }
+  .panel h2 { font-size:0.9rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:10px; }
+  .ctrl { margin-bottom:10px; }
+  .ctrl label { display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:3px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:9px; }
+  .kpi .lbl { font-size:0.7rem; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:1rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
+  canvas { width:100%; background:#050a08; border:1px solid var(--border); border-radius:8px; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:8px; }
+  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; }
+  th { background:#0f172a; color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Practical 14: Single-Phase Full-Bridge IGBT Inverter (SPWM &amp; UPWM Control)</h1>
+      <div class="sub">Carrier vs Reference Comparator &rarr; S1–S4 Complementary H-Bridge Switching &rarr; LC Filter &amp; FFT THD Spectrum</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn active" id="btn-spwm">Unipolar SPWM</button>
+      <button class="btn" id="btn-upwm">Multiple-Pulse UPWM</button>
+      <button class="btn emerald" id="btn-record">+ Record Reading</button>
+      <button class="btn primary" id="btn-preset">Auto-Sweep M = 0.4, 0.6, 0.8</button>
+      <button class="btn" id="btn-clear">Clear Table</button>
+      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt" target="_blank">Open in Falstad</a>
+      <a class="btn" href="/">Home</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>1. Inverter Parameters &amp; H-Bridge Topology</h2>
+      <div class="ctrl">
+        <label><span>DC Bus Voltage (V<sub>in</sub>)</span><strong id="lbl-vin">100 V</strong></label>
+        <input type="range" id="sl-vin" min="40" max="220" step="10" value="100">
+      </div>
+      <div class="ctrl">
+        <label><span>Modulation Index (M = V<sub>r</sub>/V<sub>c</sub>)</span><strong id="lbl-m">0.80</strong></label>
+        <input type="range" id="sl-m" min="0.2" max="1.0" step="0.1" value="0.8">
+      </div>
+      <div class="ctrl">
+        <label><span>Carrier Frequency Ratio (m<sub>f</sub> = f<sub>c</sub>/f<sub>o</sub>)</span><strong id="lbl-mf">16 (fc = 800 Hz)</strong></label>
+        <input type="range" id="sl-mf" min="6" max="24" step="2" value="16">
+      </div>
+      <div class="ctrl">
+        <label><span>LC Output Filter</span><strong id="lbl-filt">ON (Smooth Sine)</strong></label>
+        <input type="checkbox" id="chk-filt" checked> Enable LC Filter (L = 15 mH, C = 10 &mu;F)
+      </div>
+
+      <canvas id="bridge-canvas" width="520" height="205" style="margin-top:8px;"></canvas>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Fundamental V<sub>1(rms)</sub></div><div class="val" id="k-v1">56.57 V</div></div>
+        <div class="kpi"><div class="lbl">Filtered THD (%)</div><div class="val" id="k-thd">2.10 %</div></div>
+        <div class="kpi"><div class="lbl">Pulses / Half-Cycle</div><div class="val" id="k-p">8</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Waveforms: Reference vs Carrier, SPWM V<sub>o</sub>, Filtered Load &amp; Harmonics</h2>
+      <canvas id="scope-canvas" width="660" height="260" style="margin-bottom:10px;"></canvas>
+      <canvas id="fft-canvas" width="660" height="125"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Observation Table — Fundamental Output &amp; THD vs Modulation Index (M)</h2>
+    <table id="obs-tbl">
+      <thead>
+        <tr><th>S.No</th><th>Control Mode</th><th>V<sub>in</sub> (V)</th><th>Mod. Index (M)</th><th>m<sub>f</sub></th><th>V<sub>1(rms)</sub> = M&middot;V<sub>in</sub>/&radic;2 (V)</th><th>THD (%)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pwmMode = 'spwm';
+const rows = [];
+
+function getState() {
+  const vin = parseFloat($('sl-vin').value);
+  const M = parseFloat($('sl-m').value);
+  const mf = parseInt($('sl-mf').value, 10);
+  const filt = $('chk-filt').checked;
+  const v1rms = (pwmMode === 'spwm') ? (M * vin) / Math.SQRT2 : vin * Math.sqrt(M);
+  const baseThd = (pwmMode === 'spwm') ? (1.8 + (1.0 - M) * 5.0) * (16 / mf) : (14.0 + (1.0 - M) * 18.0);
+  const thd = filt ? baseThd : baseThd * 9.5 + 28;
+  return { vin, M, mf, filt, v1rms, thd };
+}
+
+function drawBridge(s) {
+  const cv = $('bridge-canvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  // Rails
+  ctx.beginPath(); ctx.moveTo(90, 30); ctx.lineTo(420, 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(90, 175); ctx.lineTo(420, 175); ctx.stroke();
+  // DC source
+  ctx.strokeStyle = '#fbbf24';
+  ctx.beginPath(); ctx.moveTo(90, 30); ctx.lineTo(90, 175); ctx.stroke();
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Consolas';
+  ctx.fillText(`+Vin (${s.vin}V)`, 14, 105);
+  // Legs
+  [200, 340].forEach(x => {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x, 175); ctx.stroke();
+  });
+  // Switches S1..S4
+  const sw = [
+    { x:200, y:65, lbl:'S1', on:true }, { x:200, y:140, lbl:'S4', on:false },
+    { x:340, y:65, lbl:'S3', on:false }, { x:340, y:140, lbl:'S2', on:true }
+  ];
+  sw.forEach(q => {
+    ctx.fillStyle = q.on ? '#059669' : '#1e293b';
+    ctx.strokeStyle = q.on ? '#34d399' : '#64748b';
+    ctx.fillRect(q.x - 18, q.y - 14, 36, 28);
+    ctx.strokeRect(q.x - 18, q.y - 14, 36, 28);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Consolas';
+    ctx.fillText(q.lbl, q.x - 7, q.y + 4);
+  });
+  // Load branch a-b
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(200, 102); ctx.lineTo(340, 102); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(235, 86, 70, 32); ctx.strokeRect(235, 86, 70, 32);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px Consolas';
+  ctx.fillText(s.filt ? 'LC + R' : 'R Load', 248, 106);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Segoe UI';
+  ctx.fillText('State 1: S1,S2 ON (+Vin) | State 2: S3,S4 ON (−Vin) | State 3/4: Zero (0V)', 48, 196);
+}
+
+function drawScope(s) {
+  const cv = $('scope-canvas'), ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  const topH = 95, botY = 185, ampH = 62;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(35, topH / 2 + 12); ctx.lineTo(w - 10, topH / 2 + 12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(35, botY); ctx.lineTo(w - 10, botY); ctx.stroke();
+
+  const plotW = w - 50, N = 500;
+  // Triangle carrier
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const th = (i / N) * 2 * Math.PI;
+    const cyc = (th / (2 * Math.PI)) * s.mf;
+    const frac = cyc - Math.floor(cyc);
+    const tri = 1 - 4 * Math.abs(frac - 0.5);
+    const x = 35 + (i / N) * plotW;
+    const y = (topH / 2 + 12) - tri * 34;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Reference Vr
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const th = (i / N) * 2 * Math.PI;
+    const ref = (pwmMode === 'spwm') ? s.M * Math.sin(th) : (Math.sin(th) >= 0 ? s.M : -s.M);
+    const x = 35 + (i / N) * plotW;
+    const y = (topH / 2 + 12) - ref * 34;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Unipolar SPWM pulse train
+  ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const th = (i / N) * 2 * Math.PI;
+    const cyc = (th / (2 * Math.PI)) * s.mf;
+    const frac = cyc - Math.floor(cyc);
+    const tri = 1 - 4 * Math.abs(frac - 0.5);
+    const ref = (pwmMode === 'spwm') ? s.M * Math.sin(th) : (Math.sin(th) >= 0 ? s.M : -s.M);
+    const legA = ref > tri ? 1 : 0;
+    const legB = (-ref) > tri ? 1 : 0;
+    const vo = legA - legB; // +1, 0, -1
+    const x = 35 + (i / N) * plotW;
+    const y = botY - vo * ampH;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Filtered fundamental sine
+  if (s.filt) {
+    ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const th = (i / N) * 2 * Math.PI;
+      const v = s.M * Math.sin(th);
+      const x = 35 + (i / N) * plotW;
+      const y = botY - v * ampH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = '#fbbf24'; ctx.fillText(`Top: Reference Vr (M=${s.M.toFixed(1)}) vs Triangle Vc (mf=${s.mf})`, 40, 14);
+  ctx.fillStyle = '#a78bfa'; ctx.fillText(`Bottom Violet: Unipolar PWM (+Vin / 0 / -Vin)`, 40, 114);
+  if (s.filt) { ctx.fillStyle = '#00e676'; ctx.fillText(`Green: Filtered AC Load Output (V1rms = ${s.v1rms.toFixed(2)}V)`, 355, 114); }
+}
+
+function drawFFT(s) {
+  const cv = $('fft-canvas'), ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(35, h - 22); ctx.lineTo(w - 15, h - 22); ctx.stroke();
+  const harmonics = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  const mags = harmonics.map(n => {
+    if (n === 1) return 100;
+    if (pwmMode === 'upwm') return Math.max(1, (100 / n) * (s.filt ? 0.35 : 0.9));
+    // SPWM pushes harmonics around mf
+    const dist = Math.abs(n - s.mf);
+    const raw = dist <= 2 ? 28 : 2.5;
+    return s.filt ? raw * (1 / (1 + (n / 4) ** 2)) : raw;
+  });
+  const bw = (w - 70) / harmonics.length;
+  harmonics.forEach((n, idx) => {
+    const barH = (mags[idx] / 100) * (h - 42);
+    const x = 45 + idx * bw;
+    ctx.fillStyle = n === 1 ? '#10b981' : '#f59e0b';
+    ctx.fillRect(x, h - 22 - barH, bw * 0.55, barH);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Consolas';
+    ctx.fillText(`h${n}`, x + 3, h - 7);
+  });
+  ctx.fillStyle = '#38bdf8'; ctx.font = '11px Consolas';
+  ctx.fillText(`Harmonic Spectrum (h1 = 100% Fundamental | THD = ${s.thd.toFixed(2)}%)`, 42, 14);
+}
+
+function update() {
+  const s = getState();
+  $('lbl-vin').textContent = `${s.vin} V`;
+  $('lbl-m').textContent = s.M.toFixed(2);
+  $('lbl-mf').textContent = `${s.mf} (fc = ${s.mf * 50} Hz)`;
+  $('lbl-filt').textContent = s.filt ? 'ON (Smooth Sine)' : 'OFF (Raw PWM)';
+  $('k-v1').textContent = `${s.v1rms.toFixed(2)} V`;
+  $('k-thd').textContent = `${s.thd.toFixed(2)} %`;
+  $('k-p').textContent = `${Math.round(s.mf / 2)}`;
+  drawBridge(s); drawScope(s); drawFFT(s);
+}
+
+function renderTable() {
+  $('obs-tbl').querySelector('tbody').innerHTML = rows.map((r, i) => `<tr>
+    <td>${i+1}</td><td>${r.mode}</td><td>${r.vin}</td><td>${r.M.toFixed(1)}</td><td>${r.mf}</td>
+    <td>${r.v1rms.toFixed(2)}</td><td>${r.thd.toFixed(2)}</td>
+  </tr>`).join('');
+}
+
+function recordCurrent() {
+  const s = getState();
+  rows.push({ mode: pwmMode === 'spwm' ? 'Unipolar SPWM' : 'Multiple UPWM', ...s });
+  renderTable();
+}
+
+$('btn-spwm').addEventListener('click', () => { pwmMode = 'spwm'; $('btn-spwm').classList.add('active'); $('btn-upwm').classList.remove('active'); update(); });
+$('btn-upwm').addEventListener('click', () => { pwmMode = 'upwm'; $('btn-upwm').classList.add('active'); $('btn-spwm').classList.remove('active'); update(); });
+$('btn-record').addEventListener('click', recordCurrent);
+$('btn-clear').addEventListener('click', () => { rows.length = 0; renderTable(); });
+$('btn-preset').addEventListener('click', () => {
+  rows.length = 0;
+  pwmMode = 'spwm'; $('btn-spwm').classList.add('active'); $('btn-upwm').classList.remove('active');
+  $('sl-vin').value = '100'; $('chk-filt').checked = true; $('sl-mf').value = '16';
+  [0.4, 0.6, 0.8].forEach(m => {
+    $('sl-m').value = String(m);
+    update();
+    recordCurrent();
+  });
+});
+
+['sl-vin','sl-m','sl-mf','chk-filt'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+
+<script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>

@@ -5,5 +5,14 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-# Temporary logs
+# Temporary logs & editor backups
 *.log
+*.bak
+
+# Local-only root documents & print copies (never push or deploy)
+/*.pdf
+/docs/
+/BEE_*.html
+practical-copy.html
+.vercel
+node_modules/

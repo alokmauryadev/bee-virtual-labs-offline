@@ -1,0 +1,221 @@
+// Master registry of all 16 BEE Practicals (aligned with exam syllabus list)
+// Modes marked `core: true` run automatically when "Run ALL Simulations" is selected.
+window.BEE_PRACTICALS = [
+  {
+    num: 1,
+    title: "Familiarisation with Resistor",
+    source: "VLab (Exp-1) + Falstad",
+    defaultUrl: "/exp-1-resistor/simulation/index.html?autorun=1&exp=1",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=resistors.txt&autorun=1&exp=1",
+    modes: [
+      { id: "vlab", shortLabel: "6 Resistors", core: true, label: "VLab 6 Resistor Color Code Quiz (Auto-Solve All 6)", url: "/exp-1-resistor/simulation/index.html?autorun=1&exp=1" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Resistors Circuit", url: "/falstad/circuitjs.html?startCircuit=resistors.txt&autorun=1&exp=1" }
+    ],
+    summary: "Solves all 6 color-band resistors (47 kΩ ±5%, 5.2 Ω ±10%, 97 Ω ±20%, 3.3 kΩ ±0.1%, 158 GΩ ±2%, 615 GΩ ±0.25%) & verifies."
+  },
+  {
+    num: 2,
+    title: "Familiarisation with Capacitor",
+    source: "Interactive Studio + Falstad",
+    defaultUrl: "/exp-2-capacitor/simulation/interactive.html?autorun=1&exp=2",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2",
+    modes: [
+      { id: "studio", shortLabel: "Cap Studio", core: true, label: "Capacitor Dielectric & RC Charging Studio", url: "/exp-2-capacitor/simulation/interactive.html?autorun=1&exp=2" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: RC Charging & Discharging", url: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2" }
+    ],
+    summary: "Computes parallel-plate C, plots RC charge/discharge (τ = RC), energy ½CV², reactance Xc, and logs 4 table readings."
+  },
+  {
+    num: 3,
+    title: "Familiarisation with Inductor",
+    source: "Interactive Studio + Falstad",
+    defaultUrl: "/exp-3-inductor/simulation/interactive.html?autorun=1&exp=3",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3",
+    modes: [
+      { id: "studio", shortLabel: "Inductor Studio", core: true, label: "Solenoid Inductance & RL Ramp Studio", url: "/exp-3-inductor/simulation/interactive.html?autorun=1&exp=3" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: RL Transient & Inductor", url: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3" }
+    ],
+    summary: "Demonstrates L = μN²A/l factors, RL current ramp, inductive kickback (-L dI/dt), energy ½LI², and logs 4 readings."
+  },
+  {
+    num: 4,
+    title: "Ohm's Law",
+    source: "VLab (Exp-4) + Falstad",
+    defaultUrl: "/exp-4-ohm-law/simulation/ohmslaw_ver1.html?autorun=1&exp=4",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=ohms.txt&autorun=1&exp=4",
+    modes: [
+      { id: "single", shortLabel: "Single R", core: true, label: "Single Resistor (Draw Circuit + V-I Plot)", url: "/exp-4-ohm-law/simulation/ohmslaw_ver1.html?autorun=1&exp=4" },
+      { id: "series", shortLabel: "Series R", core: true, label: "Series Resistors (Draw Circuit + V-I Plot)", url: "/exp-4-ohm-law/simulation/ohmssries_ver1.html?autorun=1&exp=4" },
+      { id: "parallel", shortLabel: "Parallel R", core: true, label: "Parallel Resistors (Draw Circuit + V-I Plot)", url: "/exp-4-ohm-law/simulation/ohmsparalel_ver1.html?autorun=1&exp=4" },
+      { id: "nonohmic", shortLabel: "Non-Ohmic", core: true, label: "Non-Ohmic Device (Si Diode)", url: "/exp-4-ohm-law/simulation/nonohmc.html?autorun=1&exp=4" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Ohm's Law", url: "/falstad/circuitjs.html?startCircuit=ohms.txt&autorun=1&exp=4" }
+    ],
+    summary: "Runs all 4 sub-simulations: Single Resistor, Series Resistors, Parallel Resistors, and Non-Ohmic Diode (varied R & V)."
+  },
+  {
+    num: 5,
+    title: "VI Characteristics of a Diode",
+    source: "VLab (Exp-5) + Falstad",
+    defaultUrl: "/exp-5-diode-characteristics/simulation/forwardbiaseddiode_si_ver1.html?autorun=1&exp=5",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=diodecurve.txt&autorun=1&exp=5",
+    modes: [
+      { id: "si_fb", shortLabel: "Si Fwd", core: true, label: "Si Diode Forward Bias (Draw Circuit + Plot)", url: "/exp-5-diode-characteristics/simulation/forwardbiaseddiode_si_ver1.html?autorun=1&exp=5" },
+      { id: "si_rb", shortLabel: "Si Rev", core: true, label: "Si Diode Reverse Bias (Draw Circuit + Plot)", url: "/exp-5-diode-characteristics/simulation/reversebiaseddiode_si_ver1.html?autorun=1&exp=5" },
+      { id: "ge_fb", shortLabel: "Ge Fwd", core: true, label: "Ge Diode Forward Bias", url: "/exp-5-diode-characteristics/simulation/diodefrwge.html?autorun=1&exp=5" },
+      { id: "ge_rb", shortLabel: "Ge Rev", core: true, label: "Ge Diode Reverse Bias", url: "/exp-5-diode-characteristics/simulation/dioderevrge.html?autorun=1&exp=5" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Diode I/V Curve", url: "/falstad/circuitjs.html?startCircuit=diodecurve.txt&autorun=1&exp=5" }
+    ],
+    summary: "Runs all 4 Diode simulations: Si Forward Bias, Si Reverse Bias, Ge Forward Bias (fixed R=1kΩ), and Ge Reverse Bias."
+  },
+  {
+    num: 6,
+    title: "Half Wave Rectification",
+    source: "VLab (Exp-6) + Falstad",
+    defaultUrl: "/exp-6-half-wave-rectification/simulation/halfwaverectifier_ver3.html?autorun=1&exp=6",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=rectify.txt&autorun=1&exp=6",
+    modes: [
+      { id: "draw", shortLabel: "HWR Draw+CRO", core: true, label: "Half Wave Rectifier (Draw Circuit + CRO Dual)", url: "/exp-6-half-wave-rectification/simulation/halfwaverectifier_ver3.html?autorun=1&exp=6" },
+      { id: "direct", shortLabel: "HWR Direct", core: false, label: "Half Wave Rectifier (Direct CRO)", url: "/exp-6-half-wave-rectification/simulation/halfwaverectifier_ver2.html?autorun=1&exp=6" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Half-Wave Rectifier", url: "/falstad/circuitjs.html?startCircuit=rectify.txt&autorun=1&exp=6" }
+    ],
+    summary: "Wires HWR circuit, sets varied RL, powers ON, generates Sine Wave, runs CRO & switches to Dual mode (γ = 1.21)."
+  },
+  {
+    num: 7,
+    title: "Full Wave Rectification",
+    source: "VLab (Exp-7) + Falstad",
+    defaultUrl: "/exp-7-full-wave-rectification/simulation/fullwaverectifier_ver3.html?autorun=1&exp=7",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=fullrect.txt&autorun=1&exp=7",
+    modes: [
+      { id: "draw", shortLabel: "FWR Draw+CRO", core: true, label: "Full Wave Rectifier (Draw Circuit + CRO Dual)", url: "/exp-7-full-wave-rectification/simulation/fullwaverectifier_ver3.html?autorun=1&exp=7" },
+      { id: "direct", shortLabel: "FWR Direct", core: false, label: "Full Wave Rectifier (Direct CRO)", url: "/exp-7-full-wave-rectification/simulation/fullwaverectifier_ver2.html?autorun=1&exp=7" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Wave Bridge Rectifier", url: "/falstad/circuitjs.html?startCircuit=fullrect.txt&autorun=1&exp=7" }
+    ],
+    summary: "Wires Full-Wave Rectifier, sets varied RL, powers ON, enables Sine Wave & Oscilloscope in Dual trace (γ = 0.483)."
+  },
+  {
+    num: 8,
+    title: "Capacitative Rectification",
+    source: "VLab (Exp-8) + Falstad",
+    defaultUrl: "/exp-8-capacitative-rectification/simulation/caparecfl.html?autorun=1&exp=8",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=fullrectf.txt&autorun=1&exp=8",
+    modes: [
+      { id: "full", shortLabel: "Full-Wave Filter", core: true, label: "Full-Wave Capacitative Rectifier (CRO Dual)", url: "/exp-8-capacitative-rectification/simulation/caparecfl.html?autorun=1&exp=8" },
+      { id: "half", shortLabel: "Half-Wave Filter", core: true, label: "Half-Wave Capacitative Rectifier (CRO Dual)", url: "/exp-8-capacitative-rectification/simulation/caparechlf.html?autorun=1&exp=8" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Wave Rectifier w/ Filter", url: "/falstad/circuitjs.html?startCircuit=fullrectf.txt&autorun=1&exp=8" }
+    ],
+    summary: "Runs both Capacitative Filter simulations (Full-Wave & Half-Wave), varies Vp & frequency, and shows Dual CRO traces."
+  },
+  {
+    num: 9,
+    title: "Zener Diode-Voltage Regulator",
+    source: "VLab (Exp-9) + Falstad",
+    defaultUrl: "/exp-9-zener-voltage-regulator/simulation/znrli_ver1.html?autorun=1&exp=9",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=zenerref.txt&autorun=1&exp=9",
+    modes: [
+      { id: "line", shortLabel: "Line Reg", core: true, label: "Line Regulation (Draw Circuit + Plot)", url: "/exp-9-zener-voltage-regulator/simulation/znrli_ver1.html?autorun=1&exp=9" },
+      { id: "load", shortLabel: "Load Reg", core: true, label: "Load Regulation (Draw Circuit + Plot)", url: "/exp-9-zener-voltage-regulator/simulation/znrlo_ver1.html?autorun=1&exp=9" },
+      { id: "char", shortLabel: "Zener V-I", core: true, label: "Zener V-I Characteristics", url: "/exp-9-zener-voltage-regulator/simulation/zenercharac.html?autorun=1&exp=9" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Zener Regulator", url: "/falstad/circuitjs.html?startCircuit=zenerref.txt&autorun=1&exp=9" }
+    ],
+    summary: "Runs all 3 Zener simulations: Line Regulation, Load Regulation, and Zener V-I Characteristics with randomized Vz/Rs/RL."
+  },
+  {
+    num: 10,
+    title: "RC Frequency Response",
+    source: "VLab (Exp-13) + Falstad",
+    defaultUrl: "/exp-13-rc-frequency-response/simulation/rc_lpf_ver1.html?autorun=1&exp=10",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=filt-lopass.txt&autorun=1&exp=10",
+    modes: [
+      { id: "lpf", shortLabel: "RC LPF", core: true, label: "RC Low-Pass Filter (Draw Circuit + Bode Plot)", url: "/exp-13-rc-frequency-response/simulation/rc_lpf_ver1.html?autorun=1&exp=10" },
+      { id: "hpf", shortLabel: "RC HPF", core: true, label: "RC High-Pass Filter (Draw Circuit + Bode Plot)", url: "/exp-13-rc-frequency-response/simulation/rc_hpf_ver1.html?autorun=1&exp=10" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: RC Low-Pass Filter", url: "/falstad/circuitjs.html?startCircuit=filt-lopass.txt&autorun=1&exp=10" }
+    ],
+    summary: "Runs both RC Low-Pass Filter and RC High-Pass Filter (wiring + varied RL/CL/Vin/log-freq sweep + Bode magnitude plots)."
+  },
+  {
+    num: 11,
+    title: "Black Box",
+    source: "VLab (Exp-15)",
+    defaultUrl: "/exp-15-black-box/simulation/unkwn.html?autorun=1&exp=11",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=diodecurve.txt&autorun=1&exp=11",
+    modes: [
+      { id: "diode", shortLabel: "Diode Fwd", core: true, label: "Unknown Device 1 (Diode Forward Identification)", url: "/exp-15-black-box/simulation/unkwn.html?autorun=1&exp=11" },
+      { id: "rev_diode", shortLabel: "Rev PN Diode", core: true, label: "Unknown Reverse Device (PN Diode Identification)", url: "/exp-15-black-box/simulation/unkrevrse.html?autorun=1&exp=11" },
+      { id: "resistor", shortLabel: "Resistor", core: true, label: "Unknown Device 2 (Resistor Identification)", url: "/exp-15-black-box/simulation/unkwn2.html?autorun=1&exp=11" },
+      { id: "capacitor", shortLabel: "Capacitor", core: true, label: "Unknown Device 3 (Capacitor Identification)", url: "/exp-15-black-box/simulation/unkwn3.html?autorun=1&exp=11" }
+    ],
+    summary: "Runs all 4 Unknown Black Box simulations (Forward Diode, Reverse PN Diode, Resistor, Capacitor) & verifies each identity."
+  },
+  {
+    num: 12,
+    title: "Operational Amplifier: Inverting and Non-Inverting Amplifiers",
+    source: "VLab (Exp-16) + Falstad",
+    defaultUrl: "/exp-16-opamp-inverting-non-inverting/simulation/inverting_opamp.html?autorun=1&exp=12",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=amp-invert.txt&autorun=1&exp=12",
+    modes: [
+      { id: "inv", shortLabel: "Inverting", core: true, label: "Inverting Op-Amp (Draw + Varied Gain Plot)", url: "/exp-16-opamp-inverting-non-inverting/simulation/inverting_opamp.html?autorun=1&exp=12" },
+      { id: "noninv", shortLabel: "Non-Inverting", core: true, label: "Non-Inverting Op-Amp (Draw + Varied Gain Plot)", url: "/exp-16-opamp-inverting-non-inverting/simulation/noninverting_opamp.html?autorun=1&exp=12" },
+      { id: "falstad_inv", shortLabel: "Falstad Inv", core: false, label: "Falstad: Inverting Op-Amp", url: "/falstad/circuitjs.html?startCircuit=amp-invert.txt&autorun=1&exp=12" },
+      { id: "falstad_noninv", shortLabel: "Falstad NonInv", core: false, label: "Falstad: Non-Inverting Op-Amp", url: "/falstad/circuitjs.html?startCircuit=amp-noninvert.txt&autorun=1&exp=12" }
+    ],
+    summary: "Runs both Inverting and Non-Inverting Op-Amp simulations (wires circuit, varies R1, Rf, Vin sweep, logs & plots Vout vs Vin)."
+  },
+  {
+    num: 13,
+    title: "To Design a regulated power supply",
+    source: "IITR VLab + Falstad (Offline)",
+    defaultUrl: "/exp-19-regulated-power-supply/simulation/index.html?autorun=1&exp=13",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_13_regulated_psu.txt&autorun=1&exp=13",
+    modes: [
+      { id: "vlab", shortLabel: "IITR PSU", core: true, label: "IITR VLab: Regulated DC Power Supply (Auto-Wire + CRO)", url: "/exp-19-regulated-power-supply/simulation/index.html?autorun=1&exp=13" },
+      { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Connection Table", url: "/exp-19-regulated-power-supply/procedure.html" },
+      { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-19-regulated-power-supply/simulation.html?autorun=1&exp=13" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: 24V AC -> Bridge -> 1000µF -> 12V Regulator", url: "/falstad/circuitjs.html?startCircuit=bee_13_regulated_psu.txt&autorun=1&exp=13" },
+      { id: "studio", shortLabel: "Studio", core: false, label: "Custom 12V PSU Studio (Backup)", url: "/exp-19-regulated-power-supply/studio.html?autorun=1&exp=13" }
+    ],
+    summary: "Places breadboard/supply/transformer/bridge/1000µF/IC7812/resistor/LED/CRO, wires circuit, verifies & adjusts CRO knobs."
+  },
+  {
+    num: 14,
+    title: "Single phase IGBT inverter under sinusoidal PWM control",
+    source: "Studio + Falstad (Offline)",
+    defaultUrl: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14",
+    modes: [
+      { id: "studio", shortLabel: "SPWM+UPWM", core: true, label: "Single-Phase SPWM + UPWM Inverter Studio (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Bridge SPWM Inverter", url: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14" }
+    ],
+    summary: "Runs both Unipolar SPWM & Multiple-Pulse UPWM sweeps with varied Vin & mf, displaying waveforms & FFT THD table."
+  },
+  {
+    num: 15,
+    title: "Three Phase VSI with 120° and 180° Conduction Mode",
+    source: "IITR VLab (PE) + Falstad",
+    defaultUrl: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_15_three_phase_vsi.txt&autorun=1&exp=15",
+    modes: [
+      { id: "vlab", shortLabel: "120° & 180°", core: true, label: "IITR VLab: 3-Phase VSI (33-Wire + 120°/180° + Plots)", url: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15" },
+      { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Wiring Guide", url: "/exp-18-three-phase-conduction/procedure.html" },
+      { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-18-three-phase-conduction/simulation.html?autorun=1&exp=15" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: 3-Phase VSI (180° Mode)", url: "/falstad/circuitjs.html?startCircuit=bee_15_three_phase_vsi.txt&autorun=1&exp=15" },
+      { id: "studio", shortLabel: "Studio", core: false, label: "Custom 3-Phase VSI Studio (Backup)", url: "/exp-18-three-phase-conduction/studio/index.html?autorun=1&exp=15" }
+    ],
+    summary: "Places all 23 components, wires 33 nodes, configures both 120° & 180° gate pulses, sweeps varied Vs/f & logs both tables."
+  },
+  {
+    num: 16,
+    title: "Basics of breadboard",
+    source: "IITR VLab (ADE) + Falstad",
+    defaultUrl: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16",
+    falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt&autorun=1&exp=16",
+    modes: [
+      { id: "vlab", shortLabel: "Series+Par+IC", core: true, label: "IITR VLab: Breadboard (Series + Parallel + IC 7432 OR)", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16" },
+      { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Diagrams", url: "/exp-21-breadboard-basics/procedure.html" },
+      { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-21-breadboard-basics/simulation.html?autorun=1&exp=16" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Breadboard 5V + 330Ω + LED Circuit", url: "/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt&autorun=1&exp=16" },
+      { id: "studio", shortLabel: "Studio", core: false, label: "Custom Breadboard Continuity Studio (Backup)", url: "/exp-21-breadboard-basics/studio.html?autorun=1&exp=16" }
+    ],
+    summary: "Steps through Breadboard tutorial slides, wires Series & Parallel LED circuits, wires IC 7432 OR gate & verifies truth table."
+  }
+];

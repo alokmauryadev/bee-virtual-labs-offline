@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three-Phase Inverter Lab — 120° &amp; 180° Conduction</title>
+  <meta name="description" content="Clean, interactive Three-Phase Voltage Source Inverter simulation teaching 120° and 180° conduction modes with live circuit animation, clear waveforms, wiring lab, and observation tables." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">3&phi;</div>
+        <div>
+          <h1>Three-Phase Inverter Lab</h1>
+          <p>120&deg; &amp; 180&deg; Conduction Mode Interactive Simulator</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" role="tablist" aria-label="Workspace Sections">
+        <button type="button" class="nav-pill" data-view="sim" aria-selected="true">Learn &amp; Simulate</button>
+        <button type="button" class="nav-pill" data-view="wiring" aria-selected="false">Build Circuit (33 Wires)</button>
+        <button type="button" class="nav-pill" data-view="concept" aria-selected="false">Compare &amp; Viva Notes</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="btn" id="btn-print">Print Report</button>
+        <button type="button" class="btn" id="btn-reset-all">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: LEARN & SIMULATE ==================== -->
+    <section id="view-sim" class="view-panel active">
+      <!-- Simple 3-Control Bar -->
+      <div class="control-bar">
+        <div class="mode-toggle" role="group" aria-label="Conduction Mode">
+          <button type="button" class="mode-btn active" data-mode="120">
+            120&deg; Mode
+            <span>2 switches ON &middot; 60&deg; safety gap</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="180">
+            180&deg; Mode
+            <span>3 switches ON &middot; +15.5% voltage</span>
+          </button>
+        </div>
+
+        <div class="controls-sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="slider-vs">DC Supply (V<sub>s</sub>)</label>
+              <span class="slider-value" id="lbl-vs">220 V</span>
+            </div>
+            <input type="range" class="clean-range" id="slider-vs" min="20" max="300" step="5" value="220" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="slider-freq">Frequency (f)</label>
+              <span class="slider-value" id="lbl-freq">50 Hz</span>
+            </div>
+            <input type="range" class="clean-range" id="slider-freq" min="5" max="100" step="5" value="50" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="slider-r">Load R / phase</label>
+              <span class="slider-value" id="lbl-r">100 &Omega;</span>
+            </div>
+            <input type="range" class="clean-range" id="slider-r" min="20" max="300" step="10" value="100" />
+          </div>
+        </div>
+
+        <div class="control-cta">
+          <button type="button" class="btn btn-emerald" id="btn-play">Pause</button>
+          <button type="button" class="btn btn-primary" id="btn-add-reading">+ Record Reading</button>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Lab Stage -->
+      <div class="lab-grid">
+        <!-- LEFT: Spacious Animated Circuit & Step Story -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1. Inverter Circuit &amp; Current Path</div>
+              <div class="card-subtitle">Watch which IGBTs turn ON and how current flows through the star load (click DC or load to edit)</div>
+            </div>
+            <span class="obs-badge" id="angle-readout">30&deg; &middot; Step I</span>
+          </div>
+          <div class="card-body">
+            <div class="schematic-canvas" id="schematic-container"></div>
+
+            <!-- 6-Step Selector -->
+            <div class="step-row" id="step-pills" role="group" aria-label="60 degree steps">
+              <button type="button" class="step-chip active" data-step="0"><strong>Step 1</strong><span>0&deg;&ndash;60&deg;</span></button>
+              <button type="button" class="step-chip" data-step="1"><strong>Step 2</strong><span>60&deg;&ndash;120&deg;</span></button>
+              <button type="button" class="step-chip" data-step="2"><strong>Step 3</strong><span>120&deg;&ndash;180&deg;</span></button>
+              <button type="button" class="step-chip" data-step="3"><strong>Step 4</strong><span>180&deg;&ndash;240&deg;</span></button>
+              <button type="button" class="step-chip" data-step="4"><strong>Step 5</strong><span>240&deg;&ndash;300&deg;</span></button>
+              <button type="button" class="step-chip" data-step="5"><strong>Step 6</strong><span>300&deg;&ndash;360&deg;</span></button>
+            </div>
+
+            <!-- Plain-English Teaching Story + Equivalent Divider -->
+            <div class="teaching-story">
+              <div>
+                <span class="story-badge" id="exp-step-badge">STEP 1 &middot; 0&deg;&ndash;60&deg; &middot; S1 &amp; S6 ON</span>
+                <p class="story-text" id="exp-story">Loading step explanation...</p>
+                <p class="story-math" id="exp-kvl"></p>
+              </div>
+              <svg class="eq-mini" id="eq-mini-svg" viewBox="0 0 176 108" aria-label="Equivalent resistor divider"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Clean Light Waveforms & Key Readings -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. Output Waveforms &amp; RMS Readings</div>
+              <div class="card-subtitle">Blue highlight follows the active 60&deg; step on the left</div>
+            </div>
+            <div class="scope-pills" role="tablist" aria-label="Waveform Views">
+              <button type="button" class="scope-pill active" data-scope="split">Phase + Line</button>
+              <button type="button" class="scope-pill" data-scope="phase">Phase Only</button>
+              <button type="button" class="scope-pill" data-scope="line">Line Only</button>
+              <button type="button" class="scope-pill" data-scope="gates">Gate Pulses</button>
+              <button type="button" class="scope-pill" data-scope="fft">Harmonics</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-frame">
+              <canvas id="scope-canvas" width="720" height="390"></canvas>
+            </div>
+
+            <div class="chart-legend-bar">
+              <div class="legend-dots">
+                <span class="legend-item"><span class="dot" style="background:var(--phase-r)"></span>Phase R / V<sub>RY</sub></span>
+                <span class="legend-item"><span class="dot" style="background:var(--phase-y)"></span>Phase Y / V<sub>YB</sub></span>
+                <span class="legend-item"><span class="dot" style="background:var(--phase-b)"></span>Phase B / V<sub>RB</sub></span>
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:600; color:var(--ink);">
+                <input type="checkbox" id="chk-compare" style="accent-color:var(--primary);" />
+                <span>Compare with <span id="other-mode-lbl">180&deg;</span></span>
+              </label>
+            </div>
+
+            <div id="scope-hover-bar" style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-secondary); min-height:1.2rem;">
+              Hover anywhere on the graph to read exact voltage &amp; time.
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-box">
+                <div class="kpi-label">Phase RMS (VP<sub>rms</sub>)</div>
+                <div class="kpi-value" id="kpi-vp">89.80 V</div>
+                <div class="kpi-note" id="kpi-vp-sub">Vs / &radic;6 = 0.4082 Vs</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Line RMS (VL<sub>rms</sub>)</div>
+                <div class="kpi-value" id="kpi-vl" style="color:var(--primary);">155.56 V</div>
+                <div class="kpi-note" id="kpi-vl-sub">Vs / &radic;2 = 0.7071 Vs</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Current &amp; Safety</div>
+                <div class="kpi-value" id="kpi-ip">0.90 A</div>
+                <div class="kpi-note" id="kpi-safety">60&deg; dead-time (Safe)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation Tables -->
+      <section class="card obs-section">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Practical Observation Tables</div>
+            <div class="card-subtitle">Adjust V<sub>s</sub> or switch between 120&deg; and 180&deg; Mode, then click <strong>+ Record Reading</strong></div>
+          </div>
+          <div class="obs-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" id="btn-add-preset">Auto-Fill 3 Sample Voltages</button>
+            <button type="button" class="btn" id="btn-export-csv">Download CSV</button>
+            <button type="button" class="btn btn-danger-soft" id="btn-clear-tables">Clear Tables</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="obs-grid">
+            <div class="obs-card">
+              <div class="obs-card-head">
+                <h3>120&deg; Conduction Mode</h3>
+                <span class="obs-badge" id="count-120">0 / 6 rows</span>
+              </div>
+              <table class="obs-table" id="tbl-120">
+                <thead>
+                  <tr>
+                    <th>S.No.</th>
+                    <th>V<sub>s</sub> (V)</th>
+                    <th>f (Hz)</th>
+                    <th>VP<sub>rms</sub> (V)</th>
+                    <th>VL<sub>rms</sub> (V)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="5">Click "+ Record Reading" above while in 120&deg; Mode</td></tr>
+                </tbody>
+              </table>
+              <div class="obs-formula-tip">Theory: VP<sub>rms</sub> = 0.4082&middot;V<sub>s</sub> &nbsp;|&nbsp; VL<sub>rms</sub> = 0.7071&middot;V<sub>s</sub></div>
+            </div>
+
+            <div class="obs-card">
+              <div class="obs-card-head">
+                <h3>180&deg; Conduction Mode</h3>
+                <span class="obs-badge" id="count-180">0 / 6 rows</span>
+              </div>
+              <table class="obs-table" id="tbl-180">
+                <thead>
+                  <tr>
+                    <th>S.No.</th>
+                    <th>V<sub>s</sub> (V)</th>
+                    <th>f (Hz)</th>
+                    <th>VP<sub>rms</sub> (V)</th>
+                    <th>VL<sub>rms</sub> (V)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="5">Switch to 180&deg; Mode and click "+ Record Reading"</td></tr>
+                </tbody>
+              </table>
+              <div class="obs-formula-tip">Theory: VP<sub>rms</sub> = 0.4714&middot;V<sub>s</sub> &nbsp;|&nbsp; VL<sub>rms</sub> = 0.8165&middot;V<sub>s</sub></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: BUILD CIRCUIT (WIRING LAB) ==================== -->
+    <section id="view-wiring" class="view-panel">
+      <div class="wiring-grid">
+        <aside class="wiring-sidebar">
+          <div class="card-title">Guided Circuit Wiring</div>
+          <p style="font-size:0.8rem; color:var(--ink-secondary); margin-top:0.2rem;">
+            Click any red terminal pin, then click the matching pin to draw a wire. Click any wire to delete it.
+          </p>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; margin-top:0.8rem;">
+            <span>Connections</span>
+            <span id="wire-progress-label" style="font-family:var(--font-mono); color:var(--primary);">0 / 33</span>
+          </div>
+          <div class="progress-bar"><div class="progress-bar-fill" id="wire-progress-fill"></div></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-bottom:0.85rem;">
+            <button type="button" class="btn btn-emerald" id="btn-check-wiring">Check Circuit</button>
+            <button type="button" class="btn btn-soft" id="btn-hint-wire">Show Next Wire</button>
+            <button type="button" class="btn btn-primary" id="btn-autowire">Auto-Wire All</button>
+            <button type="button" class="btn btn-danger-soft" id="btn-clear-wiring">Clear Board</button>
+          </div>
+
+          <div class="stage-list" id="wire-groups-list"></div>
+        </aside>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Practical Breadboard (33 Required Connections &middot; Nodes 01&ndash;45)</div>
+              <div class="card-subtitle" id="wiring-status-tag">Click pin A then pin B to connect — or click "Show Next Wire" for a spotlight hint</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-launch-sim-from-wiring">Simulate This Circuit &rarr;</button>
+          </div>
+          <div class="wiring-board-wrap" id="wiring-board"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COMPARE & VIVA NOTES ==================== -->
+    <section id="view-concept" class="view-panel">
+      <div class="concept-cards">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">120&deg; vs 180&deg; Mode Side-by-Side</div>
+          </div>
+          <div class="card-body">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>120&deg; Conduction</th>
+                  <th>180&deg; Conduction</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Switches ON at once</strong></td>
+                  <td><strong>2 switches</strong> (1 top + 1 bottom)</td>
+                  <td><strong>3 switches</strong> (2 top + 1 bottom or vice versa)</td>
+                </tr>
+                <tr>
+                  <td><strong>Third phase state</strong></td>
+                  <td>Floats open (0 A, 0 V) for 60&deg;</td>
+                  <td>Always connected to +V<sub>s</sub> or 0 V</td>
+                </tr>
+                <tr>
+                  <td><strong>Equivalent load R<sub>eq</sub></strong></td>
+                  <td><code>R + R = 2R</code></td>
+                  <td><code>R + (R &parallel; R) = 3R/2</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Phase voltage steps</strong></td>
+                  <td><code>+V<sub>s</sub>/2, 0, &minus;V<sub>s</sub>/2</code></td>
+                  <td><code>&plusmn;V<sub>s</sub>/3, &plusmn;2V<sub>s</sub>/3</code> (6-step)</td>
+                </tr>
+                <tr>
+                  <td><strong>Phase RMS (VP<sub>rms</sub>)</strong></td>
+                  <td><code>0.4082 &times; V<sub>s</sub></code></td>
+                  <td><code>0.4714 &times; V<sub>s</sub></code></td>
+                </tr>
+                <tr>
+                  <td><strong>Line RMS (VL<sub>rms</sub>)</strong></td>
+                  <td><code>0.7071 &times; V<sub>s</sub></code></td>
+                  <td><code>0.8165 &times; V<sub>s</sub></code> (+15.5% higher)</td>
+                </tr>
+                <tr>
+                  <td><strong>Shoot-through risk</strong></td>
+                  <td style="color:var(--emerald); font-weight:600;">Low (natural 60&deg; dead-time)</td>
+                  <td style="color:var(--phase-y); font-weight:600;">Needs hardware blanking time</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">How to Remember the Firing Sequence</div>
+          </div>
+          <div class="card-body">
+            <div class="callout-list">
+              <div class="callout-item">
+                <strong>1. Odd switches on top, even switches on bottom</strong>
+                Upper leg switches are <code>S1</code> (R+), <code>S3</code> (Y+), <code>S5</code> (B+) firing 120&deg; apart at 0&deg;, 120&deg;, 240&deg;. Lower switches <code>S4</code>, <code>S6</code>, <code>S2</code> sit directly under them shifted by 180&deg;.
+              </div>
+              <div class="callout-item">
+                <strong>2. Firing order is always 1 &rarr; 2 &rarr; 3 &rarr; 4 &rarr; 5 &rarr; 6</strong>
+                A new switch turns ON every 60&deg;: <code>S1(0&deg;)</code> &rarr; <code>S2(60&deg;)</code> &rarr; <code>S3(120&deg;)</code> &rarr; <code>S4(180&deg;)</code> &rarr; <code>S5(240&deg;)</code> &rarr; <code>S6(300&deg;)</code>.
+              </div>
+              <div class="callout-item">
+                <strong>3. Why the old Virtual Lab "ADD" button failed</strong>
+                The original IITR lab required Frequency (5&ndash;100 Hz) to be entered manually inside a gate pulse right-click menu even though its instructions never mentioned it! Here, frequency is visible right in the top bar so recording readings always works.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Viva Voce Quick Answers</div>
+        </div>
+        <div class="card-body">
+          <div class="viva-grid">
+            <details class="viva-card" open>
+              <summary>1. Why is 120&deg; conduction mode safer than 180&deg; mode?</summary>
+              <p>In 120&deg; mode, each switch conducts for 120&deg; and waits a full 60&deg; before the opposite switch in the same leg turns ON, naturally preventing DC bus short-circuits (shoot-through).</p>
+            </details>
+            <details class="viva-card">
+              <summary>2. Why does 180&deg; mode deliver ~15.5% more output voltage?</summary>
+              <p>All three phases are driven continuously for the full 180&deg; half-cycle (3 switches ON, R<sub>eq</sub> = 3R/2), giving V<sub>L(rms)</sub> = 0.8165 V<sub>s</sub> vs 0.7071 V<sub>s</sub> in 120&deg; mode.</p>
+            </details>
+            <details class="viva-card">
+              <summary>3. Why do triplen harmonics (3rd, 9th, 15th) vanish in line voltages?</summary>
+              <p>Triplen harmonics are identical in amplitude and phase across all three legs, so subtracting two phases (V<sub>R</sub> &minus; V<sub>Y</sub>) cancels them out completely.</p>
+            </details>
+            <details class="viva-card">
+              <summary>4. What happens if top and bottom IGBTs of one leg turn ON together?</summary>
+              <p>It creates a direct low-impedance short across the DC supply (+V<sub>s</sub> to 0 V), known as shoot-through, which destroys the switches unless dead-time is enforced.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- QUICK PARAMETER MODAL -->
+  <div class="modal-backdrop" id="comp-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title" style="font-size:1rem;">Edit Parameter</h3>
+        <button type="button" class="btn" id="modal-close">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+        <button type="button" class="btn" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-save">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+
+<script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>

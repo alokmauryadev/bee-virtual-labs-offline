@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEE Practical Exam — Auto-Simulator Command Center</title>
+<style>
+  :root { --bg:#0b0f17; --card:#131a26; --card2:#1a2436; --border:#2b3a55; --text:#f1f5f9; --muted:#94a3b8; --amber:#f59e0b; --sky:#38bdf8; --emerald:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; line-height:1.5; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; margin-bottom:18px; }
+  h1 { font-size:1.4rem; color:#fff; }
+  .sub { font-size:0.86rem; color:var(--muted); margin-top:3px; }
+  .nav-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1px solid var(--border); background:var(--card2); color:var(--text); padding:9px 14px; border-radius:9px; font-size:0.85rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s; }
+  .btn:hover { border-color:var(--sky); color:#fff; }
+  .btn.primary { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:transparent; color:#fff; }
+  .btn.emerald { background:linear-gradient(135deg,#059669,#10b981); border-color:transparent; color:#fff; }
+  .btn.amber { background:linear-gradient(135deg,#d97706,#f59e0b); border-color:transparent; color:#000; }
+
+  .launcher-box { background:var(--card); border:1.5px solid var(--sky); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 12px 30px rgba(2,132,199,0.12); }
+  .input-row { display:flex; flex-wrap:wrap; gap:12px; align-items:stretch; margin-top:10px; }
+  .num-input { flex:1; min-width:260px; background:#070b12; border:2px solid var(--border); border-radius:10px; padding:13px 16px; font-size:1.15rem; font-weight:700; font-family:Consolas,monospace; color:#fff; outline:none; }
+  .num-input:focus { border-color:var(--sky); }
+  .opts-row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:12px; font-size:0.86rem; color:#cbd5e1; }
+  .opts-row label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  .opts-row select { background:#070b12; color:#fff; border:1px solid var(--border); padding:5px 9px; border-radius:6px; }
+
+  .sel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:12px; margin-top:16px; }
+  .sel-card { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:13px; }
+  .sel-card h3 { font-size:0.96rem; color:#fff; margin-bottom:4px; }
+  .sel-card p { font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+  .sel-card select { width:100%; background:#070b12; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:6px; font-size:0.82rem; }
+
+  .catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:11px; margin-top:14px; }
+  .cat-item { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; transition:all 0.15s; display:flex; flex-direction:column; justify-content:space-between; }
+  .cat-item:hover { border-color:var(--sky); transform:translateY(-1px); }
+  .cat-item.active { border-color:var(--emerald); background:rgba(16,185,129,0.08); }
+  .cat-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; }
+  .num-badge { background:#0284c7; color:#fff; font-weight:800; font-family:Consolas,monospace; padding:2px 8px; border-radius:6px; font-size:0.8rem; }
+  .sim-count-badge { background:#059669; color:#fff; font-weight:700; padding:2px 7px; border-radius:6px; font-size:0.7rem; }
+  .src-badge { font-size:0.7rem; color:var(--amber); font-weight:600; }
+
+  .split-runner { display:none; margin-top:18px; background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .split-runner.show { display:block; }
+  .split-bar { display:flex; align-items:center; justify-content:space-between; background:#070b12; border-bottom:1px solid var(--border); }
+  .split-tabs { display:flex; flex:1; overflow-x:auto; }
+  .split-tab { padding:10px 14px; font-size:0.82rem; font-weight:700; color:var(--muted); cursor:pointer; border-right:1px solid var(--border); white-space:nowrap; }
+  .split-tab.active { background:var(--card2); color:var(--sky); border-bottom:2px solid var(--sky); }
+  .sim-frames-stage { position:relative; width:100%; height:780px; background:#fff; overflow:hidden; }
+  iframe.sim-frame { position:absolute; inset:0; width:100%; height:100%; border:none; background:#fff; visibility:hidden; pointer-events:none; z-index:0; }
+  iframe.sim-frame.active { visibility:visible; pointer-events:auto; z-index:2; }
+  #toast { margin-top:10px; font-size:0.86rem; font-weight:600; color:var(--emerald); min-height:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>⚡ BEE Practical Auto-Simulator Command Center</h1>
+      <div class="sub">Type the practical numbers you got (e.g., <b>4, 7, 13</b> or <b>1 10 15</b>) — opens every simulation and executes it automatically!</div>
+    </div>
+    <div class="nav-btns">
+      <a class="btn" href="/">🏠 Lab Home</a>
+      <a class="btn" href="/falstad/circuitjs.html" target="_blank">🔌 Offline Falstad</a>
+    </div>
+  </header>
+
+  <section class="launcher-box">
+    <label for="inp-nums" style="font-size:0.92rem;font-weight:700;color:var(--sky);">Enter Practical Numbers (1 – 16, comma / space / range like <code>4, 6, 14</code> or <code>13-16</code>):</label>
+    <div class="input-row">
+      <input id="inp-nums" class="num-input" type="text" placeholder="e.g. 4, 7, 14" value="4, 7, 14">
+      <button class="btn emerald" id="btn-launch-tabs" style="font-size:0.95rem;padding:12px 20px;">🚀 Open Tabs &amp; Auto-Simulate</button>
+      <button class="btn primary" id="btn-launch-split" style="font-size:0.9rem;padding:12px 16px;">🖥 Run Inside Split Tabs Here</button>
+    </div>
+    <div class="opts-row">
+      <label><input type="checkbox" id="chk-also-falstad"> Also open Falstad version alongside VLab/Studio</label>
+      <label>Animation Speed:
+        <select id="sel-speed">
+          <option value="guided" selected>Guided (Watch Wires &amp; Sweeps)</option>
+          <option value="fast">Fast (Instant Fill &amp; Plot)</option>
+        </select>
+      </label>
+      <button class="btn" id="btn-clear-sel" style="padding:5px 10px;">Clear Input</button>
+    </div>
+    <div id="toast"></div>
+    <div class="sel-grid" id="sel-preview"></div>
+  </section>
+
+  <div class="split-runner" id="split-runner">
+    <div class="split-bar">
+      <div class="split-tabs" id="split-tabs"></div>
+      <button class="btn" id="btn-pop-active" style="margin:4px 8px;padding:6px 10px;font-size:0.78rem;white-space:nowrap;">↗ Open Current in Tab</button>
+    </div>
+    <div class="sim-frames-stage" id="split-frames"></div>
+  </div>
+
+  <section>
+    <h2 style="font-size:1rem;color:var(--sky);margin-top:8px;">All 16 Exam Syllabus Practicals (Click to Add / Toggle)</h2>
+    <div class="catalog-grid" id="catalog"></div>
+  </section>
+</div>
+
+<script src="/_autopilot/registry.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const modeChoice = new Map();
+
+function parseNums(str) {
+  const out = [];
+  const seen = new Set();
+  const tokens = str.replace(/[^0-9,\-\s]/g, ' ').split(/[\s,]+/).filter(Boolean);
+  for (const tok of tokens) {
+    if (tok.includes('-')) {
+      const [a, b] = tok.split('-').map(Number);
+      if (a >= 1 && b <= 16 && a <= b) {
+        for (let k = a; k <= b; k++) if (!seen.has(k)) { seen.add(k); out.push(k); }
+      }
+    } else {
+      const n = parseInt(tok, 10);
+      if (n >= 1 && n <= 16 && !seen.has(n)) { seen.add(n); out.push(n); }
+    }
+  }
+  return out;
+}
+
+function getCoreModes(p) {
+  const core = p.modes.filter(m => m.core);
+  return core.length ? core : [p.modes[0]];
+}
+
+function getDefaultChoice(p) {
+  const core = getCoreModes(p);
+  return core.length > 1 ? '__ALL__' : p.defaultUrl;
+}
+
+function renderCatalog(selectedNums) {
+  const set = new Set(selectedNums);
+  $('catalog').innerHTML = window.BEE_PRACTICALS.map(p => {
+    const core = getCoreModes(p);
+    const runLabel = core.length > 1 ? `▶ Run All (${core.length})` : '▶ Run Now';
+    return `
+    <div class="cat-item ${set.has(p.num) ? 'active' : ''}" data-num="${p.num}">
+      <div>
+        <div class="cat-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="num-badge">Practical ${String(p.num).padStart(2,'0')}</span>
+            ${core.length > 1 ? `<span class="sim-count-badge">${core.length} Sims</span>` : ''}
+          </div>
+          <span class="src-badge">${p.source}</span>
+        </div>
+        <div style="font-weight:700;font-size:0.93rem;color:#fff;margin-bottom:4px;">${p.title}</div>
+        <div style="font-size:0.78rem;color:var(--muted);">${p.summary}</div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="event.stopPropagation();launchSingle(${p.num}, false)">${runLabel}</button>
+        ${p.falstadUrl ? `<button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="event.stopPropagation();launchSingle(${p.num}, true)">🔌 Falstad</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.cat-item').forEach(el => el.addEventListener('click', () => {
+    const n = parseInt(el.dataset.num, 10);
+    const cur = parseNums($('inp-nums').value);
+    const idx = cur.indexOf(n);
+    if (idx >= 0) cur.splice(idx, 1); else cur.push(n);
+    $('inp-nums').value = cur.join(', ');
+    refreshUI();
+  }));
+}
+
+function renderPreview(nums) {
+  $('sel-preview').innerHTML = nums.map(n => {
+    const p = window.BEE_PRACTICALS.find(x => x.num === n);
+    if (!p) return '';
+    const core = getCoreModes(p);
+    const chosen = modeChoice.get(n) || getDefaultChoice(p);
+    const allOpt = core.length > 1
+      ? `<option value="__ALL__" ${chosen === '__ALL__' ? 'selected' : ''}>★ Run ALL ${core.length} Simulations (${core.map(m => m.shortLabel || m.id).join(' + ')})</option>`
+      : '';
+    return `<div class="sel-card">
+      <h3>#${p.num}: ${p.title}</h3>
+      <p>${p.summary}</p>
+      <select data-pnum="${n}">
+        ${allOpt}
+        ${p.modes.map(m => `<option value="${m.url}" ${m.url === chosen ? 'selected' : ''}>${m.label}</option>`).join('')}
+      </select>
+    </div>`;
+  }).join('');
+
+  $('sel-preview').querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', () => {
+      modeChoice.set(parseInt(sel.dataset.pnum, 10), sel.value);
+    });
+  });
+}
+
+function buildUrls(nums) {
+  const speed = $('sel-speed').value;
+  const alsoFal = $('chk-also-falstad').checked;
+  const urls = [];
+  nums.forEach(n => {
+    const p = window.BEE_PRACTICALS.find(x => x.num === n);
+    if (!p) return;
+    const core = getCoreModes(p);
+    const choice = modeChoice.get(n) || getDefaultChoice(p);
+    const appendSpeed = (u) => u + (u.includes('?') ? '&' : '?') + `speed=${speed}`;
+    if (choice === '__ALL__') {
+      core.forEach(m => {
+        urls.push({ label: `#${p.num} ${m.shortLabel || m.label.slice(0,18)}`, url: appendSpeed(m.url) });
+      });
+    } else {
+      const m = p.modes.find(x => x.url === choice);
+      const tag = m && m.shortLabel ? m.shortLabel : p.title.slice(0,18);
+      urls.push({ label: `#${p.num} ${tag}`, url: appendSpeed(choice) });
+    }
+    if (alsoFal && p.falstadUrl && !String(choice).includes('/falstad/')) {
+      urls.push({ label: `#${p.num} (Falstad)`, url: appendSpeed(p.falstadUrl) });
+    }
+  });
+  return urls;
+}
+
+async function launchInTabs(items) {
+  if (!items.length) { $('toast').textContent = 'Enter at least one practical number (1–16).'; return; }
+  const urls = items.map(x => x.url);
+  try {
+    const res = await fetch('/api/launch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.ok) {
+        $('toast').textContent = `Launched ${data.launched} browser tab(s) via server.js — auto-simulation is running in each!`;
+        return;
+      }
+    }
+  } catch (_) {}
+
+  // On static/Vercel hosting (no /api/launch), browsers block opening multiple popups at once:
+  // open all multi-simulation batches cleanly in Split Tabs, or pop a single tab when only 1 item.
+  if (items.length === 1) {
+    const win = window.open(urls[0], '_blank');
+    if (win) {
+      $('toast').textContent = `Opened ${items[0].label} in a new tab!`;
+      return;
+    }
+  }
+  runInSplit(items);
+  $('toast').textContent = `Running all ${items.length} simulation(s) inside Split Tabs below (switch tabs to watch each one)!`;
+}
+
+window.launchSingle = (num, useFalstad) => {
+  const p = window.BEE_PRACTICALS.find(x => x.num === num);
+  if (!p) return;
+  const speed = $('sel-speed').value;
+  const appendSpeed = (u) => u + (u.includes('?') ? '&' : '?') + `speed=${speed}`;
+  if (useFalstad) {
+    launchInTabs([{ label: `#${num} (Falstad)`, url: appendSpeed(p.falstadUrl) }]);
+    return;
+  }
+  const core = getCoreModes(p);
+  const choice = modeChoice.get(num) || getDefaultChoice(p);
+  if (choice === '__ALL__') {
+    const items = core.map(m => ({ label: `#${p.num} ${m.shortLabel || m.id}`, url: appendSpeed(m.url) }));
+    launchInTabs(items);
+  } else {
+    launchInTabs([{ label: `#${p.num}`, url: appendSpeed(choice) }]);
+  }
+};
+
+function runInSplit(items) {
+  if (!items.length) { $('toast').textContent = 'Enter at least one practical number (1–16).'; return; }
+  $('split-runner').classList.add('show');
+  $('split-tabs').innerHTML = items.map((it, idx) =>
+    `<div class="split-tab ${idx === 0 ? 'active' : ''}" data-idx="${idx}">${it.label}</div>`
+  ).join('');
+  $('split-frames').innerHTML = items.map((it, idx) =>
+    `<iframe class="sim-frame ${idx === 0 ? 'active' : ''}" src="${it.url}"></iframe>`
+  ).join('');
+  const setActive = (i) => {
+    document.querySelectorAll('.split-tab').forEach((x, j) => x.classList.toggle('active', j === i));
+    document.querySelectorAll('.sim-frame').forEach((x, j) => x.classList.toggle('active', j === i));
+  };
+  document.querySelectorAll('.split-tab').forEach(t => t.addEventListener('click', () => {
+    setActive(parseInt(t.dataset.idx, 10));
+  }));
+  $('btn-pop-active').onclick = () => {
+    const activeFrame = document.querySelector('iframe.sim-frame.active');
+    if (activeFrame) window.open(activeFrame.src, '_blank');
+  };
+  $('toast').textContent = `Running ${items.length} auto-simulation(s) inside split tabs below!`;
+  $('split-runner').scrollIntoView({ behavior: 'smooth' });
+}
+
+function refreshUI() {
+  const nums = parseNums($('inp-nums').value);
+  renderCatalog(nums);
+  renderPreview(nums);
+}
+
+$('inp-nums').addEventListener('input', refreshUI);
+$('btn-clear-sel').addEventListener('click', () => { $('inp-nums').value = ''; refreshUI(); });
+$('btn-launch-tabs').addEventListener('click', () => launchInTabs(buildUrls(parseNums($('inp-nums').value))));
+$('btn-launch-split').addEventListener('click', () => runInSplit(buildUrls(parseNums($('inp-nums').value))));
+
+refreshUI();
+</script>
+</body>
+</html>

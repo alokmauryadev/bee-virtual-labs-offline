@@ -9,7 +9,7 @@ This folder contains Experiments 1 through 17 of the Basic Electronics & Electri
 ### Option 1: Double-click `launch.bat` (Recommended)
 1. Double-click **`launch.bat`** in this folder.
 2. It will launch the local offline server and automatically open the portal in your default browser at:
-   `http://localhost:8000/`
+   `http://localhost:8777/`
 3. Click **"Launch Workbench"** on any experiment to begin your practical work immediately!
 
 ---

@@ -1,0 +1,10 @@
+/*.pdf
+/*.bak
+/docs/
+/BEE_*.html
+practical-copy.html
+.git/
+*.bat
+server.js
+launch*.bat
+node_modules/

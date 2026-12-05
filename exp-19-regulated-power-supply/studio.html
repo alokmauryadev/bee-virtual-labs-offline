@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practical 13: Design of a Regulated DC Power Supply — Studio</title>
+<style>
+  :root { --bg:#0b1120; --card:#131c31; --border:#2a3a5c; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --emerald:#10b981; --amber:#f59e0b; --red:#ef4444; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px; line-height:1.45; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:14px; }
+  h1 { font-size:1.2rem; color:#fff; }
+  .sub { font-size:0.82rem; color:var(--muted); }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .tab, .btn { border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 13px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .tab.active, .btn.primary { background:#0284c7; border-color:#0284c7; color:#fff; }
+  .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
+  .btn:hover { border-color:var(--accent); }
+  .view { display:none; }
+  .view.active { display:block; }
+  .grid { display:grid; grid-template-columns:1.05fr 1fr; gap:16px; margin-bottom:14px; }
+  @media(max-width:960px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; }
+  .panel h2 { font-size:0.9rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:10px; }
+  .ctrl { margin-bottom:11px; }
+  .ctrl label { display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .toggle-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#0f172a; border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:0.82rem; cursor:pointer; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:9px; }
+  .kpi .lbl { font-size:0.7rem; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:1rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
+  canvas { width:100%; background:#040907; border:1px solid var(--border); border-radius:8px; display:block; }
+  .led-box { display:flex; align-items:center; gap:10px; margin-top:10px; padding:8px 12px; background:#0f172a; border:1px solid var(--border); border-radius:8px; font-size:0.83rem; }
+  .led { width:18px; height:18px; border-radius:50%; background:#334155; box-shadow:none; transition:all 0.2s; }
+  .led.on { background:#ef4444; box-shadow:0 0 16px #ef4444, 0 0 6px #fca5a5 inset; }
+  table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
+  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; }
+  th { background:#0f172a; color:var(--accent); }
+  .wire-grid { display:grid; grid-template-columns:1.2fr 0.9fr; gap:14px; }
+  @media(max-width:960px){ .wire-grid{ grid-template-columns:1fr; } }
+  .node-list { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; max-height:380px; overflow-y:auto; }
+  .wire-item { display:flex; justify-content:space-between; align-items:center; padding:6px 9px; border:1px solid var(--border); border-radius:6px; font-size:0.78rem; background:#0f172a; cursor:pointer; }
+  .wire-item.done { border-color:var(--emerald); background:rgba(16,185,129,0.12); color:#6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Practical 13: Design of a 12 V Regulated DC Power Supply</h1>
+      <div class="sub">230V/24V Step-Down Transformer &rarr; 4&times;1N4007 Bridge Rectifier &rarr; 1000 &mu;F Filter &rarr; IC 7812 Regulator &rarr; 1 k&Omega; + LED</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-view="sim">CRO &amp; Circuit Simulator</button>
+      <button class="tab" data-view="wiring">16-Step Breadboard Rigging (Table 2.1)</button>
+      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_13_regulated_psu.txt" target="_blank">Open in Falstad</a>
+      <a class="btn" href="/">Home</a>
+    </div>
+  </header>
+
+  <div class="view active" id="view-sim">
+    <div class="grid">
+      <div class="panel">
+        <h2>1. Stage Controls &amp; Circuit Diagram</h2>
+        <div class="toggle-row">
+          <label class="chip"><input type="checkbox" id="chk-bridge" checked> Full-Wave Bridge (4&times;1N4007)</label>
+          <label class="chip"><input type="checkbox" id="chk-cap" checked> 1000 &mu;F Smoothing Capacitor</label>
+          <label class="chip"><input type="checkbox" id="chk-reg" checked> IC 7812 (+12 V Regulator)</label>
+        </div>
+        <div class="ctrl">
+          <label><span>AC Secondary Voltage (V<sub>rms</sub>)</span><strong id="lbl-vac">24 V rms (V<sub>m</sub> = 33.9 V)</strong></label>
+          <input type="range" id="sl-vac" min="10" max="30" step="1" value="24">
+        </div>
+        <div class="ctrl">
+          <label><span>Filter Capacitance (C)</span><strong id="lbl-c">1000 &mu;F</strong></label>
+          <input type="range" id="sl-c" min="100" max="2200" step="100" value="1000">
+        </div>
+        <div class="ctrl">
+          <label><span>Load Resistance (R<sub>L</sub>)</span><strong id="lbl-rl">1000 &Omega;</strong></label>
+          <input type="range" id="sl-rl" min="100" max="2000" step="100" value="1000">
+        </div>
+
+        <canvas id="ckt-canvas" width="560" height="190"></canvas>
+
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Peak Across C</div><div class="val" id="k-vp">32.5 V</div></div>
+          <div class="kpi"><div class="lbl">CH1 Filtered V<sub>dc</sub></div><div class="val" id="k-vdc1">32.3 V</div></div>
+          <div class="kpi"><div class="lbl">CH1 Ripple V<sub>pp</sub></div><div class="val" id="k-vpp1">0.24 V</div></div>
+          <div class="kpi"><div class="lbl">CH2 7812 Output</div><div class="val" id="k-vout">12.00 V</div></div>
+        </div>
+        <div class="led-box">
+          <div class="led on" id="led-dot"></div>
+          <span id="led-status">Output Indicator LED: ON (I_LED = 10.0 mA, steady 12.00 V regulated DC)</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Dual-Trace CRO (CH1: Across C | CH2: IC 7812 Output)</h2>
+        <canvas id="cro-canvas" width="560" height="335"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn emerald" id="btn-record">+ Record CH1 &amp; CH2 to Table 2.2</button>
+          <button class="btn" id="btn-clear">Clear Table</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Table 2.2 — CRO Observation Table</h2>
+      <table id="obs-tbl">
+        <thead>
+          <tr><th>Stage / Channel</th><th>Waveform Shape</th><th>V<sub>dc</sub> / V<sub>peak</sub> (V)</th><th>Ripple V<sub>pp</sub> (V)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="view" id="view-wiring">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h2>Table 2.1 — 16 Breadboard Wiring Connections (<span id="wire-cnt">0</span>/16 Connected)</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn primary" id="btn-autowire">Auto-Wire All 16 Connections</button>
+          <button class="btn" id="btn-verify-wire">Check Connection</button>
+          <button class="btn" id="btn-reset-wire">Reset Wiring</button>
+        </div>
+      </div>
+      <div class="wire-grid">
+        <canvas id="bb-canvas" width="640" height="370"></canvas>
+        <div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Click any step below (or click Auto-Wire All) to connect wires on the breadboard:</p>
+          <div class="node-list" id="wire-list"></div>
+          <div id="wire-msg" style="margin-top:10px;font-size:0.85rem;font-weight:700;color:var(--amber);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+$$('.tab[data-view]').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(b => b.classList.remove('active'));
+  $$('.view').forEach(v => v.classList.remove('active'));
+  t.classList.add('active');
+  $('view-' + t.dataset.view).classList.add('active');
+  if (t.dataset.view === 'wiring') drawBreadboard();
+}));
+
+function compute() {
+  const vac = parseFloat($('sl-vac').value);
+  const cUf = parseFloat($('sl-c').value);
+  const rl = parseFloat($('sl-rl').value);
+  const bridge = $('chk-bridge').checked;
+  const capOn = $('chk-cap').checked;
+  const regOn = $('chk-reg').checked;
+
+  const vm = vac * Math.SQRT2;
+  const vdrop = bridge ? 1.4 : 0.7;
+  const vpeak = Math.max(0, vm - vdrop);
+  const f = 50;
+  const freqRipple = bridge ? 2 * f : f;
+  // Approximate load current (~12mA + 7812 quiescent 5mA if regOn, or vpeak/rl)
+  const iLoad = regOn ? (12 / rl + 0.005) : (vpeak / rl);
+  const vpp = capOn ? Math.min(vpeak, (iLoad / (freqRipple * (cUf * 1e-6)))) : vpeak;
+  const vdc1 = capOn ? Math.max(0, vpeak - vpp / 2) : (bridge ? (2 * vpeak / Math.PI) : (vpeak / Math.PI));
+  let vout = vdc1;
+  let vppOut = vpp;
+  let regOk = true;
+  if (regOn) {
+    if (vdc1 - vpp / 2 >= 14.2) {
+      vout = 12.0;
+      vppOut = 0.002;
+    } else {
+      vout = Math.max(0, vdc1 - 2.2);
+      vppOut = vpp * 0.4;
+      regOk = false;
+    }
+  }
+  return { vac, cUf, rl, bridge, capOn, regOn, vm, vpeak, vpp, vdc1, vout, vppOut, regOk };
+}
+
+function drawCircuit(s) {
+  const cv = $('ckt-canvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const stages = [
+    { x: 18, w: 110, title: '1. Transformer', sub: `230V -> ${s.vac}V AC`, on: true, col: '#38bdf8' },
+    { x: 148, w: 115, title: s.bridge ? '2. Bridge Rect.' : '2. Half-Wave', sub: s.bridge ? '4x 1N4007' : '1x 1N4007', on: true, col: '#a78bfa' },
+    { x: 283, w: 110, title: '3. Filter Cap', sub: s.capOn ? `${s.cUf} uF ON` : 'BYPASSED', on: s.capOn, col: '#fbbf24' },
+    { x: 413, w: 128, title: '4. IC 7812 + LED', sub: s.regOn ? `${s.vout.toFixed(1)}V DC` : 'BYPASSED', on: s.regOn, col: '#10b981' }
+  ];
+  stages.forEach((st, i) => {
+    ctx.fillStyle = st.on ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.5)';
+    ctx.strokeStyle = st.on ? st.col : '#475569';
+    ctx.lineWidth = 2;
+    ctx.fillRect(st.x, 45, st.w, 84);
+    ctx.strokeRect(st.x, 45, st.w, 84);
+    ctx.fillStyle = st.on ? '#fff' : '#64748b';
+    ctx.font = 'bold 12px Segoe UI';
+    ctx.fillText(st.title, st.x + 10, 74);
+    ctx.font = '11px Consolas';
+    ctx.fillStyle = st.on ? st.col : '#64748b';
+    ctx.fillText(st.sub, st.x + 10, 98);
+    if (i < 3) {
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(st.x + st.w, 87); ctx.lineTo(st.x + st.w + 20, 87); ctx.stroke();
+    }
+  });
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Consolas';
+  ctx.fillText(`CH1 Probe: Across C (${s.vdc1.toFixed(1)}V, Vpp=${s.vpp.toFixed(2)}V)  |  CH2 Probe: Output (${s.vout.toFixed(2)}V)`, 22, 165);
+}
+
+function drawCRO(s) {
+  const cv = $('cro-canvas'), ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  // graticule
+  ctx.strokeStyle = 'rgba(0,230,118,0.13)'; ctx.lineWidth = 1;
+  for (let x = 40; x < w - 15; x += 48) { ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h - 25); ctx.stroke(); }
+  for (let y = 20; y < h - 25; y += 38) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w - 15, y); ctx.stroke(); }
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, h - 25); ctx.lineTo(w - 15, h - 25); ctx.stroke();
+
+  const plotW = w - 65, plotH = h - 55, baseY = h - 25;
+  const maxV = 42;
+
+  // CH1: Filtered/Rectified DC
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for (let i = 0; i <= 260; i++) {
+    const ph = (i / 260) * 4 * Math.PI; // 2 cycles
+    let v;
+    if (!s.capOn) {
+      const sv = Math.sin(ph);
+      v = s.bridge ? Math.abs(sv) * s.vpeak : Math.max(0, sv) * s.vpeak;
+    } else {
+      const period = s.bridge ? Math.PI : 2 * Math.PI;
+      const pMod = ph % period;
+      const rect = Math.abs(Math.sin(ph)) * s.vpeak;
+      const saw = s.vpeak - s.vpp * (pMod / period);
+      v = Math.max(rect, saw);
+    }
+    const x = 40 + (i / 260) * plotW;
+    const y = baseY - (v / maxV) * plotH;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // CH2: Regulated Output
+  ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 260; i++) {
+    const ph = (i / 260) * 4 * Math.PI;
+    let v = s.vout;
+    if (!s.regOn) {
+      if (!s.capOn) {
+        const sv = Math.sin(ph);
+        v = s.bridge ? Math.abs(sv) * s.vpeak : Math.max(0, sv) * s.vpeak;
+      } else {
+        const period = s.bridge ? Math.PI : 2 * Math.PI;
+        const pMod = ph % period;
+        v = Math.max(Math.abs(Math.sin(ph)) * s.vpeak, s.vpeak - s.vpp * (pMod / period));
+      }
+    }
+    const x = 40 + (i / 260) * plotW;
+    const y = baseY - (v / maxV) * plotH;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.font = 'bold 12px Consolas';
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText(`CH1 (Across C): Vdc = ${s.vdc1.toFixed(1)}V, Vpp = ${s.vpp.toFixed(2)}V`, 50, 34);
+  ctx.fillStyle = '#00e676';
+  ctx.fillText(`CH2 (7812 Out): Vdc = ${s.vout.toFixed(2)}V, Ripple ≈ ${s.vppOut < 0.01 ? '0.00V (<5mV)' : s.vppOut.toFixed(2)+'V'}`, 50, 52);
+}
+
+function update() {
+  const s = compute();
+  $('lbl-vac').innerHTML = `${s.vac} V rms (V<sub>m</sub> = ${s.vm.toFixed(1)} V)`;
+  $('lbl-c').textContent = `${s.cUf} µF`;
+  $('lbl-rl').textContent = `${s.rl} Ω`;
+  $('k-vp').textContent = `${s.vpeak.toFixed(1)} V`;
+  $('k-vdc1').textContent = `${s.vdc1.toFixed(1)} V`;
+  $('k-vpp1').textContent = `${s.vpp.toFixed(2)} V`;
+  $('k-vout').textContent = `${s.vout.toFixed(2)} V`;
+  const iLed = Math.max(0, (s.vout - 2.0) / s.rl * 1000);
+  $('led-dot').classList.toggle('on', s.vout > 2.2);
+  $('led-status').textContent = s.vout > 2.2
+    ? `Output Indicator LED: ON (I_LED = ${iLed.toFixed(1)} mA, ${s.regOn ? (s.regOk ? 'Steady 12.00 V DC' : 'Below 14.2V dropout!') : 'Unregulated DC'})`
+    : 'Output Indicator LED: OFF';
+  drawCircuit(s);
+  drawCRO(s);
+}
+
+function recordCRO() {
+  const s = compute();
+  const tbody = $('obs-tbl').querySelector('tbody');
+  tbody.innerHTML = `
+    <tr><td>CH1 (Across C)</td><td>${s.capOn ? 'Filtered DC (pulsating ripple)' : 'Unfiltered pulsating DC'}</td><td>${s.vpeak.toFixed(1)} V (peak) / ${s.vdc1.toFixed(1)} V (DC)</td><td>${s.vpp.toFixed(2)} V</td><td>${s.capOn ? 'Smoothed' : 'High Ripple'}</td></tr>
+    <tr><td>CH2 (7812 Out)</td><td>${s.regOn && s.regOk ? 'Constant straight DC line' : 'Unregulated / Dropout'}</td><td>${s.vout.toFixed(2)} V (DC)</td><td>${s.vppOut < 0.01 ? '≈ 0.00 V (< 5 mV)' : s.vppOut.toFixed(2) + ' V'}</td><td>${s.regOn && s.regOk ? 'Regulated (+12 V)' : 'Check Stage'}</td></tr>
+  `;
+}
+
+$('btn-record').addEventListener('click', recordCRO);
+$('btn-clear').addEventListener('click', () => { $('obs-tbl').querySelector('tbody').innerHTML = ''; });
+['chk-bridge','chk-cap','chk-reg','sl-vac','sl-c','sl-rl'].forEach(id => $(id).addEventListener('input', update));
+update();
+
+// Wiring Table 2.1
+const WIRES = [
+  ['1','Supply VCC','Transformer A'],['2','Supply GND','Transformer B'],
+  ['3','Transformer C','Breadboard +'],['4','Transformer D','Breadboard −'],
+  ['5','Breadboard +','Bridge T+'],['6','Breadboard −','Bridge T−'],
+  ['7','Bridge O/P +','Capacitor C1 (+)'],['8','Bridge O/P −','Capacitor C2 (−)'],
+  ['9','Capacitor C1','IC 7812 Pin 1 (IN)'],['10','Capacitor C2','IC 7812 Pin 2 (GND)'],
+  ['11','IC 7812 Pin 3 (OUT)','Resistor R1'],['12','Resistor R2','LED Anode (L1)'],
+  ['13','LED Cathode (L2)','IC 7812 Pin 2 (GND)'],['14','Cap C2 / 7812-G','Breadboard −'],
+  ['15','CRO CH1','Capacitor C1'],['16','CRO CH2','Resistor R1 / Out']
+];
+const connected = new Set();
+
+function renderWireList() {
+  $('wire-cnt').textContent = connected.size;
+  $('wire-list').innerHTML = WIRES.map(([n, a, b]) =>
+    `<div class="wire-item ${connected.has(n) ? 'done' : ''}" data-n="${n}">
+      <span><b>${n}.</b> ${a} &rarr; ${b}</span><span>${connected.has(n) ? '✓' : 'Connect'}</span>
+    </div>`
+  ).join('');
+  $$('.wire-item').forEach(el => el.addEventListener('click', () => {
+    const n = el.dataset.n;
+    if (connected.has(n)) connected.delete(n); else connected.add(n);
+    renderWireList(); drawBreadboard();
+  }));
+}
+
+function drawBreadboard() {
+  const cv = $('bb-canvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const blocks = [
+    { id:'VCC', x:25, y:35, w:95, h:50, col:'#ef4444', txt:'230V AC' },
+    { id:'T1', x:155, y:35, w:110, h:50, col:'#38bdf8', txt:'24V Tx' },
+    { id:'BR', x:300, y:35, w:115, h:50, col:'#a78bfa', txt:'4×1N4007' },
+    { id:'CAP', x:450, y:35, w:100, h:50, col:'#fbbf24', txt:'1000µF' },
+    { id:'7812', x:155, y:165, w:125, h:60, col:'#10b981', txt:'IC 7812 (1,2,3)' },
+    { id:'R1', x:320, y:170, w:95, h:50, col:'#f97316', txt:'1 kΩ' },
+    { id:'LED', x:455, y:170, w:95, h:50, col:'#ef4444', txt:'LED' },
+    { id:'CRO', x:220, y:280, w:200, h:55, col:'#22d3ee', txt:'CRO CH1 & CH2' }
+  ];
+  // Draw wire arcs for connected count
+  for (let i = 1; i <= 16; i++) {
+    if (!connected.has(String(i))) continue;
+    ctx.strokeStyle = i % 2 === 0 ? '#38bdf8' : '#10b981';
+    ctx.lineWidth = 2.5;
+    const x1 = 60 + ((i - 1) % 4) * 140;
+    const y1 = i <= 8 ? 85 : 225;
+    const x2 = x1 + 90;
+    const y2 = i >= 15 ? 280 : (i <= 8 ? 85 : 225);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1+x2)/2, y1 + 35, x2, y2); ctx.stroke();
+  }
+  blocks.forEach(b => {
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = b.col; ctx.lineWidth = 2;
+    ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Segoe UI';
+    ctx.fillText(b.txt, b.x + 12, b.y + b.h/2 + 4);
+  });
+}
+
+$('btn-autowire').addEventListener('click', () => {
+  WIRES.forEach(([n]) => connected.add(n));
+  renderWireList(); drawBreadboard();
+  $('wire-msg').style.color = '#10b981';
+  $('wire-msg').textContent = 'RIGHT CONNECTION! All 16 breadboard links complete. Switch to CRO tab to observe regulated 12V output.';
+});
+$('btn-verify-wire').addEventListener('click', () => {
+  if (connected.size === 16) {
+    $('wire-msg').style.color = '#10b981';
+    $('wire-msg').textContent = 'VERIFIED: All 16 connections correct! Ready to simulate.';
+  } else {
+    $('wire-msg').style.color = '#ef4444';
+    $('wire-msg').textContent = `Incomplete: ${connected.size}/16 connections made.`;
+  }
+});
+$('btn-reset-wire').addEventListener('click', () => {
+  connected.clear(); renderWireList(); drawBreadboard(); $('wire-msg').textContent = '';
+});
+renderWireList();
+</script>
+
+<script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>

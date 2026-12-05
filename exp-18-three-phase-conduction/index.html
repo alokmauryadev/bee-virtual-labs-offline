@@ -1,407 +1,418 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three-Phase Inverter Lab — 120° &amp; 180° Conduction</title>
-  <meta name="description" content="Clean, interactive Three-Phase Voltage Source Inverter simulation teaching 120° and 180° conduction modes with live circuit animation, clear waveforms, wiring lab, and observation tables." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- TOP NAVIGATION -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark">3&phi;</div>
-        <div>
-          <h1>Three-Phase Inverter Lab</h1>
-          <p>120&deg; &amp; 180&deg; Conduction Mode Interactive Simulator</p>
-        </div>
-      </div>
+<!DOCTYPE html><html lang="en"><head>
+      <!--Google Tag Manager-->
+      <!-- offline: gtm removed -->
+      <!--End Google Tag Manager-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    
+    	<meta name="experiment-short-name" content="three-phase-conduction">
+    	<meta name="developer-institute" content="IITR">
+    	<meta name="learning-unit" content="THREE PHASE VSI WITH 120° AND 180° CONDUCTION MODE">
+    	<meta name="task-name" content="Aim">
+    
+    <!-- For iPhone -->
+    <meta name="msapplication-TileColor" content="#4076e0">
+    <!-- Chrome, Firefox OS and Opera -->
+    <meta name="theme-color" content="#4076e0">
+    <!-- Windows Phone -->
+    <meta name="msapplication-navbutton-color" content="#4076e0">
+    <title>Virtual Labs</title>
+    <link rel="shortcut icon" href="./assets/images/favicon.ico">
+    <link rel="stylesheet" href="./assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../_offline_assets/iitr_vendor/github-markdown-4.0.0.min.css">
+    <!-- offline: removed googleapis font link -->
+    <link rel="stylesheet" href="./assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="./assets/css/github-markdown.min.css">
+    <link rel="stylesheet" href="./assets/css/vlabs-style.css">
+    <link rel="stylesheet" href="./assets/css/toast.css">
+    <link rel="stylesheet" href="./assets/katex_assets/katex.min.css">
+    
+    <script src="./assets/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/popper-2.5.4.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/bootstrap-5.0.0-beta1.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/sweetalert2-11.all.min.js"></script>
+    <style>
+      h1 {
+      font-size: 1.8rem;
+      }
+      h2 {
+      font-size: 1.4rem;
+      }
+      h3 {
+      font-size: 1.2rem;
+      }
 
-      <nav class="nav-pills" role="tablist" aria-label="Workspace Sections">
-        <button type="button" class="nav-pill" data-view="sim" aria-selected="true">Learn &amp; Simulate</button>
-        <button type="button" class="nav-pill" data-view="wiring" aria-selected="false">Build Circuit (33 Wires)</button>
-        <button type="button" class="nav-pill" data-view="concept" aria-selected="false">Compare &amp; Viva Notes</button>
-      </nav>
-
-      <div class="top-actions">
-        <button type="button" class="btn" id="btn-print">Print Report</button>
-        <button type="button" class="btn" id="btn-reset-all">Reset</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- ==================== VIEW 1: LEARN & SIMULATE ==================== -->
-    <section id="view-sim" class="view-panel active">
-      <!-- Simple 3-Control Bar -->
-      <div class="control-bar">
-        <div class="mode-toggle" role="group" aria-label="Conduction Mode">
-          <button type="button" class="mode-btn active" data-mode="120">
-            120&deg; Mode
-            <span>2 switches ON &middot; 60&deg; safety gap</span>
+      h2, h3 {
+      font-weight: 800;
+      }
+    </style>
+    
+  <link rel="stylesheet" href="../_offline_assets/iitr_vendor/fa62/css/all.min.css"></head>
+  <body class="p-0 container-fluid vlabs-page d-flex flex-column justify-content-between">
+      <!--Google Tag Manager (noscript)-->
+      <!-- offline: gtm noscript removed -->
+      <!--End Google Tag Manager (noscript)-->
+  
+      <header class="vlabs-header sticky-top bg-white">
+        <nav class="p-0 navbar navbar-light d-flex align-items-stretch">
+          
+          <button class="navbar-toggler px-4" type="button" onclick="toggle()">
+            <span class="navbar-toggler-icon"></span>
           </button>
-          <button type="button" class="mode-btn" data-mode="180">
-            180&deg; Mode
-            <span>3 switches ON &middot; +15.5% voltage</span>
-          </button>
-        </div>
-
-        <div class="controls-sliders">
-          <div class="slider-item">
-            <div class="slider-head">
-              <label for="slider-vs">DC Supply (V<sub>s</sub>)</label>
-              <span class="slider-value" id="lbl-vs">220 V</span>
-            </div>
-            <input type="range" class="clean-range" id="slider-vs" min="20" max="300" step="5" value="220" />
+      
+          <div class="d-flex justify-content-center">        
+            <a href="https://vlab.co.in" class="navbar-brand">
+              <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+            </a>
           </div>
-
-          <div class="slider-item">
-            <div class="slider-head">
-              <label for="slider-freq">Frequency (f)</label>
-              <span class="slider-value" id="lbl-freq">50 Hz</span>
-            </div>
-            <input type="range" class="clean-range" id="slider-freq" min="5" max="100" step="5" value="50" />
+          
+          <div id="headerNavbar" class="d-none border-top flex-grow-1 d-lg-flex align-items-center justify-content-end">
+            <div class="svc-rating-display">
+                <rating-display spreadsheetid="1x12nhpp0QvnsA6x-O1sV4IA9SAbfVsq_wiexWkutOmU" sheetname="Exp-Rating-Clean" columnname="Experiment Short Name" columnvalue="three-phase-conduction" imagesdirectory="./plugins/svc-rating/images/">
+                </rating-display>
+            </div>      <div class="svc-rating-submit">
+                <rating-submit title="Rate" this="" experiment="">
+                </rating-submit>
+            </div>      <bug-report id="bug-report" title="[BUG REPORT] Three-Phase Voltage Source Inverter With 120° &amp; 180° Conduction Mode" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;IITR&quot;,&quot;expname&quot;:&quot;Three-Phase Voltage Source Inverter With 120° &amp; 180° Conduction Mode&quot;,&quot;labname&quot;:&quot;Power Electronics&quot;,&quot;phase&quot;:&quot;3-ext&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" button_style="border: none; color: #fff; background-color: #288ec8; text-align: center; font-size: 1.05rem; border-radius: 1em;padding: 0.6em 1.2em; margin: 0 10px" position="override" custom_button_class="v-button"></bug-report>
           </div>
-
-          <div class="slider-item">
-            <div class="slider-head">
-              <label for="slider-r">Load R / phase</label>
-              <span class="slider-value" id="lbl-r">100 &Omega;</span>
+        </nav>
+      </header>
+      <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main">
+        <div class="row d-flex justify-content-between">
+          <div class="flex-column">
+            
+            <div class="row py-4 px-4 breadcrumbs">
+              <a href="https://www.vlab.co.in/broad-area-electrical-engineering">
+                Electrical Engineering               
+              </a>
+              <span class="mx-2">
+                <i aria-hidden="true" class="fa fa-angle-right"></i>
+              </span>
+              <a href="https://pe-iitr.vlabs.ac.in"> 
+              Power Electronics
+              </a>
+              <span class="mx-2">
+                <i aria-hidden="true" class="fa fa-angle-right"></i>
+              </span>
+              <a href="https://pe-iitr.vlabs.ac.in/List of experiments.html">
+              Experiments
+              </a>
             </div>
-            <input type="range" class="clean-range" id="slider-r" min="20" max="300" step="10" value="100" />
+            
           </div>
         </div>
-
-        <div class="control-cta">
-          <button type="button" class="btn btn-emerald" id="btn-play">Pause</button>
-          <button type="button" class="btn btn-primary" id="btn-add-reading">+ Record Reading</button>
-        </div>
+        <div class="row flex-grow-1 d-flex flex-nowrap flex-column flex-lg-row">
+          <div class="modal fade popupmenu" id="popupMenu" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="exampleModalLabel">
+                              <a href="https://vlab.co.in" class="navbar-brand">
+                                  <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+                              </a>
+                          </h5>
+                          <button type="button" class="btn-close align-self-center" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body nav-menu">
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="index.html" class="p-2  current-item ">
+                                      Aim
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="theory.html" class="p-2 ">
+                                      Theory
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="pretest.html" class="p-2 ">
+                                      Pretest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="procedure.html" class="p-2 ">
+                                      Procedure
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="simulation.html" class="p-2 ">
+                                      Simulation
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Posttest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="references.html" class="p-2 ">
+                                      References
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="contributors.html" class="p-2 ">
+                                      Contributors
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="feedback.html" class="p-2 ">
+                                      Feedback
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="nav flex-column sidebar nav-menu flex-shrink-0 px-lg-4 align-items-center align-items-lg-start hidden d-none d-lg-flex" id="menu">
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="index.html" class="p-2  current-item ">
+                        Aim
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="theory.html" class="p-2 ">
+                        Theory
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="pretest.html" class="p-2 ">
+                        Pretest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="procedure.html" class="p-2 ">
+                        Procedure
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="simulation.html" class="p-2 ">
+                        Simulation
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Posttest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="references.html" class="p-2 ">
+                        References
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="contributors.html" class="p-2 ">
+                        Contributors
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="feedback.html" class="p-2 ">
+                        Feedback
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+          </div>          <div class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+            <div class="text-center fix-spacing">
+              <h2 id="three-phase-vsi-with-120°-and-180°-conduction-mode">Three Phase VSI with 120° and 180° Conduction Mode</h2>
+          
+            </div>
+              <h4 id="to-study-the-three-phase-voltage-source-inverter-with-120°--180°-conduction-mode">To Study the three phase voltage source inverter with 120° &amp; 180° conduction mode.</h4>
+          
+          </div>
+          <div class="bug-report-mobile">
+              <bug-report id="bug-report" title="[BUG REPORT] Three-Phase Voltage Source Inverter With 120° &amp; 180° Conduction Mode" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;IITR&quot;,&quot;expname&quot;:&quot;Three-Phase Voltage Source Inverter With 120° &amp; 180° Conduction Mode&quot;,&quot;labname&quot;:&quot;Power Electronics&quot;,&quot;phase&quot;:&quot;3-ext&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" position="override" button_style="
+                          position: fixed; 
+                          bottom: 20px;
+                          right: 20px;
+                          z-index: 1;
+                          font-size: 0;
+                          padding: 25px;
+                          border-radius: 50%;
+                          border: none;
+                          background-color: #0fc0ff;
+                          background-image: url(data:image/png;base64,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);
+                          background-repeat: no-repeat;
+                          background-position: center;
+                          background-size: 30px;
+                          filter: invert(1);">
+              </bug-report>
+          </div>        </div>
       </div>
-
-      <!-- Main Two-Column Lab Stage -->
-      <div class="lab-grid">
-        <!-- LEFT: Spacious Animated Circuit & Step Story -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">1. Inverter Circuit &amp; Current Path</div>
-              <div class="card-subtitle">Watch which IGBTs turn ON and how current flows through the star load (click DC or load to edit)</div>
-            </div>
-            <span class="obs-badge" id="angle-readout">30&deg; &middot; Step I</span>
+      <footer class="text-light pt-2 vlabs-footer d-flex flex-column">
+        <div class="row px-5 mx-0">
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Community Links</span>
+            <a href="https://www.sakshat.ac.in/" class="text-light">Sakshat Portal</a>
+            <a href="http://outreach.vlabs.ac.in/" class="text-light">Outreach Portal</a>
+            <a href="https://vlab.co.in/faq" class="text-light">FAQ: Virtual Labs</a>
           </div>
-          <div class="card-body">
-            <div class="schematic-canvas" id="schematic-container"></div>
-
-            <!-- 6-Step Selector -->
-            <div class="step-row" id="step-pills" role="group" aria-label="60 degree steps">
-              <button type="button" class="step-chip active" data-step="0"><strong>Step 1</strong><span>0&deg;&ndash;60&deg;</span></button>
-              <button type="button" class="step-chip" data-step="1"><strong>Step 2</strong><span>60&deg;&ndash;120&deg;</span></button>
-              <button type="button" class="step-chip" data-step="2"><strong>Step 3</strong><span>120&deg;&ndash;180&deg;</span></button>
-              <button type="button" class="step-chip" data-step="3"><strong>Step 4</strong><span>180&deg;&ndash;240&deg;</span></button>
-              <button type="button" class="step-chip" data-step="4"><strong>Step 5</strong><span>240&deg;&ndash;300&deg;</span></button>
-              <button type="button" class="step-chip" data-step="5"><strong>Step 6</strong><span>300&deg;&ndash;360&deg;</span></button>
-            </div>
-
-            <!-- Plain-English Teaching Story + Equivalent Divider -->
-            <div class="teaching-story">
-              <div>
-                <span class="story-badge" id="exp-step-badge">STEP 1 &middot; 0&deg;&ndash;60&deg; &middot; S1 &amp; S6 ON</span>
-                <p class="story-text" id="exp-story">Loading step explanation...</p>
-                <p class="story-math" id="exp-kvl"></p>
-              </div>
-              <svg class="eq-mini" id="eq-mini-svg" viewBox="0 0 176 108" aria-label="Equivalent resistor divider"></svg>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Contact Us</span>
+            <span> Phone: General Information: 011-26582050 </span>
+            <span> Email: support@vlabs.ac.in </span>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Follow Us</span>
+            <div class="social-links">
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #55acee;" href="https://twitter.com/TheVirtualLabs">
+      	  <i class="fab fa-twitter"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159983871/">
+      	  <i class="fab fa-facebook"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #e52d27;" href="https://www.youtube.com/watch?v=asxRaOgk6a0">
+      	  <i class="fab fa-youtube"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #2867B2;" href="https://in.linkedin.com/in/virtual-labs-008ba9136">
+      	  <i class="fab fa-linkedin"></i>
+      	</a>
             </div>
           </div>
         </div>
-
-        <!-- RIGHT: Clean Light Waveforms & Key Readings -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">2. Output Waveforms &amp; RMS Readings</div>
-              <div class="card-subtitle">Blue highlight follows the active 60&deg; step on the left</div>
-            </div>
-            <div class="scope-pills" role="tablist" aria-label="Waveform Views">
-              <button type="button" class="scope-pill active" data-scope="split">Phase + Line</button>
-              <button type="button" class="scope-pill" data-scope="phase">Phase Only</button>
-              <button type="button" class="scope-pill" data-scope="line">Line Only</button>
-              <button type="button" class="scope-pill" data-scope="gates">Gate Pulses</button>
-              <button type="button" class="scope-pill" data-scope="fft">Harmonics</button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="chart-frame">
-              <canvas id="scope-canvas" width="720" height="390"></canvas>
-            </div>
-
-            <div class="chart-legend-bar">
-              <div class="legend-dots">
-                <span class="legend-item"><span class="dot" style="background:var(--phase-r)"></span>Phase R / V<sub>RY</sub></span>
-                <span class="legend-item"><span class="dot" style="background:var(--phase-y)"></span>Phase Y / V<sub>YB</sub></span>
-                <span class="legend-item"><span class="dot" style="background:var(--phase-b)"></span>Phase B / V<sub>RB</sub></span>
-              </div>
-              <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:600; color:var(--ink);">
-                <input type="checkbox" id="chk-compare" style="accent-color:var(--primary);" />
-                <span>Compare with <span id="other-mode-lbl">180&deg;</span></span>
-              </label>
-            </div>
-
-            <div id="scope-hover-bar" style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-secondary); min-height:1.2rem;">
-              Hover anywhere on the graph to read exact voltage &amp; time.
-            </div>
-
-            <div class="kpi-row">
-              <div class="kpi-box">
-                <div class="kpi-label">Phase RMS (VP<sub>rms</sub>)</div>
-                <div class="kpi-value" id="kpi-vp">89.80 V</div>
-                <div class="kpi-note" id="kpi-vp-sub">Vs / &radic;6 = 0.4082 Vs</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Line RMS (VL<sub>rms</sub>)</div>
-                <div class="kpi-value" id="kpi-vl" style="color:var(--primary);">155.56 V</div>
-                <div class="kpi-note" id="kpi-vl-sub">Vs / &radic;2 = 0.7071 Vs</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Current &amp; Safety</div>
-                <div class="kpi-value" id="kpi-ip">0.90 A</div>
-                <div class="kpi-note" id="kpi-safety">60&deg; dead-time (Safe)</div>
-              </div>
-            </div>
-          </div>
+        <div class="m-0 py-2 text-center" style="font-family: &quot;Open Sans&quot;, sans-serif; background: #212121;">
+          <a class="text-primary font-weight-bold" href="https://www.gnu.org/licenses/agpl-3.0.en.html"> AGPL 3.0 </a>
+          &nbsp;&amp;&nbsp;
+          <a class="text-primary font-weight-bold" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"> Creative Commons (CC BY-NC-SA 4.0) </a>
         </div>
-      </div>
+      </footer>
+    <script src="./assets/js/toggleSidebar.js"></script>
+    <script src="./assets/js/event-handler.js"></script>
 
-      <!-- Observation Tables -->
-      <section class="card obs-section">
-        <div class="card-header">
-          <div>
-            <div class="card-title">3. Practical Observation Tables</div>
-            <div class="card-subtitle">Adjust V<sub>s</sub> or switch between 120&deg; and 180&deg; Mode, then click <strong>+ Record Reading</strong></div>
-          </div>
-          <div class="obs-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-soft" id="btn-add-preset">Auto-Fill 3 Sample Voltages</button>
-            <button type="button" class="btn" id="btn-export-csv">Download CSV</button>
-            <button type="button" class="btn btn-danger-soft" id="btn-clear-tables">Clear Tables</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="obs-grid">
-            <div class="obs-card">
-              <div class="obs-card-head">
-                <h3>120&deg; Conduction Mode</h3>
-                <span class="obs-badge" id="count-120">0 / 6 rows</span>
-              </div>
-              <table class="obs-table" id="tbl-120">
-                <thead>
-                  <tr>
-                    <th>S.No.</th>
-                    <th>V<sub>s</sub> (V)</th>
-                    <th>f (Hz)</th>
-                    <th>VP<sub>rms</sub> (V)</th>
-                    <th>VL<sub>rms</sub> (V)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="empty-row"><td colspan="5">Click "+ Record Reading" above while in 120&deg; Mode</td></tr>
-                </tbody>
-              </table>
-              <div class="obs-formula-tip">Theory: VP<sub>rms</sub> = 0.4082&middot;V<sub>s</sub> &nbsp;|&nbsp; VL<sub>rms</sub> = 0.7071&middot;V<sub>s</sub></div>
-            </div>
 
-            <div class="obs-card">
-              <div class="obs-card-head">
-                <h3>180&deg; Conduction Mode</h3>
-                <span class="obs-badge" id="count-180">0 / 6 rows</span>
-              </div>
-              <table class="obs-table" id="tbl-180">
-                <thead>
-                  <tr>
-                    <th>S.No.</th>
-                    <th>V<sub>s</sub> (V)</th>
-                    <th>f (Hz)</th>
-                    <th>VP<sub>rms</sub> (V)</th>
-                    <th>VL<sub>rms</sub> (V)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="empty-row"><td colspan="5">Switch to 180&deg; Mode and click "+ Record Reading"</td></tr>
-                </tbody>
-              </table>
-              <div class="obs-formula-tip">Theory: VP<sub>rms</sub> = 0.4714&middot;V<sub>s</sub> &nbsp;|&nbsp; VL<sub>rms</sub> = 0.8165&middot;V<sub>s</sub></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register("sw.js");
+        });
+      }
+    </script>
+  
 
-    <!-- ==================== VIEW 2: BUILD CIRCUIT (WIRING LAB) ==================== -->
-    <section id="view-wiring" class="view-panel">
-      <div class="wiring-grid">
-        <aside class="wiring-sidebar">
-          <div class="card-title">Guided Circuit Wiring</div>
-          <p style="font-size:0.8rem; color:var(--ink-secondary); margin-top:0.2rem;">
-            Click any red terminal pin, then click the matching pin to draw a wire. Click any wire to delete it.
-          </p>
-
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; margin-top:0.8rem;">
-            <span>Connections</span>
-            <span id="wire-progress-label" style="font-family:var(--font-mono); color:var(--primary);">0 / 33</span>
-          </div>
-          <div class="progress-bar"><div class="progress-bar-fill" id="wire-progress-fill"></div></div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-bottom:0.85rem;">
-            <button type="button" class="btn btn-emerald" id="btn-check-wiring">Check Circuit</button>
-            <button type="button" class="btn btn-soft" id="btn-hint-wire">Show Next Wire</button>
-            <button type="button" class="btn btn-primary" id="btn-autowire">Auto-Wire All</button>
-            <button type="button" class="btn btn-danger-soft" id="btn-clear-wiring">Clear Board</button>
-          </div>
-
-          <div class="stage-list" id="wire-groups-list"></div>
-        </aside>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Practical Breadboard (33 Required Connections &middot; Nodes 01&ndash;45)</div>
-              <div class="card-subtitle" id="wiring-status-tag">Click pin A then pin B to connect — or click "Show Next Wire" for a spotlight hint</div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btn-launch-sim-from-wiring">Simulate This Circuit &rarr;</button>
-          </div>
-          <div class="wiring-board-wrap" id="wiring-board"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 3: COMPARE & VIVA NOTES ==================== -->
-    <section id="view-concept" class="view-panel">
-      <div class="concept-cards">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">120&deg; vs 180&deg; Mode Side-by-Side</div>
-          </div>
-          <div class="card-body">
-            <table class="clean-table">
-              <thead>
-                <tr>
-                  <th>Property</th>
-                  <th>120&deg; Conduction</th>
-                  <th>180&deg; Conduction</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Switches ON at once</strong></td>
-                  <td><strong>2 switches</strong> (1 top + 1 bottom)</td>
-                  <td><strong>3 switches</strong> (2 top + 1 bottom or vice versa)</td>
-                </tr>
-                <tr>
-                  <td><strong>Third phase state</strong></td>
-                  <td>Floats open (0 A, 0 V) for 60&deg;</td>
-                  <td>Always connected to +V<sub>s</sub> or 0 V</td>
-                </tr>
-                <tr>
-                  <td><strong>Equivalent load R<sub>eq</sub></strong></td>
-                  <td><code>R + R = 2R</code></td>
-                  <td><code>R + (R &parallel; R) = 3R/2</code></td>
-                </tr>
-                <tr>
-                  <td><strong>Phase voltage steps</strong></td>
-                  <td><code>+V<sub>s</sub>/2, 0, &minus;V<sub>s</sub>/2</code></td>
-                  <td><code>&plusmn;V<sub>s</sub>/3, &plusmn;2V<sub>s</sub>/3</code> (6-step)</td>
-                </tr>
-                <tr>
-                  <td><strong>Phase RMS (VP<sub>rms</sub>)</strong></td>
-                  <td><code>0.4082 &times; V<sub>s</sub></code></td>
-                  <td><code>0.4714 &times; V<sub>s</sub></code></td>
-                </tr>
-                <tr>
-                  <td><strong>Line RMS (VL<sub>rms</sub>)</strong></td>
-                  <td><code>0.7071 &times; V<sub>s</sub></code></td>
-                  <td><code>0.8165 &times; V<sub>s</sub></code> (+15.5% higher)</td>
-                </tr>
-                <tr>
-                  <td><strong>Shoot-through risk</strong></td>
-                  <td style="color:var(--emerald); font-weight:600;">Low (natural 60&deg; dead-time)</td>
-                  <td style="color:var(--phase-y); font-weight:600;">Needs hardware blanking time</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">How to Remember the Firing Sequence</div>
-          </div>
-          <div class="card-body">
-            <div class="callout-list">
-              <div class="callout-item">
-                <strong>1. Odd switches on top, even switches on bottom</strong>
-                Upper leg switches are <code>S1</code> (R+), <code>S3</code> (Y+), <code>S5</code> (B+) firing 120&deg; apart at 0&deg;, 120&deg;, 240&deg;. Lower switches <code>S4</code>, <code>S6</code>, <code>S2</code> sit directly under them shifted by 180&deg;.
-              </div>
-              <div class="callout-item">
-                <strong>2. Firing order is always 1 &rarr; 2 &rarr; 3 &rarr; 4 &rarr; 5 &rarr; 6</strong>
-                A new switch turns ON every 60&deg;: <code>S1(0&deg;)</code> &rarr; <code>S2(60&deg;)</code> &rarr; <code>S3(120&deg;)</code> &rarr; <code>S4(180&deg;)</code> &rarr; <code>S5(240&deg;)</code> &rarr; <code>S6(300&deg;)</code>.
-              </div>
-              <div class="callout-item">
-                <strong>3. Why the old Virtual Lab "ADD" button failed</strong>
-                The original IITR lab required Frequency (5&ndash;100 Hz) to be entered manually inside a gate pulse right-click menu even though its instructions never mentioned it! Here, frequency is visible right in the top bar so recording readings always works.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Viva Voce Quick Answers</div>
-        </div>
-        <div class="card-body">
-          <div class="viva-grid">
-            <details class="viva-card" open>
-              <summary>1. Why is 120&deg; conduction mode safer than 180&deg; mode?</summary>
-              <p>In 120&deg; mode, each switch conducts for 120&deg; and waits a full 60&deg; before the opposite switch in the same leg turns ON, naturally preventing DC bus short-circuits (shoot-through).</p>
-            </details>
-            <details class="viva-card">
-              <summary>2. Why does 180&deg; mode deliver ~15.5% more output voltage?</summary>
-              <p>All three phases are driven continuously for the full 180&deg; half-cycle (3 switches ON, R<sub>eq</sub> = 3R/2), giving V<sub>L(rms)</sub> = 0.8165 V<sub>s</sub> vs 0.7071 V<sub>s</sub> in 120&deg; mode.</p>
-            </details>
-            <details class="viva-card">
-              <summary>3. Why do triplen harmonics (3rd, 9th, 15th) vanish in line voltages?</summary>
-              <p>Triplen harmonics are identical in amplitude and phase across all three legs, so subtracting two phases (V<sub>R</sub> &minus; V<sub>Y</sub>) cancels them out completely.</p>
-            </details>
-            <details class="viva-card">
-              <summary>4. What happens if top and bottom IGBTs of one leg turn ON together?</summary>
-              <p>It creates a direct low-impedance short across the DC supply (+V<sub>s</sub> to 0 V), known as shoot-through, which destroys the switches unless dead-time is enforced.</p>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- QUICK PARAMETER MODAL -->
-  <div class="modal-backdrop" id="comp-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modal-title" style="font-size:1rem;">Edit Parameter</h3>
-        <button type="button" class="btn" id="modal-close">&times;</button>
-      </div>
-      <div id="modal-body"></div>
-      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
-        <button type="button" class="btn" id="modal-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary" id="modal-save">Apply</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+<script src="../_offline_assets/vlabs-stubs.js"></script><script src="../_offline_assets/vlabs-stubs.js"></script><script src="../_offline_assets/vlabs-stubs.js"></script><script src="../_offline_assets/vlabs-stubs.js"></script></body></html>

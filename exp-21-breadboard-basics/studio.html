@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practical 16: Basics of Breadboard — Interactive Studio</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --sky:#38bdf8; --amber:#fbbf24; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px; line-height:1.45; }
+  .wrap { max-width:1260px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:14px; }
+  h1 { font-size:1.2rem; color:#fff; }
+  .sub { font-size:0.82rem; color:var(--muted); }
+  .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .btn.active { background:#0284c7; border-color:#0284c7; color:#fff; }
+  .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
+  .layout { display:grid; grid-template-columns:1.35fr 0.9fr; gap:16px; margin-bottom:14px; }
+  @media(max-width:980px){ .layout{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; }
+  .panel h2 { font-size:0.9rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--sky); margin-bottom:10px; }
+  .bb-board { background:#f8fafc; border:3px solid #94a3b8; border-radius:12px; padding:14px; overflow-x:auto; color:#0f172a; user-select:none; }
+  .bb-rail { display:flex; align-items:center; gap:6px; padding:4px 8px; border-radius:6px; margin:3px 0; background:#f1f5f9; }
+  .bb-rail.plus { border-top:2px solid #ef4444; }
+  .bb-rail.minus { border-bottom:2px solid #2563eb; }
+  .bb-holes { display:flex; gap:6px; }
+  .hole { width:16px; height:16px; border-radius:3px; background:#1e293b; border:2px solid #64748b; cursor:pointer; position:relative; transition:transform 0.1s, box-shadow 0.1s; }
+  .hole:hover { transform:scale(1.2); border-color:#0284c7; }
+  .hole.net-hl { background:#fbbf24; border-color:#b45309; box-shadow:0 0 6px #f59e0b; }
+  .hole.probe-a { background:#ef4444 !important; border-color:#fff !important; box-shadow:0 0 8px #ef4444; }
+  .hole.probe-b { background:#0f172a !important; border-color:#38bdf8 !important; box-shadow:0 0 8px #38bdf8; }
+  .hole.ic-pin { background:#94a3b8; border-color:#0f172a; }
+  .trench { height:22px; background:#cbd5e1; border-radius:4px; margin:8px 0; display:flex; align-items:center; justify-content:center; font-size:0.74rem; font-weight:700; color:#475569; letter-spacing:1px; position:relative; }
+  .col-nums { display:flex; gap:6px; padding-left:26px; font-size:0.68rem; font-weight:700; color:#475569; font-family:Consolas,monospace; }
+  .col-nums span { width:16px; text-align:center; }
+  .row-lbl { width:18px; font-size:0.72rem; font-weight:800; color:#334155; font-family:Consolas,monospace; }
+  .dmm-screen { background:#064e3b; border:3px solid #10b981; border-radius:10px; padding:12px; font-family:Consolas,monospace; margin-bottom:12px; }
+  .dmm-val { font-size:1.45rem; font-weight:800; color:#6ee7b7; }
+  .dmm-sub { font-size:0.8rem; color:#a7f3d0; margin-top:4px; }
+  .test-btn { width:100%; text-align:left; padding:7px 10px; margin-bottom:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); border-radius:7px; font-size:0.8rem; cursor:pointer; }
+  .test-btn:hover { border-color:var(--sky); }
+  .led-status { display:flex; align-items:center; gap:12px; padding:10px; background:#0f172a; border:1px solid var(--border); border-radius:8px; margin-top:10px; }
+  .led-bulb { width:22px; height:22px; border-radius:50%; background:#334155; transition:all 0.2s; }
+  .led-bulb.on { background:#22c55e; box-shadow:0 0 18px #22c55e, 0 0 6px #bbf7d0 inset; }
+  table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
+  th, td { border:1px solid var(--border); padding:7px 9px; text-align:left; }
+  th { background:#0f172a; color:var(--sky); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Practical 16: Basics of Solderless Breadboard (Internal Rails, Continuity &amp; LED Prototyping)</h1>
+      <div class="sub">Hover any hole to inspect internal copper clips &bull; Click two holes for Multimeter Continuity Beep Test &bull; Mount 8-Pin DIP IC &amp; 5V LED Circuit</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn emerald" id="btn-run-all">Auto-Test All 5 Continuity Pairs &amp; LED</button>
+      <button class="btn active" id="btn-mount-ic">Toggle 8-Pin DIP IC (Cols 10–13)</button>
+      <button class="btn" id="btn-led-ckt">Assemble &amp; Power 5V LED Circuit</button>
+      <button class="btn" id="btn-split">Rail Mode: Continuous</button>
+      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt" target="_blank">Open LED in Falstad</a>
+      <a class="btn" href="/">Home</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>1. Interactive Breadboard (Rows a–e | Trench | Rows f–j &amp; Power Rails)</h2>
+      <div class="bb-board" id="bb-root"></div>
+      <div style="margin-top:8px;font-size:0.8rem;color:var(--muted);" id="hover-info">Hover any hole to inspect its internal electrical group (horizontal bus rail vs 5-hole vertical column).</div>
+      <div class="led-status">
+        <div class="led-bulb" id="led-bulb"></div>
+        <div id="led-txt" style="font-size:0.83rem;">5V Test LED Circuit: Not assembled yet. Click "Assemble &amp; Power 5V LED Circuit" to wire +5V &rarr; 330 &Omega; &rarr; LED &rarr; GND.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Digital Multimeter — Continuity Mode</h2>
+      <div class="dmm-screen">
+        <div class="dmm-val" id="dmm-readout">READY — Select 2 Holes</div>
+        <div class="dmm-sub" id="dmm-detail">Probe A (Red): none | Probe B (Black): none</div>
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Quick Continuity Checks (or click any 2 holes directly on board):</p>
+      <button class="test-btn" data-pair="top+:2|top+:18">1. Same Horizontal + Rail (col 2 &amp; col 18)</button>
+      <button class="test-btn" data-pair="a:2|e:2">2. Same Vertical Column (2a &amp; 2e)</button>
+      <button class="test-btn" data-pair="a:2|a:3">3. Adjacent Columns (2a &amp; 3a)</button>
+      <button class="test-btn" data-pair="e:2|f:2">4. Across Central IC Valley (2e &amp; 2f)</button>
+      <button class="test-btn" data-pair="top+:3|top+:22">5. Opposite Halves of Split Bus Rail (3 &amp; 22)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Table 16.1 — Breadboard Continuity Verification Observation Table</h2>
+    <table id="obs-tbl">
+      <thead>
+        <tr><th>S.No</th><th>Breadboard Test Point Pair</th><th>Expected Continuity</th><th>Observed (Beep / Open)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COLS = 25;
+let splitRail = false;
+let icMounted = true;
+let ledBuilt = false;
+let probeA = null, probeB = null;
+const obsMap = new Map();
+
+function beepTone() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = 2100;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+  } catch {}
+}
+
+function getNetId(row, col) {
+  if (row === 'top+' || row === 'top-' || row === 'bot+' || row === 'bot-') {
+    const half = splitRail ? (col <= 12 ? 'L' : 'R') : 'ALL';
+    return `${row}:${half}`;
+  }
+  const bank = ['a','b','c','d','e'].includes(row) ? 'TOP' : 'BOT';
+  return `${bank}:col${col}`;
+}
+
+function renderBoard() {
+  const root = $('bb-root');
+  let html = '';
+  const makeRail = (id, label, cls) => {
+    let h = `<div class="bb-rail ${cls}"><span class="row-lbl">${label}</span><div class="bb-holes">`;
+    for (let c = 1; c <= COLS; c++) {
+      const gap = (splitRail && c === 13) ? 'margin-left:10px;' : '';
+      h += `<div class="hole" style="${gap}" data-row="${id}" data-col="${c}" data-net="${getNetId(id, c)}"></div>`;
+    }
+    return h + '</div></div>';
+  };
+  const makeRow = (r) => {
+    let h = `<div class="bb-rail"><span class="row-lbl">${r}</span><div class="bb-holes">`;
+    for (let c = 1; c <= COLS; c++) {
+      const isIc = icMounted && (r === 'e' || r === 'f') && (c >= 10 && c <= 13);
+      h += `<div class="hole ${isIc ? 'ic-pin' : ''}" data-row="${r}" data-col="${c}" data-net="${getNetId(r, c)}"></div>`;
+    }
+    return h + '</div></div>';
+  };
+
+  html += makeRail('top+', '+', 'plus');
+  html += makeRail('top-', '−', 'minus');
+  html += `<div class="col-nums">` + Array.from({length:COLS}, (_,i) => `<span>${i+1}</span>`).join('') + `</div>`;
+  ['a','b','c','d','e'].forEach(r => html += makeRow(r));
+  html += `<div class="trench">CENTRAL IC VALLEY / TRENCH (7.62 mm ISOLATED)${icMounted ? ' &nbsp;|&nbsp; [ 8-PIN DIP IC 741 STRADDLING COLS 10–13 ]' : ''}</div>`;
+  ['f','g','h','i','j'].forEach(r => html += makeRow(r));
+  html += makeRail('bot+', '+', 'plus');
+  html += makeRail('bot-', '−', 'minus');
+  root.innerHTML = html;
+
+  const holes = Array.from(root.querySelectorAll('.hole'));
+  holes.forEach(h => {
+    h.addEventListener('mouseenter', () => {
+      const net = h.dataset.net;
+      holes.forEach(x => x.classList.toggle('net-hl', x.dataset.net === net));
+      $('hover-info').textContent = `Hole (${h.dataset.col}${h.dataset.row}) belongs to internal strip: ${net} — all highlighted yellow holes are shorted together.`;
+    });
+    h.addEventListener('mouseleave', () => {
+      holes.forEach(x => x.classList.remove('net-hl'));
+    });
+    h.addEventListener('click', () => handleProbeClick(h.dataset.row, parseInt(h.dataset.col, 10)));
+  });
+  paintProbes();
+}
+
+function paintProbes() {
+  document.querySelectorAll('.hole').forEach(h => {
+    const r = h.dataset.row, c = parseInt(h.dataset.col, 10);
+    h.classList.toggle('probe-a', probeA && probeA.r === r && probeA.c === c);
+    h.classList.toggle('probe-b', probeB && probeB.r === r && probeB.c === c);
+  });
+}
+
+function evaluateContinuity(a, b, customLabel = null) {
+  probeA = a; probeB = b;
+  paintProbes();
+  const netA = getNetId(a.r, a.c);
+  const netB = getNetId(b.r, b.c);
+  const same = (netA === netB);
+  if (same) {
+    beepTone();
+    $('dmm-readout').textContent = 'BEEP! 0.2 Ω (Connected)';
+    $('dmm-readout').style.color = '#6ee7b7';
+  } else {
+    $('dmm-readout').textContent = 'OL — Open (Isolated)';
+    $('dmm-readout').style.color = '#fca5a5';
+  }
+  $('dmm-detail').textContent = `Probe A: ${a.c}${a.r} (${netA})  |  Probe B: ${b.c}${b.r} (${netB})`;
+  if (customLabel) {
+    obsMap.set(customLabel.sno, {
+      sno: customLabel.sno,
+      pair: customLabel.pair,
+      exp: customLabel.exp,
+      obs: same ? 'Connected (Beep, 0.2 Ω)' : 'Isolated (Open / OL)'
+    });
+    renderObs();
+  }
+}
+
+function handleProbeClick(r, c) {
+  if (!probeA || (probeA && probeB)) {
+    probeA = { r, c }; probeB = null;
+    $('dmm-readout').textContent = 'Select 2nd Hole...';
+    $('dmm-detail').textContent = `Probe A: ${c}${r} | Click Probe B hole`;
+    paintProbes();
+  } else {
+    evaluateContinuity(probeA, { r, c });
+  }
+}
+
+function renderObs() {
+  const arr = Array.from(obsMap.values()).sort((a,b) => a.sno - b.sno);
+  $('obs-tbl').querySelector('tbody').innerHTML = arr.map(x => `<tr>
+    <td>${x.sno}</td><td>${x.pair}</td><td>${x.exp}</td><td><b>${x.obs}</b></td>
+  </tr>`).join('');
+}
+
+const PRESET_PAIRS = [
+  { sno:1, a:{r:'top+',c:2}, b:{r:'top+',c:18}, pair:'Two holes in same horizontal + power rail (2 & 18)', exp:'Connected (Beep, ~0 Ω)', split:false },
+  { sno:2, a:{r:'a',c:2}, b:{r:'e',c:2}, pair:'Two holes in same vertical column (2a & 2e)', exp:'Connected (Beep, ~0 Ω)', split:false },
+  { sno:3, a:{r:'a',c:2}, b:{r:'a',c:3}, pair:'Two holes in adjacent columns (2a & 3a)', exp:'Isolated (Open / No beep)', split:false },
+  { sno:4, a:{r:'e',c:2}, b:{r:'f',c:2}, pair:'Two holes across central IC valley (2e & 2f)', exp:'Isolated (Open / No beep)', split:false },
+  { sno:5, a:{r:'top+',c:3}, b:{r:'top+',c:22}, pair:'Opposite halves of split bus rail (col 3 & col 22)', exp:'Isolated (Open)', split:true },
+];
+
+document.querySelectorAll('.test-btn').forEach((btn, idx) => {
+  btn.addEventListener('click', () => {
+    const p = PRESET_PAIRS[idx];
+    splitRail = p.split;
+    $('btn-split').textContent = splitRail ? 'Rail Mode: Split at Center' : 'Rail Mode: Continuous';
+    renderBoard();
+    evaluateContinuity(p.a, p.b, p);
+  });
+});
+
+$('btn-mount-ic').addEventListener('click', () => { icMounted = !icMounted; renderBoard(); });
+$('btn-split').addEventListener('click', () => {
+  splitRail = !splitRail;
+  $('btn-split').textContent = splitRail ? 'Rail Mode: Split at Center' : 'Rail Mode: Continuous';
+  renderBoard();
+});
+$('btn-led-ckt').addEventListener('click', () => {
+  ledBuilt = !ledBuilt;
+  $('led-bulb').classList.toggle('on', ledBuilt);
+  $('led-txt').textContent = ledBuilt
+    ? '5V Test LED Circuit: ON! (+5V rail -> 18a -> 330 Ω -> 21a | 21c -> LED Anode -> 22c Cathode -> − rail; I ≈ 9.1 mA)'
+    : '5V Test LED Circuit: OFF.';
+});
+
+$('btn-run-all').addEventListener('click', () => {
+  PRESET_PAIRS.forEach(p => {
+    splitRail = p.split;
+    evaluateContinuity(p.a, p.b, p);
+  });
+  splitRail = false;
+  $('btn-split').textContent = 'Rail Mode: Continuous';
+  icMounted = true;
+  ledBuilt = true;
+  $('led-bulb').classList.add('on');
+  $('led-txt').textContent = '5V Test LED Circuit: ON! (+5V rail -> 330 Ω -> LED -> − rail; I ≈ 9.1 mA)';
+  renderBoard();
+});
+
+renderBoard();
+</script>
+
+<script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>
