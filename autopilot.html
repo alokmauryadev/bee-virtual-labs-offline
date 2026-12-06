@@ -308,6 +308,22 @@ $('btn-launch-tabs').addEventListener('click', () => launchInTabs(buildUrls(pars
 $('btn-launch-split').addEventListener('click', () => runInSplit(buildUrls(parseNums($('inp-nums').value))));
 
 refreshUI();
+
+window.addEventListener('keydown', (e) => {
+  const altN = e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyN';
+  const ctrlShiftH = (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyH';
+  const cw = document.querySelector('iframe.sim-frame.active')?.contentWindow;
+  if (!cw || typeof cw.__vlabToggleRef !== 'function') return;
+  if (altN || ctrlShiftH) {
+    e.preventDefault();
+    e.stopPropagation();
+    cw.__vlabToggleRef();
+  } else if (e.key === 'Escape' && cw.document?.getElementById('_vref_box')) {
+    e.preventDefault();
+    e.stopPropagation();
+    cw.__vlabToggleRef();
+  }
+}, true);
 </script>
 </body>
 </html>

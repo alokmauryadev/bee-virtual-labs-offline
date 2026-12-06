@@ -180,42 +180,46 @@ window.BEE_PRACTICALS = [
     num: 14,
     title: "Single phase IGBT inverter under sinusoidal PWM control",
     source: "Studio + Falstad (Offline)",
-    defaultUrl: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14",
+    defaultUrl: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=spwm",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14",
     modes: [
-      { id: "studio", shortLabel: "SPWM+UPWM", core: true, label: "Single-Phase SPWM + UPWM Inverter Studio (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14" },
+      { id: "spwm", shortLabel: "SPWM", core: true, label: "Single-Phase Unipolar SPWM Inverter (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=spwm" },
+      { id: "upwm", shortLabel: "UPWM", core: true, label: "Single-Phase Multiple-Pulse UPWM Inverter (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=upwm" },
       { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Bridge SPWM Inverter", url: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14" }
     ],
-    summary: "Runs both Unipolar SPWM & Multiple-Pulse UPWM sweeps with varied Vin & mf, displaying waveforms & FFT THD table."
+    summary: "Runs Unipolar SPWM and Multiple-Pulse UPWM in separate tabs with varied Vin & mf, displaying waveforms & FFT THD."
   },
   {
     num: 15,
     title: "Three Phase VSI with 120° and 180° Conduction Mode",
     source: "IITR VLab (PE) + Falstad",
-    defaultUrl: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15",
+    defaultUrl: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15&mode=120",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_15_three_phase_vsi.txt&autorun=1&exp=15",
     modes: [
-      { id: "vlab", shortLabel: "120° & 180°", core: true, label: "IITR VLab: 3-Phase VSI (33-Wire + 120°/180° + Plots)", url: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15" },
+      { id: "vsi_120", shortLabel: "3-Phase 120°", core: true, label: "IITR VLab: 3-Phase VSI 120° Conduction Mode", url: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15&mode=120" },
+      { id: "vsi_180", shortLabel: "3-Phase 180°", core: true, label: "IITR VLab: 3-Phase VSI 180° Conduction Mode", url: "/exp-18-three-phase-conduction/simulation/index.html?autorun=1&exp=15&mode=180" },
       { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Wiring Guide", url: "/exp-18-three-phase-conduction/procedure.html" },
       { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-18-three-phase-conduction/simulation.html?autorun=1&exp=15" },
       { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: 3-Phase VSI (180° Mode)", url: "/falstad/circuitjs.html?startCircuit=bee_15_three_phase_vsi.txt&autorun=1&exp=15" },
       { id: "studio", shortLabel: "Studio", core: false, label: "Custom 3-Phase VSI Studio (Backup)", url: "/exp-18-three-phase-conduction/studio/index.html?autorun=1&exp=15" }
     ],
-    summary: "Places all 23 components, wires 33 nodes, configures both 120° & 180° gate pulses, sweeps varied Vs/f & logs both tables."
+    summary: "Runs 120° Conduction and 180° Conduction modes in separate tabs (23 components, 33 wires, varied Vs/f & waveforms)."
   },
   {
     num: 16,
     title: "Basics of breadboard",
     source: "IITR VLab (ADE) + Falstad",
-    defaultUrl: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16",
+    defaultUrl: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=series",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt&autorun=1&exp=16",
     modes: [
-      { id: "vlab", shortLabel: "Series+Par+IC", core: true, label: "IITR VLab: Breadboard (Series + Parallel + IC 7432 OR)", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16" },
+      { id: "series", shortLabel: "BB Series", core: true, label: "IITR VLab: Breadboard Series LED Circuit", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=series" },
+      { id: "parallel", shortLabel: "BB Parallel", core: true, label: "IITR VLab: Breadboard Parallel LED Circuit", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=parallel" },
+      { id: "ic7432", shortLabel: "IC 7432 OR", core: true, label: "IITR VLab: Breadboard IC 7432 OR Gate + Truth Table", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=ic7432" },
       { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Diagrams", url: "/exp-21-breadboard-basics/procedure.html" },
       { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-21-breadboard-basics/simulation.html?autorun=1&exp=16" },
       { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Breadboard 5V + 330Ω + LED Circuit", url: "/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt&autorun=1&exp=16" },
       { id: "studio", shortLabel: "Studio", core: false, label: "Custom Breadboard Continuity Studio (Backup)", url: "/exp-21-breadboard-basics/studio.html?autorun=1&exp=16" }
     ],
-    summary: "Steps through Breadboard tutorial slides, wires Series & Parallel LED circuits, wires IC 7432 OR gate & verifies truth table."
+    summary: "Runs Series LEDs, Parallel LEDs, and IC 7432 OR Gate in 3 separate tabs so each breadboard circuit stays live."
   }
 ];

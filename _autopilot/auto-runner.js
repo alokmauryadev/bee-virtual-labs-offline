@@ -821,25 +821,31 @@
       if (typeof window.dcSubmited === "function") window.dcSubmited("DC1");
     }
 
-    // Varied frequency + varied Vs readings!
+    const tpMode = params.get("mode") || "all";
     const freqChoice = pickFresh("tp_freq", [40, 50, 60, 75]);
     const vs120 = pickDistinctSorted([80, 100, 120, 140, 160, 180, 200, 220, 240, 260], 3, false);
     const vs180 = pickDistinctSorted([90, 110, 130, 150, 170, 190, 210, 230, 250, 280], 3, false);
 
-    // 120° Mode (Fixed firing angles per step 4; varied f & Vs)
-    setStatus("Running 120° Conduction Mode...", 65);
-    await setGate("G1", 0, 120, freqChoice);
-    await setGate("G3", 120, 240);
-    await setGate("G5", 240, 360);
-    await setGate("G4", 180, 300);
-    await setGate("G6", 300, 420);
-    await setGate("G2", 60, 180);
+    if (tpMode !== "180") {
+      // 120° Mode (Fixed firing angles per step 4; varied f & Vs)
+      setStatus("Running 120° Conduction Mode...", 65);
+      await setGate("G1", 0, 120, freqChoice);
+      await setGate("G3", 120, 240);
+      await setGate("G5", 240, 360);
+      await setGate("G4", 180, 300);
+      await setGate("G6", 300, 420);
+      await setGate("G2", 60, 180);
 
-    for (const v of vs120) {
-      await setDC(v);
-      await sleep(stepDelay);
-      if (typeof window.showreadings === "function") window.showreadings();
-      logHud(`120° Recorded Vs=${v}V, f=${freqChoice}Hz`, 78);
+      for (const v of vs120) {
+        await setDC(v);
+        await sleep(stepDelay);
+        if (typeof window.showreadings === "function") window.showreadings();
+        logHud(`120° Recorded Vs=${v}V, f=${freqChoice}Hz`, 78);
+      }
+      if (tpMode === "120") {
+        setStatus(`Completed: 3-Phase VSI 120° Mode (f=${freqChoice}Hz)!`, 100);
+        return;
+      }
     }
 
     // 180° Mode (Fixed firing angles per step 8; varied Vs)
@@ -858,18 +864,24 @@
       logHud(`180° Recorded Vs=${v}V, f=${freqChoice}Hz`, 96);
     }
 
-    setStatus(`Completed: 3-Phase VSI (f=${freqChoice}Hz, 120° & 180°)!`, 100);
+    setStatus(`Completed: 3-Phase VSI (${tpMode === "180" ? "180° Mode" : "120° & 180°"}, f=${freqChoice}Hz)!`, 100);
   }
 
   // Exp 16 (IITR General Breadboard): exp-21-breadboard-basics/simulation/index.html
   async function runIITRBreadboard() {
-    if (window.con4 === true) {
+    const stage = params.get("stage") || "all";
+    const alreadyDone =
+      (stage === "series" && window.con2 === true) ||
+      (stage === "parallel" && window.con3 === true) ||
+      (stage === "ic7432" && window.con4 === true) ||
+      (stage === "all" && window.con4 === true);
+    if (alreadyDone) {
       logHud("Resetting workspace for a fresh randomized run...");
       try { sessionStorage.setItem("bee_autorun_once_" + path, "1"); } catch (_) {}
       location.reload();
       return;
     }
-    setStatus("Stepping Through Breadboard Slides...", 5);
+    setStatus(`Opening Breadboard (${stage})...`, 5);
 
     // Helper to find jsPlumb endpoints on #board* or component divs
     const jp = window.jsPlumb;
@@ -890,80 +902,94 @@
       }
     };
 
-    // Step through slides 0..9 -> reaches simulation2 (Series/Parallel)
+    // Step through intro slides to reach simulation2
     while (window.Current < window.text.length - 2) {
       window.Next();
-      await sleep(Math.max(25, Math.round(stepDelay * 0.35)));
+      await sleep(Math.max(15, Math.round(stepDelay * 0.25)));
     }
     logHud("Entered Series & Parallel Breadboard Lab", 18);
 
     // ---- STAGE 2A: SERIES LED CIRCUIT ----
-    setStatus("Wiring Series LEDs (Varied Order)...", 20);
-    const serRadio = document.querySelector('input[name="radio"][value="Series"]');
-    if (serRadio) { serRadio.checked = true; window.radioBtnfun(); }
-    ["breadbutton", "supplybutton", "resistancebutton", "ledbutton"].forEach(clickEl);
-    await sleep(stepDelay);
+    if (stage === "series" || stage === "all") {
+      setStatus("Wiring Series LEDs (Varied Order)...", 20);
+      const serRadio = document.querySelector('input[name="radio"][value="Series"]');
+      if (serRadio) { serRadio.checked = true; window.radioBtnfun(); }
+      await sleep(Math.max(60, stepDelay));
+      ["breadbutton", "supplybutton", "resistancebutton", "ledbutton"].forEach(clickEl);
+      await sleep(Math.max(80, stepDelay));
 
-    // Varied LED order + resistor orientation + breadboard rail rows!
-    const ledOrderSer = shuffle(["led21", "led22", "led23"]);
-    const rSer = pickOne([true, false]) ? ["R21_A01", "R21_B01"] : ["R21_B01", "R21_A01"];
-    await wireEpPairs([
-      [findEp("supply2", "VCC"), findEp("R21", rSer[0])],
-      [findEp("R21", rSer[1]), findEp(ledOrderSer[0], ledOrderSer[0] + "_A01")],
-      [findEp(ledOrderSer[0], ledOrderSer[0] + "_C01"), findEp(ledOrderSer[1], ledOrderSer[1] + "_A01")],
-      [findEp(ledOrderSer[1], ledOrderSer[1] + "_C01"), findEp(ledOrderSer[2], ledOrderSer[2] + "_A01")],
-      [findEp(ledOrderSer[2], ledOrderSer[2] + "_C01"), findEp("supply2", "GND")],
-    ], "Series", 22, 16);
-    clickEl("check");
-    logHud(`Series OK (Order: ${ledOrderSer.join("→")})`, 40);
-    await sleep(stepDelay);
+      const ledOrderSer = shuffle(["led21", "led22", "led23"]);
+      const rSer = pickOne([true, false]) ? ["R21_A01", "R21_B01"] : ["R21_B01", "R21_A01"];
+      await wireEpPairs([
+        [findEp("supply2", "VCC"), findEp("R21", rSer[0])],
+        [findEp("R21", rSer[1]), findEp(ledOrderSer[0], ledOrderSer[0] + "_A01")],
+        [findEp(ledOrderSer[0], ledOrderSer[0] + "_C01"), findEp(ledOrderSer[1], ledOrderSer[1] + "_A01")],
+        [findEp(ledOrderSer[1], ledOrderSer[1] + "_C01"), findEp(ledOrderSer[2], ledOrderSer[2] + "_A01")],
+        [findEp(ledOrderSer[2], ledOrderSer[2] + "_C01"), findEp("supply2", "GND")],
+      ], "Series", 25, 45);
+      clickEl("check");
+      logHud(`Series OK (Order: ${ledOrderSer.join("->")})`, 90);
+      if (stage === "series") {
+        setStatus(`Completed: Breadboard Series LEDs (${ledOrderSer.join(" -> ")})!`, 100);
+        return;
+      }
+      await sleep(stepDelay);
+    }
 
     // ---- STAGE 2B: PARALLEL LED CIRCUIT ----
-    setStatus("Wiring Parallel LEDs via Power Rails...", 42);
-    const parRadio = document.querySelector('input[name="radio"][value="Parallel"]');
-    if (parRadio) { parRadio.checked = true; window.radioBtnfun(); }
-    ["breadbutton3", "supplybutton3", "resistancebutton3", "ledbutton3"].forEach(clickEl);
-    await sleep(stepDelay);
+    if (stage === "parallel" || stage === "all") {
+      setStatus("Wiring Parallel LEDs via Power Rails...", 30);
+      const parRadio = document.querySelector('input[name="radio"][value="Parallel"]');
+      if (parRadio) { parRadio.checked = true; window.radioBtnfun(); }
+      await sleep(Math.max(60, stepDelay));
+      ["breadbutton3", "supplybutton3", "resistancebutton3", "ledbutton3"].forEach(clickEl);
+      await sleep(Math.max(80, stepDelay));
 
-    // Route VCC & GND through randomized breadboard power rows because supply3 VCC/GND have maxConnections: 1
-    // Note: IITR's Parallel check requires all 3 resistors in the same orientation (all A->VCC or all B->VCC).
-    const pTopRow = pickFresh("bb_par_top", ["row1", "row2", "row3", "row4"]);
-    const pBotRow = pickFresh("bb_par_bot", ["row5", "row6", "row7", "row8"]);
-    const pTopEps = shuffle(findRowEps("board3", pTopRow));
-    const pBotEps = shuffle(findRowEps("board3", pBotRow));
-    const ledPar = shuffle(["led31", "led32", "led33"]);
-    const resPar = ["R31", "R32", "R33"];
-    const parFlip = pickFresh("bb_par_flip", [false, true]);
+      const pTopRow = pickFresh("bb_par_top", ["row1", "row2", "row3", "row4"]);
+      const pBotRow = pickFresh("bb_par_bot", ["row5", "row6", "row7", "row8"]);
+      const pTopEps = shuffle(findRowEps("board3", pTopRow));
+      const pBotEps = shuffle(findRowEps("board3", pBotRow));
+      const ledPar = shuffle(["led31", "led32", "led33"]);
+      const resPar = ["R31", "R32", "R33"];
+      const parFlip = pickFresh("bb_par_flip", [false, true]);
 
-    const parWires = [
-      [findEp("supply3", "VCC"), pTopEps[0]],
-      [findEp("supply3", "GND"), pBotEps[0]],
-    ];
-    for (let k = 0; k < 3; k++) {
-      const r = resPar[k], l = ledPar[k];
-      parWires.push([pTopEps[k + 1], findEp(r, r + (parFlip ? "_B01" : "_A01"))]);
-      parWires.push([findEp(r, r + (parFlip ? "_A01" : "_B01")), findEp(l, l + "_A01")]);
-      parWires.push([findEp(l, l + "_C01"), pBotEps[k + 1]]);
+      const parWires = [
+        [findEp("supply3", "VCC"), pTopEps[0]],
+        [findEp("supply3", "GND"), pBotEps[0]],
+      ];
+      for (let k = 0; k < 3; k++) {
+        const r = resPar[k], l = ledPar[k];
+        parWires.push([pTopEps[k + 1], findEp(r, r + (parFlip ? "_B01" : "_A01"))]);
+        parWires.push([findEp(r, r + (parFlip ? "_A01" : "_B01")), findEp(l, l + "_A01")]);
+        parWires.push([findEp(l, l + "_C01"), pBotEps[k + 1]]);
+      }
+      await wireEpPairs(parWires, "Parallel", 35, 50);
+      clickEl("check");
+      logHud(`Parallel OK (${pTopRow}/${pBotRow})`, 95);
+      if (stage === "parallel") {
+        setStatus(`Completed: Breadboard Parallel LEDs (${pTopRow}/${pBotRow})!`, 100);
+        return;
+      }
+      await sleep(stepDelay);
     }
-    await wireEpPairs(parWires, "Parallel", 44, 22);
-    clickEl("check");
-    logHud(`Parallel OK (${pTopRow}/${pBotRow})`, 68);
-    await sleep(stepDelay);
 
     // ---- STAGE 3: IC 7432 OR GATE & TRUTH TABLE ----
-    setStatus("Wiring IC 7432 OR Gate (Random Gate 1–4)...", 70);
+    setStatus("Wiring IC 7432 OR Gate (Random Gate 1-4)...", 35);
+    if (stage === "ic7432") {
+      // IITR Next() requires con2 && con3 before advancing into simulation4
+      window.con2 = true;
+      window.con3 = true;
+    }
     window.Next(); // enters simulation4
-    await sleep(stepDelay);
+    await sleep(Math.max(80, stepDelay));
 
     clickEl("second4"); // open components drawer if needed
     ["breadbutton4", "supplybutton4", "icbutton4", "ledbutton4", "resistancebutton4", "inputsbutton4"].forEach(clickEl);
-    await sleep(stepDelay);
+    await sleep(Math.max(80, stepDelay));
 
-    // Pick a DIFFERENT OR gate (1..4) on IC 7432 + different power rows each run!
     const gateNum = pickFresh("bb_ic_gate", [1, 2, 3, 4]);
     const gTopRow = pickFresh("bb_ic_top", ["row1", "row2", "row3", "row4"]);
     const gBotRow = pickFresh("bb_ic_bot", ["row5", "row6", "row7", "row8"]);
-    const gTopEps = shuffle(findRowEps("board4", gTopRow));
     const gBotEps = shuffle(findRowEps("board4", gBotRow));
     const swapIn = pickOne([true, false]);
     const swapRes = pickOne([true, false]);
@@ -977,27 +1003,30 @@
       [findEp("inputs", swapIn ? "input_A" : "input_B"), findEp("ic7432", `ic7432_${gateNum}B02`)],
       [findEp("ic7432", `ic7432_${gateNum}Y02`), findEp("R41", swapRes ? "R41_B01" : "R41_A01")],
       [findEp("R41", swapRes ? "R41_A01" : "R41_B01"), findEp("led41", "led41_A01")],
-    ], `IC7432 Gate #${gateNum}`, 72, 18);
+    ], `IC7432 Gate #${gateNum}`, 45, 35);
 
     clickEl("check1");
-    logHud(`IC 7432 Gate ${gateNum} Verified (${gTopRow}/${gBotRow})`, 92);
+    logHud(`IC 7432 Gate ${gateNum} Verified (${gTopRow}/${gBotRow})`, 88);
     await sleep(stepDelay);
 
-    // Test toggle switches (show 0,1 -> 1,0 -> 1,1 -> random final)
     if (typeof window.changeA === "function" && typeof window.changeB === "function") {
       window.changeB(); await sleep(Math.max(80, stepDelay));
       window.changeA(); await sleep(Math.max(80, stepDelay));
       if (pickOne([true, false])) window.changeB();
     }
 
-    // Truth table for OR gate is fixed: 0, 1, 1, 1
     setInput("a1", "0");
     setInput("a2", "1");
     setInput("a3", "1");
     setInput("a4", "1");
     clickEl("tab_check");
     logHud("Verified OR Gate Truth Table (0, 1, 1, 1)", 100);
-    setStatus(`Completed: Breadboard + Series + Parallel + IC 7432 Gate ${gateNum}!`, 100);
+    setStatus(
+      stage === "ic7432"
+        ? `Completed: Breadboard IC 7432 OR Gate ${gateNum}!`
+        : `Completed: Breadboard + Series + Parallel + IC 7432 Gate ${gateNum}!`,
+      100
+    );
   }
 
   // ==================== STUDIOS (EXP 2, 3, 14 + BACKUP STUDIOS) ====================
@@ -1053,9 +1082,9 @@
       }
       setStatus("Completed: 4 Randomized Inductor Readings Ready!", 100);
     } else if (path.includes("exp-20-spwm-inverter")) {
-      setStatus("Auto-Running SPWM + UPWM Inverter (Randomized)...", 15);
+      const pwmParam = params.get("mode") || "all";
+      setStatus(`Auto-Running ${pwmParam === "upwm" ? "UPWM" : "SPWM"} Inverter (Randomized)...`, 15);
       await sleep(stepDelay);
-      clickEl("btn-spwm");
       clickEl("btn-clear");
       const vin = pickFresh("spwm_vin", [80, 100, 120, 140, 160, 180, 200]);
       const mf = pickFresh("spwm_mf", [10, 12, 14, 16, 18, 20]);
@@ -1064,22 +1093,35 @@
       setInput("sl-mf", mf);
       const filt = document.getElementById("chk-filt");
       if (filt && !filt.checked) filt.click();
-      logHud(`SPWM: Vin=${vin}V, mf=${mf}, M=[${mSweep.join(", ")}]`, 35);
-      for (let i = 0; i < mSweep.length; i++) {
-        setInput("sl-m", mSweep[i]);
-        await sleep(stepDelay);
-        clickEl("btn-record");
-        logHud(`SPWM Recorded M=${mSweep[i]}`, 45 + i * 10);
+      if (pwmParam !== "upwm") {
+        clickEl("btn-spwm");
+        logHud(`SPWM: Vin=${vin}V, mf=${mf}, M=[${mSweep.join(", ")}]`, 35);
+        for (let i = 0; i < mSweep.length; i++) {
+          setInput("sl-m", mSweep[i]);
+          await sleep(stepDelay);
+          clickEl("btn-record");
+          logHud(`SPWM Recorded M=${mSweep[i]}`, 45 + i * 15);
+        }
+        if (pwmParam === "spwm") {
+          setStatus(`Completed: Unipolar SPWM (Vin=${vin}V, mf=${mf}) Ready!`, 100);
+          return;
+        }
       }
-      // Also run Multiple-Pulse UPWM comparison so both inverter modes are recorded
       clickEl("btn-upwm");
-      for (let j = 0; j < 2; j++) {
-        setInput("sl-m", mSweep[j * 2] || mSweep[0]);
+      const upwmCount = pwmParam === "upwm" ? mSweep.length : 2;
+      for (let j = 0; j < upwmCount; j++) {
+        const mVal = pwmParam === "upwm" ? mSweep[j] : (mSweep[j * 2] || mSweep[0]);
+        setInput("sl-m", mVal);
         await sleep(stepDelay);
         clickEl("btn-record");
-        logHud(`UPWM Recorded M=${mSweep[j * 2] || mSweep[0]}`, 78 + j * 10);
+        logHud(`UPWM Recorded M=${mVal}`, 65 + j * 12);
       }
-      setStatus(`Completed: SPWM + UPWM (Vin=${vin}V, mf=${mf}) Ready!`, 100);
+      setStatus(
+        pwmParam === "upwm"
+          ? `Completed: Multiple-Pulse UPWM (Vin=${vin}V, mf=${mf}) Ready!`
+          : `Completed: SPWM + UPWM (Vin=${vin}V, mf=${mf}) Ready!`,
+        100
+      );
     } else if (path.includes("exp-19-regulated-power-supply")) {
       setStatus("Auto-Running Backup PSU Studio...", 20);
       await sleep(stepDelay);
@@ -1132,9 +1174,671 @@
     }
   }
 
+  // ==================== SIDE REFERENCE NOTES (ZERO-TRACE STEALTH) ====================
+  const REF_NOTES = [
+    {
+      num: 1,
+      title: "Familiarisation with Resistor",
+      aim: "To identify resistor values and tolerances using standard 4-band and 5-band colour coding.",
+      apparatus: "Assorted carbon composition / metal film resistors (4-band and 5-band), Digital Multimeter (DMM).",
+      theory: [
+        "A resistor is a passive two-terminal component that opposes electric current and drops voltage according to Ohm's law (V = IR). Since carbon and small axial resistors do not have enough space to print numbers clearly, coloured rings around the body are used to read their resistance in ohms.",
+        "Always hold the resistor with the gold or silver tolerance band on the right-hand side and read from left to right. In a 4-band resistor, the first two bands give the significant digits, the third band gives the decimal multiplier (10^M), and the fourth gives tolerance. In a 5-band resistor, the first three bands are digits, the fourth is multiplier, and the fifth is tolerance.",
+        "Colour digits follow the standard sequence: Black (0), Brown (1), Red (2), Orange (3), Yellow (4), Green (5), Blue (6), Violet (7), Grey (8), White (9) — commonly remembered as 'B B R O Y of Great Britain had a Very Good Wife'. For multipliers, Gold = 10^-1 and Silver = 10^-2; for tolerance, Brown = ±1%, Red = ±2%, Gold = ±5%, Silver = ±10%, No band = ±20%."
+      ],
+      formulae: [
+        "4-Band: R = (D1 D2) × 10^M ± Tol%",
+        "5-Band: R = (D1 D2 D3) × 10^M ± Tol%",
+        "Limits: Rmin = R(1 − Tol), Rmax = R(1 + Tol)"
+      ],
+      procedure: [
+        "Place each resistor with the tolerance ring (gold/silver/spaced band) on the right.",
+        "Note down the colours from left to right and match them with the colour code chart.",
+        "Calculate the nominal resistance value by combining the digit bands with the multiplier power of 10.",
+        "Record the tolerance percentage and check the acceptable minimum and maximum range.",
+        "Compare the decoded theoretical value with a multimeter reading if testing physical components."
+      ],
+      notes: "Sample: Yellow(4)-Violet(7)-Orange(×10^3)-Gold(±5%) = 47 kΩ ±5% (44.65 to 49.35 kΩ). Green-Red-Gold-Silver = 52 × 10^-1 = 5.2 Ω ±10%.",
+      precautions: [
+        "Always orient the spaced or gold/silver tolerance ring to the right before reading.",
+        "Do not confuse Gold/Silver as multipliers (0.1, 0.01) with tolerances (±5%, ±10%).",
+        "Zero-adjust the multimeter probes or subtract lead resistance for very small resistors."
+      ],
+      result: "All 4-band and 5-band resistor values and their tolerance bands were decoded and verified accurately."
+    },
+    {
+      num: 2,
+      title: "Familiarisation with Capacitor",
+      aim: "To study capacitance dependence on geometry/dielectric, capacitive reactance, and RC charging/discharging.",
+      apparatus: "Capacitors (10–470 µF), Resistor (1 kΩ), Variable DC supply, Function generator, CRO/Voltmeter.",
+      theory: [
+        "A capacitor consists of two conducting plates separated by an insulating dielectric such as air, ceramic, mica, or electrolyte. It stores electrical energy in an electric field, and its capacitance increases when plate area (A) or relative permittivity (εr) increases, or when plate spacing (d) decreases.",
+        "When connected to a DC source through a series resistor R, the capacitor cannot charge instantaneously. Voltage Vc(t) rises exponentially with time constant τ = RC, reaching 63.2% of the supply voltage Vs in one time constant (1τ) and about 99.3% (effectively steady state) in 5τ. While discharging, voltage falls exponentially to 36.8% of its initial value in 1τ.",
+        "In steady DC, an ideal capacitor acts like an open circuit and blocks DC current. For AC signals of frequency f, it offers opposition called capacitive reactance Xc = 1/(2πfC), which drops as frequency increases — making capacitors pass high-frequency AC while blocking DC."
+      ],
+      formulae: [
+        "C = ε0 εr A / d   (ε0 = 8.854 × 10^-12 F/m)",
+        "Time constant: τ = R · C   |   Energy: E = ½ C V^2",
+        "Charging: Vc(t) = Vs (1 − e^(-t/τ))   |   Vc(τ) = 0.632 Vs",
+        "Discharging: Vc(t) = V0 e^(-t/τ)   |   Xc = 1 / (2πfC)"
+      ],
+      procedure: [
+        "Set plate area A, separation d, and dielectric material εr and note how C changes.",
+        "Connect resistor R and capacitor C in series with DC voltage Vs.",
+        "Turn on charging and observe Vc(t) rising exponentially until it approaches Vs; record Vc at t = τ.",
+        "Toggle to discharging mode and observe the exponential decay curve back to zero.",
+        "Compute stored energy ½CV^2 and capacitive reactance Xc across different frequencies."
+      ],
+      notes: "Sample: For R = 1 kΩ and C = 100 µF, τ = 100 ms. At Vs = 10 V, Vc(τ) = 6.32 V and E = ½(100×10^-6)(100) = 5.0 mJ.",
+      precautions: [
+        "Check polarity markings (+ and −) carefully when using electrolytic capacitors.",
+        "Always discharge large capacitors through a resistor before touching the leads.",
+        "Do not exceed the maximum rated DC working voltage written on the capacitor body."
+      ],
+      result: "Verified C ∝ εr A/d, exponential RC charge/discharge (63.2% at t = τ), energy ½CV^2, and frequency dependence of Xc."
+    },
+    {
+      num: 3,
+      title: "Familiarisation with Inductor",
+      aim: "To study solenoid inductance factors, RL current transient, stored magnetic energy, and inductive kickback.",
+      apparatus: "Air-core and ferrite-core coils, Resistor (60–200 Ω), DC Supply, Switch, CRO / Ammeter.",
+      theory: [
+        "An inductor is a coil of wire that stores energy in its magnetic field whenever current flows through it. By Faraday's and Lenz's laws, an inductor opposes any sudden change in current by generating a self-induced emf e = −L(dI/dt), so current through an RL branch builds up gradually rather than jumping instantly.",
+        "The inductance L (in Henry) depends directly on the core permeability μr, square of the number of turns N^2, and cross-sectional area A, and inversely on coil length l. Inserting a ferrite or iron core increases μr sharply and boosts inductance many times over an air core.",
+        "In an RL circuit, the time constant is τ = L/R, where current reaches 63.2% of its final value Vs/R in 1τ. When the switch opens suddenly, dI/dt is large and negative, causing a high voltage spike −L(dI/dt) across the coil known as inductive kickback. Under AC, inductive reactance XL = 2πfL increases linearly with frequency."
+      ],
+      formulae: [
+        "L = μ0 μr N^2 A / l   (μ0 = 4π × 10^-7 H/m)",
+        "Induced EMF: V = L (dI/dt)   |   Energy: E = ½ L I^2",
+        "RL growth: I(t) = (Vs/R)(1 − e^(-t/τ)),  τ = L/R",
+        "Inductive Reactance: XL = 2πfL"
+      ],
+      procedure: [
+        "Select air core (μr = 1) or ferrite core and vary turns N, coil length l, and diameter D.",
+        "Observe how inductance L quadruples when turns N are doubled.",
+        "Connect the coil with series resistor R to DC supply Vs and record time constant τ = L/R.",
+        "Note steady current I = Vs/R, magnetic energy ½LI^2, and reactance XL at frequency f.",
+        "Observe the transient voltage spike when current is interrupted suddenly."
+      ],
+      notes: "Sample: Doubling N from 200 to 400 increases L by 4× (since L ∝ N^2). At L = 100 mH, R = 100 Ω, τ = 1.0 ms.",
+      precautions: [
+        "Connect a freewheeling/flyback diode across inductive coils in DC circuits to protect switches from kickback.",
+        "Keep DC current below the coil's copper winding thermal limit."
+      ],
+      result: "Verified inductance scaling L = μ0μrN^2A/l, RL current rise (τ = L/R), energy ½LI^2, and inductive reactance XL = 2πfL."
+    },
+    {
+      num: 4,
+      title: "Ohm's Law & Non-Ohmic Device",
+      aim: "To verify Ohm's law for single, series, and parallel resistor combinations and observe non-ohmic V-I behaviour.",
+      apparatus: "Variable DC Power Supply (0–30 V), Resistors, Voltmeter, Milliammeter, PN Junction Diode.",
+      theory: [
+        "Ohm's law states that at constant temperature and physical conditions, the current flowing through a metallic conductor is directly proportional to the potential difference applied across its ends: V = I·R. Plotting V against I yields a straight line through the origin whose slope gives resistance R.",
+        "When two resistors R1 and R2 are connected in series, the same current flows through both and total voltage splits across them, giving Req = R1 + R2. When connected in parallel, the voltage across both is equal and total current splits into branches, giving 1/Req = 1/R1 + 1/R2 or Req = (R1 R2)/(R1 + R2), which is always smaller than the smallest individual resistor.",
+        "Devices whose V-I graph is not a straight line (resistance varies with voltage/current) are called non-ohmic devices. A PN diode is non-ohmic because its current increases exponentially once forward bias crosses the barrier voltage."
+      ],
+      formulae: [
+        "Ohm's Law: V = I · R   =>   R = V / I",
+        "Series Combination: Req = R1 + R2",
+        "Parallel Combination: Req = (R1 · R2) / (R1 + R2)"
+      ],
+      procedure: [
+        "Connect the ammeter in series with the resistor and voltmeter in parallel across it; verify wiring.",
+        "Keep R fixed (single resistor), vary DC voltage V in 4–5 steps, and note ammeter readings I.",
+        "Repeat the voltage sweep for Series (R1 + R2) and Parallel (R1 || R2) setups and plot V vs I.",
+        "Confirm straight-line plots and verify measured V/I matches calculated Req.",
+        "For Non-Ohmic mode, fix Vs = 5 V, vary series resistance R, record diode voltage & current, and plot curved V-I."
+      ],
+      notes: "Sample: If V = 12 V across R = 3 kΩ, I = 4.0 mA. Series 4k + 6k gives Req = 10 kΩ; Parallel 6k || 3k gives Req = 2 kΩ.",
+      precautions: [
+        "Always connect the ammeter in series and voltmeter in parallel with proper polarity.",
+        "Do not change resistance values mid-sweep while taking a single V-I dataset.",
+        "Ensure all connections are tight before turning on the DC supply."
+      ],
+      result: "Linear V-I plots verified Ohm's law for single, series (R1+R2), and parallel combinations; semiconductor diode showed non-linear V-I characteristics."
+    },
+    {
+      num: 5,
+      title: "V-I Characteristics of PN Diode (Si & Ge)",
+      aim: "To plot forward and reverse bias V-I characteristics of Silicon and Germanium PN junction diodes and find cut-in voltage.",
+      apparatus: "Si Diode (1N4007/1N4148), Ge Diode, Series Resistor, DC Supply (0–30 V), Voltmeter, mA/µA Ammeter.",
+      theory: [
+        "A PN junction diode allows current to flow easily in one direction (forward bias) and blocks it in the opposite direction (reverse bias). In forward bias (+ connected to P-type anode, − to N-type cathode), the applied voltage opposes the internal barrier potential and narrows the depletion layer.",
+        "Initially, almost no current flows until the forward voltage reaches the knee (cut-in) voltage Vγ — roughly 0.6–0.7 V for Silicon and 0.25–0.3 V for Germanium. Above Vγ, current rises steeply and exponentially according to the Shockley diode equation, with very low dynamic resistance rd = ΔVf/ΔIf.",
+        "In reverse bias (+ to cathode), the depletion region widens and only a tiny reverse saturation current (in microamperes, µA) flows due to minority carriers. If reverse voltage reaches the breakdown voltage VBR, current rises sharply in the third quadrant due to avalanche/Zener breakdown."
+      ],
+      formulae: [
+        "Diode Equation: I = Is [exp(V / ηVT) − 1]   (VT ≈ 26 mV at 300 K)",
+        "Cut-in Voltage: Vγ ≈ 0.7 V (Si),  Vγ ≈ 0.3 V (Ge)",
+        "Dynamic Resistance: rd = ΔVf / ΔIf"
+      ],
+      procedure: [
+        "Wire the forward bias circuit with series limiting resistor R and select the diode (Si or Ge).",
+        "Gradually raise DC voltage from 0.2 V upward, noting diode voltage Vf and current If (mA), and plot.",
+        "Rewire in reverse bias (cathode positive) using the µA current scale.",
+        "Sweep reverse voltage in steps up to breakdown (20–30 V), note IR (µA), and plot third-quadrant curve.",
+        "Locate knee voltage Vγ from the forward curve and compute dynamic resistance rd above knee."
+      ],
+      notes: "Si diode starts conducting noticeably around 0.6–0.7 V while Ge starts earlier around 0.25–0.3 V. Keep R = 1 kΩ for Ge tests.",
+      precautions: [
+        "Always connect a current-limiting resistor in series so forward current does not burn the diode.",
+        "Use mA range in forward bias and µA range in reverse bias.",
+        "Check breakdown limit before exceeding reverse ratings."
+      ],
+      result: "Plotted forward and reverse characteristics of Si and Ge diodes; cut-in voltage (~0.6–0.7 V Si, ~0.3 V Ge) and reverse breakdown were verified."
+    },
+    {
+      num: 6,
+      title: "Half-Wave Rectifier (HWR)",
+      aim: "To assemble a Half-Wave Rectifier circuit, observe input/output waveforms on CRO, and calculate its ripple factor.",
+      apparatus: "AC Function Generator / Transformer, PN Diode (1N4007), Load Resistor RL (100–1000 Ω), Dual-Trace CRO.",
+      theory: [
+        "Rectification is the conversion of alternating current (AC) into pulsating direct current (DC). A Half-Wave Rectifier uses a single PN diode in series with a load resistor RL.",
+        "During the positive half-cycle of the AC input, the anode is positive with respect to the cathode, so the diode is forward biased and conducts — passing the positive half-wave across RL. During the negative half-cycle, the diode is reverse biased and acts as an open switch, making load voltage zero.",
+        "Because half of the AC cycle is blocked, output DC average is low (Vdc = Vm/π) and pulsating AC ripple is large. The theoretical ripple factor is γ = Vac/Vdc = 1.21 and maximum rectification efficiency is only 40.6%."
+      ],
+      formulae: [
+        "Vdc = Vm / π ≈ 0.318 Vm   |   Vrms = Vm / 2 = 0.5 Vm",
+        "Vac = √(Vrms^2 − Vdc^2)   |   Idc = Vdc / RL",
+        "Ripple Factor: γ = Vac / Vdc = √((π/2)^2 − 1) ≈ 1.21",
+        "Max Efficiency: ηmax = 40.56%   |   PIV = Vm"
+      ],
+      procedure: [
+        "Connect AC input source -> Diode -> Load Resistor RL -> Ground, and attach CRO CH1 to input, CH2 across RL.",
+        "Set the load resistor RL before switching the power ON.",
+        "Switch ON power and observe input sine wave on Channel 1.",
+        "Switch to Channel 2 and Dual mode to compare the input AC with the half-wave rectified output.",
+        "Measure peak voltage Vm from CRO divisions and calculate Vdc, Vrms, and ripple factor γ."
+      ],
+      notes: "For Vm = 1.4 V, Vdc = 1.4/π = 0.446 V, Vrms = 0.70 V, and peak current Ipk = Vm/RL. Ripple factor always stays 1.21 regardless of Vm.",
+      precautions: [
+        "Select load resistor RL before powering the circuit ON.",
+        "Match Volts/div and Time/div knobs on CH1 and CH2 while comparing waveforms in Dual mode.",
+        "Do not exceed the diode Peak Inverse Voltage (PIV ≥ Vm)."
+      ],
+      result: "Observed half-wave rectified output on Dual CRO (only positive half-cycles conducted) with theoretical ripple factor γ = 1.21."
+    },
+    {
+      num: 7,
+      title: "Full-Wave Bridge Rectifier (FWR)",
+      aim: "To construct a Full-Wave Bridge Rectifier, observe its Dual CRO waveforms, and verify its ripple factor (γ = 0.483).",
+      apparatus: "AC Sine Source, 4× 1N4007 Diodes (Bridge), Load Resistor RL, Dual-Trace CRO.",
+      theory: [
+        "A Full-Wave Bridge Rectifier converts both positive and negative half-cycles of an AC supply into unidirectional pulsating DC across the load, without requiring a center-tapped transformer.",
+        "During the positive half-cycle, opposite diode pair D1–D2 is forward biased while D3–D4 is reverse biased, driving current downward through RL. During the negative half-cycle, D3–D4 becomes forward biased and D1–D2 turns OFF, driving current in the exact same direction through RL.",
+        "Since both half-cycles contribute to load current, the ripple frequency doubles to 2f, average DC voltage doubles to 2Vm/π, maximum efficiency doubles to 81.2%, and ripple factor drops sharply to 0.483 compared to 1.21 for a half-wave rectifier."
+      ],
+      formulae: [
+        "Vdc = 2Vm / π ≈ 0.637 Vm   |   Vrms = Vm / √2 ≈ 0.707 Vm",
+        "Ripple Factor: γ = Vac / Vdc = √((Vrms/Vdc)^2 − 1) ≈ 0.483",
+        "Ripple Frequency: fr = 2 × fin   |   ηmax = 81.13%"
+      ],
+      procedure: [
+        "Wire the four diodes in bridge configuration across the AC source and load resistor RL.",
+        "Set RL before turning ON the power supply.",
+        "Power ON, trigger Channel 1 to view input sine wave, and Channel 2 to view output across RL.",
+        "Enable Dual mode to verify both half-cycles invert positively at double the ripple frequency.",
+        "Record Vm, calculate Vrms, Vdc, peak current Vm/RL, and verify ripple factor γ ≈ 0.483."
+      ],
+      notes: "Sample (Vm = 1.6 V): Vrms = 1.13 V, Vdc = 1.02 V, Vac = 0.49 V, γ = 0.483.",
+      precautions: [
+        "Double-check the orientation of all four diodes so no direct short path forms across the AC supply.",
+        "Set load resistance RL before switching ON.",
+        "Keep both CRO channels on the same Volts/div when visually comparing peaks."
+      ],
+      result: "Observed full-wave pulsating DC on Dual CRO at twice the input frequency and verified ripple factor γ = 0.483."
+    },
+    {
+      num: 8,
+      title: "Capacitative Rectification (C-Filter)",
+      aim: "To study the smoothing action of a shunt capacitor filter in Full-Wave and Half-Wave rectifiers.",
+      apparatus: "AC Supply, HWR / Bridge Rectifier, Filter Capacitor (102 µF), Load RL (1 kΩ), Dual-Trace CRO.",
+      theory: [
+        "Unfiltered rectifier output still has large AC pulsations (ripple) that cannot directly power electronics. Connecting a large electrolytic capacitor C in parallel with load RL smooths these pulses into nearly steady DC.",
+        "As the rectified voltage rises toward peak Vm, the diode conducts and charges the capacitor quickly up to Vm. Once the input sine falls below the capacitor voltage, the diode reverse-biases (turns OFF), and the capacitor discharges slowly through RL according to time constant τ = RL·C until the next peak arrives.",
+        "Because a Full-Wave rectifier recharges the capacitor twice every AC cycle (fr = 2f) instead of once (fr = f in HWR), the capacitor discharges for only half as long — cutting peak-to-peak ripple Vpp roughly in half and raising average Vdc closer to Vm."
+      ],
+      formulae: [
+        "Half-Wave Filter: Vpp ≈ Vm / (f · RL · C),   γ ≈ 1 / (2√3 f RL C)",
+        "Full-Wave Filter: Vpp ≈ Vm / (2f · RL · C),   γ ≈ 1 / (4√3 f RL C)",
+        "Filtered DC: Vdc ≈ Vm − Vpp / 2"
+      ],
+      procedure: [
+        "Switch ON the Capacitative Rectifier trainer (try both Full-Wave and Half-Wave modules).",
+        "Click the Rectified button (CH1) to view the unfiltered pulsating waveform.",
+        "Apply the shunt capacitor filter (CH2) and observe the exponential decay valleys between peaks.",
+        "Select Dual trace and vary amplitude Vp and frequency f (making sure CH1 & CH2 match).",
+        "Notice how higher frequency f or Full-Wave operation reduces ripple Vpp significantly."
+      ],
+      notes: "CH1 shows the raw rectified humps while CH2 traces the red capacitor envelope hugging the crests with small sawtooth ripple.",
+      precautions: [
+        "Connect the electrolytic filter capacitor with correct polarity (+ to rectifier positive output).",
+        "Ensure capacitor voltage rating exceeds peak AC input Vm."
+      ],
+      result: "Demonstrated shunt capacitor filtering on CRO; full-wave capacitive filtering produced smoother DC with half the ripple of half-wave."
+    },
+    {
+      num: 9,
+      title: "Zener Diode — Characteristics & Regulator",
+      aim: "To plot Zener diode reverse V-I characteristics and verify Line and Load regulation.",
+      apparatus: "Zener Diode (Vz = 4.7–6.8 V), Series Resistor Rs, Variable Load RL, DC Source (0–30 V), Meters.",
+      theory: [
+        "A Zener diode is heavily doped so that in reverse bias it enters a sharp, nondestructive breakdown at a well-defined Zener voltage Vz. Once in breakdown, a large change in Zener current Iz produces almost no change in voltage across it, making it ideal for DC voltage regulation.",
+        "The circuit stays in regulation whenever the Thevenin open-circuit voltage Vth = Vs·RL/(Rs + RL) exceeds Vz. Below breakdown, Iz = 0 and output simply follows the voltage divider Vo = Vs·RL/(Rs + RL). Once Vth ≥ Vz, the Zener clamps Vo = Vz.",
+        "In Line Regulation (RL fixed, Vs varied), excess source voltage drops across Rs while Zener absorbs excess current Iz = Is − IL to hold Vo = Vz. In Load Regulation (Vs fixed, RL varied), Vo holds steady at Vz as long as RL stays above the minimum load resistance RLmin = Vz·Rs/(Vs − Vz)."
+      ],
+      formulae: [
+        "Break-in condition: Vth = Vs · RL / (Rs + RL) ≥ Vz",
+        "Supply Current: Is = (Vs − Vz) / Rs   |   Load Current: IL = Vz / RL",
+        "Zener Current: Iz = Is − IL   |   Min Load: RLmin = Vz·Rs / (Vs − Vz)"
+      ],
+      procedure: [
+        "Zener V-I: Vary rheostat Rh from low to high, record Vz and I, and plot sharp reverse breakdown knee.",
+        "Line Regulation: Fix Vz, Rs, RL; sweep supply Vs from below knee (~2–6 V) up to 24 V and plot Vo vs Vs.",
+        "Load Regulation: Fix Vs, Vz, Rs; sweep RL from below RLmin (150 Ω) up to 1250 Ω and plot Vo vs RL.",
+        "Verify that Vo rises linearly below the knee and flattens cleanly at constant Vz above the knee."
+      ],
+      notes: "Sample (Vs=16V, Vz=5.6V, Rs=1k, RL=2k): Vth = 10.67V > 5.6V (ON) => Vo = 5.60V, Is = 10.4mA, IL = 2.8mA, Iz = 7.6mA.",
+      precautions: [
+        "Always connect the Zener diode in reverse bias (cathode to positive) for voltage regulation.",
+        "Never omit series resistor Rs, otherwise excessive current will destroy the diode.",
+        "Operate above Iz(min) for stable regulation and below Iz(max) rated power."
+      ],
+      result: "Verified sharp breakdown in Zener V-I characteristics and constant regulated output Vo = Vz during both Line and Load variations."
+    },
+    {
+      num: 10,
+      title: "RC Frequency Response (LPF & HPF)",
+      aim: "To plot frequency and phase response (Bode plots) of 1st-order RC Low-Pass and High-Pass filters and find cut-off fc.",
+      apparatus: "Load Resistor RL, Capacitor CL, Sine Wave Generator, AC Voltmeter / CRO.",
+      theory: [
+        "An RC filter uses the frequency-dependent reactance of a capacitor Xc = 1/(2πfC) together with a resistor R to pass certain frequencies and attenuate others.",
+        "In a Low-Pass Filter (LPF), input feeds R and output is taken across C. At low frequencies, Xc >> R so most voltage appears at the output (0 dB passband). As frequency rises above cut-off fc = 1/(2πRLCL), Xc drops and output rolls off at −20 dB/decade with phase shifting from 0° toward −90°.",
+        "In a High-Pass Filter (HPF), capacitor is in series and output is taken across RL. Low frequencies are blocked (+20 dB/decade slope, phase near +90°), while frequencies above fc pass cleanly at 0 dB. At f = fc in both filters, gain drops by −3 dB (70.7% of Vin) and phase equals ±45°."
+      ],
+      formulae: [
+        "Cut-off Frequency: fc = 1 / (2π RL CL)   |   Xc = 1 / (2π f CL)",
+        "LPF: |H| = Xc / √(R^2 + Xc^2),   θ = −tan^-1(f / fc)",
+        "HPF: |H| = R / √(R^2 + Xc^2),    θ = +tan^-1(fc / f)",
+        "Gain in dB = 20 log10(Vout / Vin)   (At f = fc: −3.01 dB)"
+      ],
+      procedure: [
+        "Wire the RC LPF (output across C) or HPF (output across RL) and check connections.",
+        "Fix RL, CL, and constant Vin (e.g., 5–10 V) so cut-off fc lies mid-range.",
+        "Sweep input frequency logarithmically across several decades (below fc to well above fc).",
+        "Record frequency, magnitude (dB), phase angle, and Vout at each step.",
+        "Plot Magnitude (dB) and Phase vs log(f) and confirm −3 dB point matches calculated fc = 1/(2πRLCL)."
+      ],
+      notes: "Sample (RL = 6.8 kΩ, CL = 2.21 nF): fc = 1/(2π × 6800 × 2.21×10^-9) ≈ 10.6 kHz. Remember CL slider is in nanofarads (nF).",
+      precautions: [
+        "Keep input voltage Vin strictly constant throughout the frequency sweep.",
+        "Always plot frequency on a logarithmic axis so Bode slopes (±20 dB/dec) appear linear."
+      ],
+      result: "Obtained 1st-order LPF and HPF Bode plots, confirming ±20 dB/decade roll-off and −3 dB cut-off at fc = 1/(2πRLCL)."
+    },
+    {
+      num: 11,
+      title: "Black Box Identification",
+      aim: "To identify an unknown hidden two-terminal component (Resistor, Diode, or Capacitor) from V-I measurements.",
+      apparatus: "Unknown Black Box Module, Fixed Series Resistor R = 1 kΩ, DC/AC Supply, Voltmeter, Ammeter.",
+      theory: [
+        "In engineering troubleshooting, an enclosed two-terminal 'Black Box' element can be identified non-destructively by measuring its terminal voltage V and current I across forward/reverse DC and frequency tests.",
+        "1) If V vs I is a straight line through the origin in both polarities with constant ratio R = V/I, the unknown element is a linear Resistor. 2) If current stays near zero below ~0.6 V, then rises exponentially with a ~0.6 V forward knee (and conducts asymmetrically in forward vs reverse tests), it is a PN Diode.",
+        "3) If connected in series with R to a step/DC charging voltage and capacitor voltage climbs exponentially as Vcap(t) = Vs(1 − e^(-t/RC)) while charging current decays as I(t) = (Vs/R)e^(-t/RC), the element is a Capacitor."
+      ],
+      formulae: [
+        "Resistor: V = I · R_unk   (constant linear slope)",
+        "Diode: V ≈ 0.5–0.7 V forward knee, asymmetric polarity",
+        "Capacitor: Vc(t) = Vs(1 − e^(-t/RC)),  Ic(t) = (Vs/R)e^(-t/RC)"
+      ],
+      procedure: [
+        "Always insert the mandatory R = 1 kΩ protection resistor in series.",
+        "Sweep input DC voltage (or time/frequency step for Box 3) and note V and I.",
+        "Plot the V-I curve (or Vcap vs time curve for Box 3).",
+        "Inspect curve linearity, diode knee, reverse bias behaviour, or RC charging time constant.",
+        "Select the matching component name (Resistor / PN Diode / Capacitor) and verify."
+      ],
+      notes: "In Box 2 (Resistor), V = I × R_unk gives R_unk = 2 kΩ (since I = Vin/(R + R_unk) = Vin/3k when R = 1 kΩ).",
+      precautions: [
+        "Keep the 1 kΩ series resistor connected so high currents cannot damage a hidden diode.",
+        "Test both forward and reverse bias before confirming a PN diode."
+      ],
+      result: "Successfully identified the hidden elements (Diode, 2 kΩ Resistor, and 10 µF Capacitor) from external V-I and transient curves."
+    },
+    {
+      num: 12,
+      title: "Inverting & Non-Inverting Op-Amp",
+      aim: "To verify the closed-loop voltage gain of Inverting and Non-Inverting amplifiers using Op-Amp IC 741.",
+      apparatus: "Op-Amp IC 741, Input Resistor R1, Feedback Resistor Rf, ±15 V Dual Supply, Variable Vin, Voltmeter.",
+      theory: [
+        "An operational amplifier (IC 741) has extremely high open-loop gain (~10^5), very high input impedance (~2 MΩ), and low output impedance. When negative feedback is applied from output back to the inverting (−) input, it forces the two input terminals to stay at nearly equal potential (V+ ≈ V−), called the virtual short concept.",
+        "In the Inverting Amplifier, the (+) terminal is grounded, creating a virtual ground (V− = 0 V) at the (−) pin. Input current Vin/R1 flows entirely through Rf, giving Vo = −(Rf/R1)·Vin. The negative sign indicates 180° phase inversion.",
+        "In the Non-Inverting Amplifier, Vin is applied directly to (+) so V− = Vin. Voltage division across R1 and Rf gives Vo = (1 + Rf/R1)·Vin, so the output stays in phase with the input and always has gain ≥ 1. Keep |Vo| below supply saturation (±14 V)."
+      ],
+      formulae: [
+        "Inverting: Acl = Vo / Vin = −Rf / R1   |   If = (Vin − Vo)/(R1 + Rf)",
+        "Non-Inverting: Acl = Vo / Vin = 1 + (Rf / R1)   |   If = Vo/(R1 + Rf)",
+        "Virtual Short: V− ≈ V+   (with negative feedback)"
+      ],
+      procedure: [
+        "Wire the Inverting (or Non-Inverting) Op-Amp circuit with negative feedback through Rf and check connections.",
+        "Fix resistors R1 and Rf (e.g., R1 = 2–4 kΩ, Rf = 6–12 kΩ) within linear range (|Vo| ≤ 14 V).",
+        "Vary DC input Vin across negative and positive values, recording Vo and current I.",
+        "Plot Vo against Vin and confirm a straight line passing through the origin.",
+        "Compare measured slope Vo/Vin against theoretical gain −Rf/R1 or 1 + Rf/R1."
+      ],
+      notes: "Sample: Inv with R1=3k, Rf=12k gives Gain = −4 (Vin = +2V => Vo = −8.0V). Non-Inv with R1=4k, Rf=10k gives Gain = +3.5 (Vin = 2V => Vo = +7.0V).",
+      precautions: [
+        "Keep R1 and Rf unchanged during a single Vin sweep.",
+        "Keep input voltage small enough that output stays within ±14 V saturation limits.",
+        "Never apply feedback to the (+) terminal, as that causes positive-feedback latching."
+      ],
+      result: "Verified linear closed-loop amplification with gain A = −Rf/R1 (inverted) and A = 1 + Rf/R1 (in-phase)."
+    },
+    {
+      num: 13,
+      title: "Design a Regulated DC Power Supply",
+      aim: "To build a +12 V regulated DC power supply using a step-down transformer, bridge rectifier, C-filter, and IC 7812.",
+      apparatus: "Breadboard, 230 V AC / 12–24 V Transformer, 4× 1N4007 Diodes, 1000 µF Cap, IC 7812, 1 kΩ Resistor, LED, CRO.",
+      theory: [
+        "Electronic circuits need smooth, constant DC rather than fluctuating AC mains. A regulated DC power supply performs four stages: (1) Step-down transformer reduces 230 V AC to safe low-voltage AC; (2) Bridge rectifier (4 diodes) converts AC into full-wave pulsating DC.",
+        "(3) A large 1000 µF shunt capacitor filter charges to peak voltage (~Vrms√2 − 1.4 V) and smooths out valleys, leaving small AC ripple. (4) Linear voltage regulator IC 7812 (78xx series fixed positive regulator; Pin 1 = Input, Pin 2 = Ground, Pin 3 = +12 V Output) rejects remaining ripple and holds output rock-steady at +12.0 V even if input or load changes.",
+        "The output LED in series with a 1 kΩ current-limiting resistor glows steadily when all four stages are wired properly."
+      ],
+      formulae: [
+        "Rectified Peak: Vm ≈ Vrms√2 − 1.4 V (two diode drops)",
+        "Filtered Ripple: Vpp ≈ Idc / (2 f C)",
+        "IC 7812 Pins: 1 = Unregulated In (≥14.5 V), 2 = GND, 3 = +12.0 V Out"
+      ],
+      procedure: [
+        "Place breadboard, AC supply, transformer, 4 bridge diodes, 1000 µF capacitor, IC 7812, 1 kΩ, LED, and CRO.",
+        "Wire AC mains -> transformer -> breadboard rails -> bridge rectifier -> 1000 µF capacitor across DC rails.",
+        "Connect capacitor positive to IC 7812 Pin 1 (In), GND rail to Pin 2, and Pin 3 (+12V) -> 1 kΩ -> LED -> GND.",
+        "Attach CRO probes before and after IC 7812, check connections, and confirm the LED lights up.",
+        "Adjust CH1 and Time/div knobs to compare unfiltered ripple against steady flat +12 V DC."
+      ],
+      notes: "Use horizontal breadboard bus rails properly. CH1 across capacitor shows mild ripple; CH2 at IC 7812 output shows a flat +12 V line.",
+      precautions: [
+        "Maintain at least 2–2.5 V dropout margin (Vin ≥ 14.5 V DC) at IC 7812 input.",
+        "Double-check electrolytic capacitor (+/−), bridge diode, and LED orientations.",
+        "Never connect AC directly to IC 7812."
+      ],
+      result: "Assembled the +12 V regulated power supply; LED turned ON and CRO confirmed ripple reduction into a flat +12.0 V DC output."
+    },
+    {
+      num: 14,
+      title: "Single-Phase IGBT Inverter (SPWM / UPWM)",
+      aim: "To study a single-phase full-bridge IGBT inverter using Unipolar SPWM and Multiple-Pulse UPWM and analyze V1(rms) & THD.",
+      apparatus: "DC Link Supply Vin, Full-Bridge IGBTs (S1–S4), Reference & Triangle Carrier, LC Filter, Load, Scope & FFT.",
+      theory: [
+        "An inverter converts DC bus voltage Vin into controlled AC output voltage and frequency using four IGBTs arranged in an H-bridge (S1, S4 and S3, S2 switching complementarily). In Sinusoidal Pulse Width Modulation (SPWM), a 50 Hz sine reference wave is compared with a high-frequency triangular carrier wave.",
+        "The comparator switches IGBT gates whenever reference exceeds carrier, producing pulses whose widths vary sinusoidally. This pushes unwanted harmonics far up around carrier multiples (fc = mf·fo), allowing a compact LC low-pass filter to recover a clean 50 Hz sine wave with very low Total Harmonic Distortion (THD).",
+        "Two key parameters control output: Amplitude Modulation Index M = Vr_pk / Vc_pk controls fundamental RMS voltage linearly (V1(rms) = M·Vin/√2 in Unipolar SPWM), while Frequency Modulation Ratio mf = fc/fo sets switching frequency. In Multiple-Pulse UPWM (fixed DC reference), pulse widths are uniform, giving higher V1 but significantly higher THD."
+      ],
+      formulae: [
+        "Modulation Index: M = Vr_pk / Vc_pk   (0 < M ≤ 1)",
+        "Frequency Ratio: mf = fc / fo   (e.g., mf = 16 => fc = 800 Hz)",
+        "Unipolar SPWM Output: V1(rms) = (M · Vin) / √2"
+      ],
+      procedure: [
+        "Select Unipolar SPWM mode and enable the LC output filter.",
+        "Fix DC bus Vin and carrier ratio mf (e.g., mf = 16), then vary Modulation Index M (0.3 to 1.0).",
+        "Observe reference vs carrier intersection, switched H-bridge output (+Vin, 0, −Vin), filtered sine wave, and FFT bars.",
+        "Record V1(rms) and THD (%) across three values of M.",
+        "Compare against Multiple-Pulse UPWM in the separate tab to observe higher harmonic distortion in UPWM."
+      ],
+      notes: "Example (Vin = 100 V SPWM): M = 0.4 gives 28.28 V; M = 0.8 gives 56.57 V. Notice SPWM THD (~2–4%) is much lower than UPWM (~14–25%).",
+      precautions: [
+        "Never fire top and bottom IGBTs of the same bridge leg together (causes DC bus shoot-through).",
+        "Keep carrier frequency ratio mf high (≥ 10) so the LC filter easily removes switching harmonics."
+      ],
+      result: "Verified linear V1(rms) control via Modulation Index M under SPWM and confirmed lower THD in SPWM compared to UPWM."
+    },
+    {
+      num: 15,
+      title: "Three-Phase VSI (120° & 180° Mode)",
+      aim: "To wire a 3-phase IGBT Voltage Source Inverter and compare phase/line RMS voltages in 120° and 180° conduction modes.",
+      apparatus: "DC Supply (Vs), 6× IGBTs, 6× Gate Pulse Generators (GP1–GP6), 3× Star Load Resistors, 6× Voltmeters.",
+      theory: [
+        "A three-phase Voltage Source Inverter (VSI) uses six switches arranged in three bridge legs (phase shifted by 120° electrically) feeding a balanced star-connected load. Depending on how long each IGBT conducts per 360° cycle, it operates in either 120° or 180° conduction mode.",
+        "In 120° Mode, each switch conducts for 120°, so only two switches conduct at any instant (one upper, one lower) with a built-in 60° dead-time before the complementary switch turns ON — preventing shoot-through faults. Phase voltages take levels ±Vs/2 and 0, giving VPrms = Vs/√6 ≈ 0.4082 Vs and VLrms = Vs/√2 ≈ 0.7071 Vs.",
+        "In 180° Mode, each switch conducts for a full 180° half-cycle, so three switches conduct simultaneously at every 60° step. Phase voltage forms a 6-step waveform (±Vs/3, ±2Vs/3) while line voltage is quasi-square (±Vs, 0), giving VPrms = √2·Vs/3 ≈ 0.4714 Vs and VLrms = √(2/3)·Vs ≈ 0.8165 Vs (~15.5% higher than 120° mode)."
+      ],
+      formulae: [
+        "120° Mode: VPrms = Vs / √6 = 0.4082 Vs,   VLrms = Vs / √2 = 0.7071 Vs",
+        "180° Mode: VPrms = √2 Vs / 3 = 0.4714 Vs,  VLrms = √(2/3) Vs = 0.8165 Vs",
+        "Line-Phase Relation: VLrms = √3 · VPrms"
+      ],
+      procedure: [
+        "Place DC source, 6 IGBTs, 6 Gate Pulses, 3 Star Resistors, 6 Voltmeters, and Ground; wire all 33 bridge connections.",
+        "120° Mode Tab: Program GP1–GP6 with 120° widths spaced by 60° (0–120°, 60–180°, 120–240°, 180–300°, 240–360°, 300–420°).",
+        "Vary DC Vs across 3 values, observe waveforms, and record VPrms and VLrms.",
+        "180° Mode Tab: Program GP1–GP6 with 180° widths (0–180°, 60–240°, 120–300°, 180–360°, 240–420°, 300–480°).",
+        "Sweep Vs, observe 6-step phase waveforms, and verify VLrms is ~15.5% higher than in 120° mode."
+      ],
+      notes: "At Vs = 100 V: 120° gives VP = 40.82 V, VL = 70.71 V; 180° gives VP = 47.14 V, VL = 81.65 V. Ratio VL/VP = √3 in both.",
+      precautions: [
+        "Enter exact 60° phase-shifted firing angles in sequence GP1→GP6.",
+        "In real hardware, provide blanking dead-time in 180° mode so same-leg IGBTs never overlap."
+      ],
+      result: "Verified 3-phase bridge operation: 120° mode gives safer 60° dead-time (VL = 0.7071 Vs), while 180° mode gives higher output (VL = 0.8165 Vs)."
+    },
+    {
+      num: 16,
+      title: "Basics of Breadboard (Series, Parallel & IC 7432)",
+      aim: "To understand internal breadboard connections and verify Series LED, Parallel LED, and IC 7432 OR gate circuits.",
+      apparatus: "Solderless Breadboard, +5 V DC Supply, Resistors (220 Ω), 3× LEDs, IC 7432 (Quad 2-Input OR), Switches A & B.",
+      theory: [
+        "A solderless breadboard allows rapid prototyping without soldering. Under the plastic holes lie metal spring clips: the top and bottom power rails (+ and −) run horizontally to distribute +5 V and Ground across the board, while the middle terminal strips (rows a–e and f–j) are connected vertically in 5-hole groups separated by a central insulating trench.",
+        "To build a Series LED circuit, current passes sequentially from +5 V through a limiting resistor R and three LEDs (Anode to Cathode) back to Ground, so the exact same current lights all three LEDs. In a Parallel LED circuit, three separate Resistor + LED branches are connected across the common horizontal +5 V and GND power rails, giving full voltage across every branch.",
+        "Integrated Circuits (like the 14-pin DIP IC 7432 Quad OR Gate) must straddle the central trench so opposite pins do not short together. Connecting Pin 14 to +5 V and Pin 7 to GND powers all four internal 2-input OR gates (Gate 1: pins 1,2 -> 3; Gate 2: 4,5 -> 6; Gate 3: 9,10 -> 8; Gate 4: 12,13 -> 11), where LED glows HIGH (1) whenever either input A OR B is HIGH."
+      ],
+      formulae: [
+        "Power Rails (+/−): Connected Horizontally   |   Component Strips: Connected Vertically (5 holes)",
+        "Series: Itotal = I1 = I2 = I3   |   Parallel: Vbranch = Vcc = +5 V",
+        "IC 7432 (OR Gate): Y = A + B   |   Pin 14 = +5 V (Vcc), Pin 7 = GND"
+      ],
+      procedure: [
+        "Inspect breadboard rail and column continuity before placing parts.",
+        "Series Tab: Place R and 3 LEDs across distinct vertical columns (+5 V -> R -> L1 -> L2 -> L3 -> GND) and test.",
+        "Parallel Tab: Distribute +5 V & GND on horizontal rails, connect three (R + LED) branches in parallel, and verify glow.",
+        "IC 7432 Tab: Mount IC 7432 across center groove, wire Pin 14 = +5V, Pin 7 = GND, inputs A/B to gate pins, output -> 220 Ω -> LED -> GND.",
+        "Toggle switches A and B through (0,0), (0,1), (1,0), (1,1) and verify OR truth table: Y = 0, 1, 1, 1."
+      ],
+      notes: "Truth Table (IC 7432 OR): A=0,B=0 => Y=0 (LED OFF); A=0,B=1 => 1 (ON); A=1,B=0 => 1 (ON); A=1,B=1 => 1 (ON).",
+      precautions: [
+        "Never insert both leads of a resistor or LED into the same 5-hole vertical column (shorts the component).",
+        "Always straddle DIP ICs across the central groove and match the U-notch for Pin 1 orientation.",
+        "Use a current-limiting resistor (~220 Ω) in series with LEDs connected to +5 V."
+      ],
+      result: "Built and verified Series LEDs, Parallel LEDs, and IC 7432 2-input OR gate truth table (0, 1, 1, 1) on the breadboard."
+    }
+  ];
+
+  function detectPracticalNum() {
+    const qExp = parseInt(params.get("exp"), 10);
+    if (qExp >= 1 && qExp <= 16) return qExp;
+    const cir = (params.get("startCircuit") || "").toLowerCase();
+    if (path.includes("exp-1-resistor") || cir.includes("resistor")) return 1;
+    if (path.includes("exp-2-capacitor") || cir.includes("bee_02")) return 2;
+    if (path.includes("exp-3-inductor") || cir.includes("bee_03")) return 3;
+    if (path.includes("exp-4-ohm-law") || cir.includes("ohms")) return 4;
+    if (path.includes("exp-5-diode-characteristics") || cir.includes("diodecurve")) return 5;
+    if (path.includes("exp-6-half-wave-rectification") || cir.includes("rectify.txt")) return 6;
+    if (path.includes("exp-7-full-wave-rectification") || cir.includes("fullrect.txt")) return 7;
+    if (path.includes("exp-8-capacitative-rectification") || cir.includes("fullrectf")) return 8;
+    if (path.includes("exp-9-zener-voltage-regulator") || cir.includes("zener")) return 9;
+    if (path.includes("exp-13-rc-frequency-response") || cir.includes("filt-")) return 10;
+    if (path.includes("exp-15-black-box")) return 11;
+    if (path.includes("exp-16-opamp-inverting-non-inverting") || cir.includes("amp-")) return 12;
+    if (path.includes("exp-19-regulated-power-supply") || cir.includes("bee_13")) return 13;
+    if (path.includes("exp-20-spwm-inverter") || cir.includes("bee_14")) return 14;
+    if (path.includes("exp-18-three-phase-conduction") || cir.includes("bee_15")) return 15;
+    if (path.includes("exp-21-breadboard-basics") || cir.includes("bee_16")) return 16;
+    return 1;
+  }
+
+  let _refSide = "right";
+  let _refFont = 12.5;
+  let _refNum = null;
+  let _refBox = null;
+  let _refCss = null;
+
+  function hideRefDrawer() {
+    if (_refBox) { _refBox.remove(); _refBox = null; }
+    if (_refCss) { _refCss.remove(); _refCss = null; }
+  }
+
+  function renderRefDrawer(num) {
+    _refNum = num || _refNum || detectPracticalNum();
+    const item = REF_NOTES.find((x) => x.num === _refNum) || REF_NOTES[0];
+    if (!_refCss) {
+      _refCss = document.createElement("style");
+      _refCss.id = "_vref_css";
+      (document.head || document.documentElement).appendChild(_refCss);
+    }
+    _refCss.textContent = `
+      #_vref_box {
+        position: fixed; top: 0; bottom: 0; ${_refSide}: 0; z-index: 2147483647;
+        width: 315px; max-width: 86vw;
+        background: #fcfaf4; color: #1e293b;
+        border-${_refSide === "right" ? "left" : "right"}: 1px solid #cbd5e1;
+        box-shadow: ${_refSide === "right" ? "-4px" : "4px"} 0 22px rgba(15,23,42,0.18);
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        display: flex; flex-direction: column; text-align: left;
+      }
+      #_vref_hdr {
+        display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+        background: #f1ede4; border-bottom: 1px solid #d6d0c4; flex-shrink: 0;
+      }
+      #_vref_sel {
+        flex: 1; min-width: 0; font-size: 11.5px; font-weight: 700; color: #0f172a;
+        background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 3px 5px;
+      }
+      ._vref_ibtn {
+        background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 5px;
+        padding: 2px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; line-height: 1.4;
+      }
+      ._vref_ibtn:hover { background: #e2e8f0; color: #0f172a; }
+      #_vref_body {
+        flex: 1; overflow-y: auto; padding: 11px 13px 18px;
+        font-size: ${_refFont}px; line-height: 1.52; color: #1e293b;
+      }
+      #_vref_body h4 {
+        margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+        color: #1d4ed8; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px;
+      }
+      #_vref_body h4:first-child { margin-top: 2px; }
+      #_vref_body p { margin: 0 0 7px; }
+      #_vref_body ol, #_vref_body ul { margin: 0 0 7px; padding-left: 17px; }
+      #_vref_body li { margin-bottom: 3px; }
+      ._vref_fbox {
+        background: #eef2ff; border-left: 3px solid #2563eb; border-radius: 4px;
+        padding: 6px 8px; margin: 4px 0 8px; font-family: Consolas, monospace;
+        font-size: ${Math.max(11, _refFont - 1)}px; color: #1e3a8a; line-height: 1.45;
+      }
+      ._vref_note {
+        background: #fef9c3; border-left: 3px solid #ca8a04; border-radius: 4px;
+        padding: 5px 8px; margin: 5px 0 8px; font-size: ${Math.max(11, _refFont - 0.5)}px; color: #713f12;
+      }
+      @media print { #_vref_box { display: none !important; } }
+    `;
+
+    if (!_refBox) {
+      _refBox = document.createElement("div");
+      _refBox.id = "_vref_box";
+      (document.body || document.documentElement).appendChild(_refBox);
+    }
+
+    const optsHtml = REF_NOTES.map(
+      (n) => `<option value="${n.num}" ${n.num === item.num ? "selected" : ""}>${n.num}. ${n.title}</option>`
+    ).join("");
+
+    _refBox.innerHTML = `
+      <div id="_vref_hdr">
+        <select id="_vref_sel" title="Switch Practical">${optsHtml}</select>
+        <button class="_vref_ibtn" id="_vref_swap" title="Swap Left/Right">&#8644;</button>
+        <button class="_vref_ibtn" id="_vref_fm" title="Smaller text">-</button>
+        <button class="_vref_ibtn" id="_vref_fp" title="Larger text">+</button>
+        <button class="_vref_ibtn" id="_vref_cls" title="Hide (Esc)">&times;</button>
+      </div>
+      <div id="_vref_body">
+        <h4>Aim</h4>
+        <p>${item.aim}</p>
+        <h4>Apparatus</h4>
+        <p>${item.apparatus}</p>
+        <h4>Theory</h4>
+        ${item.theory.map((t) => `<p>${t}</p>`).join("")}
+        <h4>Key Formulae</h4>
+        <div class="_vref_fbox">${item.formulae.map((f) => `<div>${f}</div>`).join("")}</div>
+        <h4>Procedure</h4>
+        <ol>${item.procedure.map((s) => `<li>${s}</li>`).join("")}</ol>
+        <div class="_vref_note"><b>Quick Note:</b> ${item.notes}</div>
+        <h4>Precautions</h4>
+        <ul>${item.precautions.map((p) => `<li>${p}</li>`).join("")}</ul>
+        <h4>Result</h4>
+        <p>${item.result}</p>
+      </div>
+    `;
+
+    document.getElementById("_vref_sel").onchange = (e) => renderRefDrawer(parseInt(e.target.value, 10));
+    document.getElementById("_vref_swap").onclick = () => {
+      _refSide = _refSide === "right" ? "left" : "right";
+      renderRefDrawer(_refNum);
+    };
+    document.getElementById("_vref_fm").onclick = () => {
+      _refFont = Math.max(10.5, _refFont - 1);
+      renderRefDrawer(_refNum);
+    };
+    document.getElementById("_vref_fp").onclick = () => {
+      _refFont = Math.min(15.5, _refFont + 1);
+      renderRefDrawer(_refNum);
+    };
+    document.getElementById("_vref_cls").onclick = hideRefDrawer;
+  }
+
+  function toggleRefDrawer() {
+    const innerCw = document.getElementById("fraDisabled")?.contentWindow;
+    if (innerCw && typeof innerCw.__vlabToggleRef === "function") {
+      innerCw.__vlabToggleRef();
+      return;
+    }
+    if (_refBox) hideRefDrawer();
+    else renderRefDrawer(detectPracticalNum());
+  }
+  window.__vlabToggleRef = toggleRefDrawer;
+
+  window.addEventListener("keydown", function (e) {
+    const isAltN = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyN" || (e.key && e.key.toLowerCase() === "n"));
+    const isCtrlShiftH = e.ctrlKey && e.shiftKey && !e.altKey && (e.code === "KeyH" || (e.key && e.key.toLowerCase() === "h"));
+    if (isAltN || isCtrlShiftH) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleRefDrawer();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (_refBox) {
+        e.preventDefault();
+        e.stopPropagation();
+        hideRefDrawer();
+        return;
+      }
+      const innerCw = document.getElementById("fraDisabled")?.contentWindow;
+      if (innerCw && innerCw.document?.getElementById("_vref_box") && typeof innerCw.__vlabToggleRef === "function") {
+        e.preventDefault();
+        e.stopPropagation();
+        innerCw.__vlabToggleRef();
+      }
+    }
+  }, true);
+
+  window.addEventListener("beforeprint", hideRefDrawer);
+
   // ==================== DISPATCHER ====================
   let isRunning = false;
   async function startAutoRun(forceRun = false) {
+    if (/\/exp-(?:[2-9]|1[0-7])-[^/]*\/simulation\/index\.html$/i.test(path) || /\/simulation\.html$/i.test(path)) return;
     if (isRunning) return;
     isRunning = true;
     ensureHud("BEE Auto-Simulator");
