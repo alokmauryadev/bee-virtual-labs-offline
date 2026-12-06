@@ -80,38 +80,34 @@ var columns, rest, clmns, vlt;
 var rlm; //minimum load resistance
 //-------------------------------------------------- Simulation----------------------------------------------------------------//
 function check() {
-    var vz = document.getElementById("zenrv").value;
+    var vz = parseFloat(document.getElementById("zenrv").value) || 0;
 
-    vi = document.getElementById("dc").value;
-    rs = document.getElementById("res").value;
-//    re=rs/1000;
-//    document.getElementById("res").value=re;
-    rl = document.getElementById("resl").value;
+    vi = parseFloat(document.getElementById("dc").value) || 0;
+    rs = parseFloat(document.getElementById("res").value) || 1;
+    rl = parseFloat(document.getElementById("resl").value) || 1;
 
-     rlm = (parseFloat(vz) * parseInt(rs)) / (parseFloat(vi) - parseFloat(vz)); // minimum load resistance
+    rlm = vi > vz ? (vz * rs) / (vi - vz) : Infinity; // minimum load resistance
+    var vth = (vi * rl) / (rs + rl);
 
-    is = (parseFloat(vi) - parseFloat(vz)) / parseInt(rs);
-    ise = parseFloat(is) * 1000;
+    if (vth >= vz && vz > 0) {
+        vo = vz;
+        is = (vi - vz) / rs;
+        il = vz / rl;
+        iz = is - il;
+    } else {
+        vo = vth;
+        is = vi / (rs + rl);
+        il = is;
+        iz = 0;
+    }
+
+    var ise = is * 1000;
+    var ile = il * 1000;
+    var ize = iz * 1000;
     document.getElementById("amps").value = ise.toPrecision(3);
-
-    il = parseFloat(vz) / parseInt(rl);
-    ile = parseFloat(il) * 1000;
     document.getElementById("ampl").value = ile.toPrecision(3);
-    iz = parseFloat(is) - parseFloat(il);
-    ize = parseFloat(iz) * 1000;
-    document.getElementById("ampz").value = ize.toPrecision(3);
-
-
-    if (document.getElementById("resl").value >= rlm) {
-
-        vo = parseFloat(vi) - (parseFloat(is) * parseInt(rs));
-
-        document.getElementById("volt").value = vo.toPrecision(3);
-    }
-    else {
-        document.getElementById("volt").value = vi;
-        document.getElementById("ampz").value=0;
-    }
+    document.getElementById("ampz").value = ize.toFixed(3);
+    document.getElementById("volt").value = vo.toPrecision(3);
 //    if (vi == "") {
 //        Alert.render("Enter the Input Voltage");
 //        document.getElementById("add").style.display = "none";

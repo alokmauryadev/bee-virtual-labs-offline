@@ -77,33 +77,33 @@ var vi, rs, rl;
 var is, il, iz, vo, vr;
 //---------------------------------------------------------Simulation--------------------------------------------------------------------------------//
 function check() {
-    var vz = document.getElementById("zenrv").value;
+    var vz = parseFloat(document.getElementById("zenrv").value) || 0;
 
-    vi = document.getElementById("dc").value;
-    rs = document.getElementById("res").value;
+    vi = parseFloat(document.getElementById("dc").value) || 0;
+    rs = parseFloat(document.getElementById("res").value) || 1;
     
-    rl = document.getElementById("resl").value;
+    rl = parseFloat(document.getElementById("resl").value) || 1;
 
-
-    is = (parseFloat(vi) - parseFloat(vz)) / parseInt(rs);
-    var ise = parseFloat(is) * 1000;
+    var vth = (vi * rl) / (rs + rl);
+    if (vth >= vz && vz > 0) {
+        vo = vz;
+        is = (vi - vz) / rs;
+        il = vz / rl;
+        iz = is - il;
+    } else {
+        vo = vth;
+        is = vi / (rs + rl);
+        il = is;
+        iz = 0;
+    }
+    var ise = is * 1000;
+    var ile = il * 1000;
+    var ize = iz * 1000;
     document.getElementById("amps").value = ise.toPrecision(3);
-    il = parseFloat(vz) / parseInt(rl);
-    var ile = parseFloat(il) * 1000;
     document.getElementById("ampl").value = ile.toPrecision(3);
-    iz = parseFloat(is) - parseFloat(il);
-    var ize = parseFloat(iz) * 1000;
     document.getElementById("ampz").value = ize.toFixed(3);
-
-    if (parseFloat(vi) > parseFloat(vz)) {
-        vo = parseFloat(vi) - (parseFloat(is) * parseInt(rs));
-        document.getElementById("volt").value = vo.toPrecision(3);
-    }
-    else {
-        document.getElementById("volt").value = vi;//output voltage
-         document.getElementById("ampz").value=0; // zener current , diode will be off
-    }
-    vr = parseInt(vo) / parseInt(vi);
+    document.getElementById("volt").value = vo.toPrecision(3);
+    vr = vi > 0 ? (vo / vi) : 0;
 //    if (vi == "") {
 //        Alert.render("Enter the Input Voltage");
 //        document.getElementById("add").style.display = "none";

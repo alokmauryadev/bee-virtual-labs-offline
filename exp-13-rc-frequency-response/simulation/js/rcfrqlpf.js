@@ -140,34 +140,58 @@ function showDiv(){
 }
 }
 
+function formatLogFreq(expVal) {
+    var hz = Math.pow(10, expVal);
+    if (hz >= 1e9) return +(hz / 1e9).toPrecision(2) + "G";
+    if (hz >= 1e6) return +(hz / 1e6).toPrecision(2) + "M";
+    if (hz >= 1e3) return +(hz / 1e3).toPrecision(2) + "K";
+    return +hz.toPrecision(2) + "";
+}
+
+function formatFreqExact(hz) {
+    if (hz >= 1e6) return +(hz / 1e6).toPrecision(4) + " MHz";
+    if (hz >= 1e3) return +(hz / 1e3).toPrecision(4) + " kHz";
+    return +hz.toPrecision(4) + " Hz";
+}
+
 function plotfrequency(){
     //------------------ plot magnitude and freq-------------------------//
-    //alert("plot frequency");
+    table = document.getElementById("mytable");
+    dataPointsth = [];
     for (var tabrowindexf = 1; tabrowindexf < table.rows.length; tabrowindexf++) {
-        var rwef = table.rows[tabrowindexf].cells;     
-         dataPointsth.push({x: parseFloat(rwef[1].innerHTML), y: parseFloat(rwef[2].innerHTML)});
+        var rwef = table.rows[tabrowindexf].cells;
+        var freq = parseFloat(rwef[1].innerHTML);
+        var mag = parseFloat(rwef[2].innerHTML);
+        if (isFinite(freq) && freq > 0 && isFinite(mag)) {
+            dataPointsth.push({
+                x: Math.log(freq) / Math.LN10,
+                y: mag,
+                freqLabel: formatFreqExact(freq)
+            });
+        }
     }
-   
+    dataPointsth.sort(function (a, b) { return a.x - b.x; });
     
     charts = new CanvasJS.Chart("chartContainer", {
         theme: "theme1", //theme1
-        // backgroundColor: "#bdf5bd",
         title: {
             text: "Frequency Response of a 1st Order Low Pass Filter "
         },
-        // animationEnabled: true,
-        // change to true
         legend: {
             verticalAlign: "bottom",
             horizontalAlign: "center",
         },
         axisX: {
-            logarithmic: true,
             gridColor: "lightblue",
-            gridThickness: 2,
-            title: "Frequency(Hz)",
+            gridThickness: 1,
+            interval: 1,
+            title: "Frequency (Hz, log scale)",
             includeZero: false,
-            labelFormatter: addSymbols,
+            labelFormatter: function (e) {
+                var v = e.value;
+                if (Math.abs(v - Math.round(v)) > 0.05) return "";
+                return formatLogFreq(Math.round(v));
+            }
         },
         axisY: {
             title: "Magnitude(dB)",
@@ -175,6 +199,7 @@ function plotfrequency(){
         data: [
             {
                 type: "line",
+                toolTipContent: "Freq: {freqLabel}<br/>Mag: {y} dB",
                 dataPoints: dataPointsth
 
             }
@@ -185,32 +210,42 @@ function plotfrequency(){
 }
 function plotphase() {
 //-------------------------plot phase and freq---------------------------------//
-    // alert("plot phase");
+    table = document.getElementById("mytable");
+    dataPoints = [];
     for (var tabrowindex = 1; tabrowindex < table.rows.length; tabrowindex++) {
         var rwep = table.rows[tabrowindex].cells;
-        dataPoints.push({x: parseFloat(rwep[1].innerHTML), y: parseFloat(rwep[3].innerHTML)});
+        var freq = parseFloat(rwep[1].innerHTML);
+        var ph = parseFloat(rwep[3].innerHTML);
+        if (isFinite(freq) && freq > 0 && isFinite(ph)) {
+            dataPoints.push({
+                x: Math.log(freq) / Math.LN10,
+                y: ph,
+                freqLabel: formatFreqExact(freq)
+            });
+        }
     }
-   
+    dataPoints.sort(function (a, b) { return a.x - b.x; });
     
     chart = new CanvasJS.Chart("chartContainers", {
         theme: "theme1", //theme1
-        // backgroundColor: "#bdf5bd",
         title: {
             text: "Phase of a 1st Order Low Pass Filter "
         },
-        // animationEnabled: true,
-        // change to true
         legend: {
             verticalAlign: "bottom",
             horizontalAlign: "center",
         },
         axisX: {
-            logarithmic: true,
             gridColor: "lightblue",
-            gridThickness: 2,
-            title: "Frequency(Hz)",
+            gridThickness: 1,
+            interval: 1,
+            title: "Frequency (Hz, log scale)",
             includeZero: false,
-            labelFormatter: addSymbols,
+            labelFormatter: function (e) {
+                var v = e.value;
+                if (Math.abs(v - Math.round(v)) > 0.05) return "";
+                return formatLogFreq(Math.round(v));
+            }
         },
         axisY: {
             title: "Phase(theta)",
@@ -218,6 +253,7 @@ function plotphase() {
         data: [
             {
                 type: "line",
+                toolTipContent: "Freq: {freqLabel}<br/>Phase: {y} deg",
                 dataPoints: dataPoints
 
             }

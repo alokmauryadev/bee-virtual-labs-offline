@@ -98,7 +98,7 @@ function sinwv() {
     // define plot paramaters
     tstart = 0; //in sec
     tstop = tmaxs;
-    dt = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var i = 0; i < axes.N; i++) {

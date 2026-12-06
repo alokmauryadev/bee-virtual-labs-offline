@@ -121,7 +121,7 @@ tmaxs= document.getElementById("fq-knob").value *10*Math.pow(10,-3);// in msec  
     // define plot paramaters
     tstart = 0; //in sec
     tstop = tmaxs;
-    dt = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var i = 0; i < axes.N; i++) {
@@ -163,7 +163,7 @@ tmaxs= document.getElementById("fq-knob").value *10*Math.pow(10,-3);// in msec  
     // define plot paramaters
     tstart1 = 0; //in sec
     tstop1 = tmaxs;
-    dt1 = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt1 = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var j = 0; j < axes.N; j++) {

@@ -93,26 +93,26 @@ function drawAxis() {
     ctx = canvas.getContext("2d");
 
    voltperdiv1 = document.getElementById("amp-knob1").value;
-   vmaxs1 = parseFloat(voltperdiv1)*4;//volt 
+   vmaxs1 = (parseFloat(voltperdiv1) || 1)*4;//volt 
   voltperdiv2 = document.getElementById("amp-knob2").value;
-  vmaxs2 = parseFloat(voltperdiv2)*4;//volt 
+  vmaxs2 = (parseFloat(voltperdiv2) || 1)*4;//volt 
+  var fqKnobEl = document.getElementById("fq-knob");
+  var fqKnobVal = fqKnobEl ? parseFloat(fqKnobEl.value) : NaN;
+  if (!isNaN(fqKnobVal) && fqKnobVal > 0) {
+      tmaxs = fqKnobVal * 10 * Math.pow(10, -3);
+  } else if (!tmaxs || isNaN(tmaxs)) {
+      tmaxs = 0.002;
+  }
 
     axes.x0 = 0.5 + 0.0 * canvas.width;//260.5
     axes.y0 = 0.5 + 0.5 * canvas.height;//175.5
     // axes.scale = 50;
     axes.xscale = (canvas.width) / ( tmaxs); 	// x pix per s//260000
    
-    axes.N = 101;
-     if(flag==1){
-          axes.yscale = (canvas.height) / (2 * vmaxs1);    // y pix per V //87.5
-     }
-     if(flag==2){
-         axes.yscale = (canvas.height) / (2 * vmaxs2);    // y pix per V //87.5
-     }
-    if(flag==3){
-         axes.yscale1 = (canvas.height) / (2 * vmaxs1);    // y pix per V //87.5
-         axes.yscale2 = (canvas.height) / (2 * vmaxs2);    // y pix per V //87.5
-     }
+    axes.N = 401;
+    axes.yscale1 = (canvas.height) / (2 * vmaxs1);    // y pix per V
+    axes.yscale2 = (canvas.height) / (2 * vmaxs2);    // y pix per V
+    axes.yscale = (flag == 2) ? axes.yscale2 : axes.yscale1;
     axes.doNegativeX = true;
     ctx.lineWidth = 0.5;
     ctx.lineWidth = ticklinewidth;

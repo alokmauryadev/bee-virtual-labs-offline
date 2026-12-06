@@ -144,6 +144,33 @@ function freqnc() {
         drawg();
     }
 }
+function computeCapEnvelope(times, dt, vPeak, fHz, phDeg, isFullWave) {
+    var N = times.length;
+    var env = new Array(N);
+    var peak = parseFloat(vPeak) || 0;
+    var freq = parseFloat(fHz) || 1000;
+    var deg = parseFloat(phDeg) || 0;
+    if (!peak || !freq || !N) {
+        for (var k = 0; k < N; k++) env[k] = 0;
+        return env;
+    }
+    var tau = (isFullWave ? 2.5 : 3.5) / freq;
+    var decay = Math.exp(-dt / tau);
+    var preSteps = Math.max(1, Math.ceil((1 / freq) / dt));
+    var vc = 0;
+    var twoPiF = 2 * Math.PI * freq;
+    var rad = deg * Math.PI / 180;
+    for (var k = -preSteps; k < N; k++) {
+        var t = k < 0 ? (times[0] + k * dt) : times[k];
+        var s = peak * Math.sin(twoPiF * t + rad);
+        var vRect = isFullWave ? Math.abs(s) : Math.max(0, s);
+        vc = vc * decay;
+        if (vRect > vc) vc = vRect;
+        if (k >= 0) env[k] = vc;
+    }
+    return env;
+}
+
 function sinecrv() {
 
     var vp = document.getElementById("peakslider").value;
@@ -157,74 +184,33 @@ function sinecrv() {
     ctx.lineWidth = 1.5;
     ctx.font = "20px Georgia";
     ctx.fillStyle = "Black";
-    //  ctx.fillText("Output wave:", 40, 160);
-    ctx.strokeStyle = "black";
-    var x = new Array(), y = new Array();  // x,y plotting variables
-    var dt, tstart, tstop;             // time variables
+    ctx.strokeStyle = "#0059b3";
+    var x = new Array(), y = new Array();
+    var dt, tstart, tstop;
     tstart = -tmaxs; //in sec
-    // alert(tstart);
     tstop = tmaxs;
-    // alert(tstop );
-    dt = (tstop - tstart) / (101 - 1);
-    //  alert(dt);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);
     for (i = 0; i < axes.N; i += 1) {
-        x[i] = (tstart + i * dt).toPrecision(6);
-        y[i] = (vp * Math.sin(2 * 3.1415 * fo * x[i] + phase * 3.1415 / 180)).toPrecision(6);//in radian + parseInt(pos)
+        x[i] = tstart + i * dt;
+        y[i] = vp * Math.sin(2 * Math.PI * fo * x[i] + phase * Math.PI / 180);
     }
     var i, x0, y0, xscale, yscale;
     var xp, yp;
     var pos = document.getElementById("flps").value;
-    //var fo = document.getElementById("fo").value;
-    //var p = y0 - parseInt(pos) * yscale;
-    //  var pos = document.getElementById("pstny").value;
     x0 = axes.x0;
-    // alert(x0);260.5
     y0 = axes.y0;
-    // alert(y0);175.5
-    xscale = axes.xscale;//250000
-    yscale = axes.yscale;//75
-    //alert(xscale+"  "+yscale);
+    xscale = axes.xscale;
+    yscale = axes.yscale;
     ctx.beginPath();
-    var p = y0 - parseInt(pos) * yscale;
-//    for (i = 0; i < axes.N; i++) {
-//        if (y[i] >= 0) {
-//            xp = x0 + x[i] * xscale;
-//            yp = y0 - (y[i]) * yscale;
-//
-//            // draw line to next point
-//            if (i == 0)
-//                ctx.moveTo(xp, yp);
-//            else
-//                ctx.lineTo(xp, yp);
-//
-//        }
-//    }
-//
-//    ctx.lineTo(520, yp);
-    for (i = 0; i < 26; i += 1) {
-        // if (y[i] >= 0) {
+    var p = y0 - parseFloat(pos || 0) * yscale;
+    for (i = 0; i < axes.N; i += 1) {
         xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-
+        yp = y0 - Math.max(0, y[i]) * yscale + p - 175;
         if (i == 0)
             ctx.moveTo(xp, yp);
         else
             ctx.lineTo(xp, yp);
-        // }
     }
-    ctx.lineTo(260, yp);
-    for (i = 52; i < 76; i += 1) {
-        // if (y[i] >= 0) {
-        xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-        // }
-    }
-    ctx.lineTo(520, yp);
     ctx.stroke();
 
 }
@@ -327,75 +313,39 @@ function sinfw() {
     var pst = document.getElementById("flrec").value;
     var phss = document.getElementById("phases").value;
     var fo = document.getElementById("fo").value;
-    //var fo = 1000;
 
-    //---------------------------------------------------------Output Halfwave Rectifier--------------------------------------------------------------------//   
+    //---------------------------------------------------------Output Halfwave Filtered--------------------------------------------------------------------//   
     flag = 2;
     ctx.beginPath();
-    ctx.lineWidth = 1.5;
-    ctx.font = "20px Georgia";
-    ctx.fillStyle = "Black";
-    //  ctx.fillText("Output wave:", 40, 160);
-    ctx.strokeStyle = "black";
-    var x = new Array(), y = new Array();  // x,y plotting variables
-    var dt, tstart, tstop;             // time variables
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = "#dc2626";
+    var x = new Array();
+    var dt, tstart, tstop;
 
     tstart = -tmaxs; //in sec
-    // alert(tstart);
     tstop = tmaxs;
-    // alert(tstop );
-    dt = (tstop - tstart) / (101 - 1);
-    //  alert(dt);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);
 
-    for (i = 0; i < 90; i++) {
+    for (var i = 0; i < axes.N; i++) {
         x[i] = tstart + i * dt;
-
-        y[i] = vps * Math.sin(2 * 3.1415 * fo * x[i] + phss * 3.1415 / 180);      //       + parseInt(pos)               
     }
-    //alert(x);
-    // alert(y);
-    // alert(z);
-    var i, x0, y0, xscale, yscale, xp, yp, z = new Array();
-    //var pos = document.getElementById("pstny").value;
+    var y = computeCapEnvelope(x, dt, vps, fo, phss, false);
+    var x0 = axes.x0;
+    var y0 = axes.y0;
+    var xscale = axes.xscale;
+    var yscale = axes.yscale;
+    var xp, yp;
 
-    x0 = axes.x0;
-    // alert(x0);250.5
-    y0 = axes.y0;
-    // alert(y0);150.5
-    xscale = axes.xscale;//250000
-    yscale = axes.yscale;//75
-//alert(xscale);
-//alert(yscale);
     ctx.beginPath();
-
-    var p = y0 - parseInt(pst) * yscale;
-//alert(p);
-
-    for (i = 0; i < 14; i++) {
-
+    var p = y0 - parseFloat(pst || 0) * yscale;
+    for (var i = 0; i < axes.N; i++) {
         xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
+        yp = y0 - y[i] * yscale + p - 175;
         if (i == 0)
             ctx.moveTo(xp, yp);
         else
             ctx.lineTo(xp, yp);
-
     }
-    ctx.lineTo(290, 120);
-
-    for (i = 59; i < 64; i++) {
-
-        xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-
-    }
-    ctx.lineTo(520, 120);
 
     ctx.stroke();
 
@@ -433,156 +383,61 @@ function sinwvb() {
     var fo = document.getElementById("freq").value;
 
     flag = 3;
-//---------------------------------------------------------Input Sinewave-------------------------------------------------------------------------------//
+//---------------------------------------------------------Input Halfwave Rectified-------------------------------------------------------------------------------//
     ctx.beginPath();
     ctx.lineWidth = 1.5;
-    ctx.font = "20px Georgia";
-    ctx.fillStyle = "Black";
-    //  ctx.fillText("Output wave:", 40, 160);
-    ctx.strokeStyle = "black";
-    var x = new Array(), y = new Array();  // x,y plotting variables
-    var dt, tstart, tstop;             // time variables
+    ctx.strokeStyle = "#0059b3";
+    var x = new Array(), y = new Array();
+    var dt, tstart, tstop;
     tstart = -tmaxs; //in sec
-    // alert(tstart);
     tstop = tmaxs;
-    // alert(tstop );
-    dt = (tstop - tstart) / (101 - 1);
-    //  alert(dt);// time increment over N points
-    for (i = 0; i < axes.N; i += 1) {
-        x[i] = (tstart + i * dt).toPrecision(6);
-        y[i] = (vp * Math.sin(2 * 3.1415 * fo * x[i] + phase * 3.1415 / 180)).toPrecision(6);//in radian + parseInt(pos)
+    dt = (tstop - tstart) / (axes.N - 1);
+    for (var i = 0; i < axes.N; i += 1) {
+        x[i] = tstart + i * dt;
+        y[i] = vp * Math.sin(2 * Math.PI * fo * x[i] + phase * Math.PI / 180);
     }
-    var i, x0, y0, xscale, yscale;
+    var x0 = axes.x0;
+    var y0 = axes.y0;
+    var xscale = axes.xscale;
+    var yscale = axes.yscale;
     var xp, yp;
-    var pos = document.getElementById("flps").value;
-    //var fo = document.getElementById("fo").value;
-    //var p = y0 - parseInt(pos) * yscale;
-    //  var pos = document.getElementById("pstny").value;
-    x0 = axes.x0;
-    // alert(x0);260.5
-    y0 = axes.y0;
-    // alert(y0);175.5
-    xscale = axes.xscale;//250000
-    yscale = axes.yscale;//75
-    //alert(xscale+"  "+yscale);
     ctx.beginPath();
-    var p = y0 - parseInt(pos) * yscale;
-//    for (i = 0; i < axes.N; i++) {
-//        if (y[i] >= 0) {
-//            xp = x0 + x[i] * xscale;
-//            yp = y0 - (y[i]) * yscale;
-//
-//            // draw line to next point
-//            if (i == 0)
-//                ctx.moveTo(xp, yp);
-//            else
-//                ctx.lineTo(xp, yp);
-//
-//        }
-//    }
-//
-//    ctx.lineTo(500, yp);
-    for (i = 0; i < 26; i += 1) {
-        // if (y[i] >= 0) {
+    var p = y0 - parseFloat(pos || 0) * yscale;
+    for (var i = 0; i < axes.N; i += 1) {
         xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-        //alert(xp+"  "+yp);
-        // draw line to next point
+        yp = y0 - Math.max(0, y[i]) * yscale + p - 175;
         if (i == 0)
             ctx.moveTo(xp, yp);
         else
             ctx.lineTo(xp, yp);
-        // }
     }
-    ctx.lineTo(260, yp);
-    for (i = 52; i < 76; i += 1) {
-        // if (y[i] >= 0) {
-        xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-        //alert(xp+"  "+yp);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-        // }
-    }
-    ctx.lineTo(520, yp);
     ctx.stroke();
 
 
-//---------------------------------------------------------Output Halfwave Rectifier--------------------------------------------------------------------//   
+//---------------------------------------------------------Output Halfwave Filtered--------------------------------------------------------------------//   
     var vps = document.getElementById("pksld").value;
     var pst = document.getElementById("flrec").value;
     var phss = document.getElementById("phases").value;
-    var fo = document.getElementById("fo").value;
-    //var fo = 1000;
+    var fo2 = document.getElementById("fo").value;
 
     ctx.beginPath();
-    ctx.lineWidth = 1.5;
-    ctx.font = "20px Georgia";
-    ctx.fillStyle = "Black";
-    //  ctx.fillText("Output wave:", 40, 160);
-    ctx.strokeStyle = "black";
-    var x = new Array(), y = new Array();  // x,y plotting variables
-    var dt, tstart, tstop;             // time variables
-
-    tstart = -tmaxs; //in sec
-    // alert(tstart);
-    tstop = tmaxs;
-    // alert(tstop );
-    dt = (tstop - tstart) / (101 - 1);
-    //  alert(dt);// time increment over N points
-
-    for (i = 0; i < 90; i++) {
-        x[i] = tstart + i * dt;
-
-        y[i] = vps * Math.sin(2 * 3.1415 * fo * x[i] + phss * 3.1415 / 180);      //       + parseInt(pos)               
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = "#dc2626";
+    var x2 = new Array();
+    for (var i = 0; i < axes.N; i++) {
+        x2[i] = tstart + i * dt;
     }
-    //alert(x);
-    // alert(y);
-    // alert(z);
-    var i, x0, y0, xscale, yscale, xp, yp, z = new Array();
-    //var pos = document.getElementById("pstny").value;
+    var y2 = computeCapEnvelope(x2, dt, vps, fo2, phss, false);
 
-    x0 = axes.x0;
-    // alert(x0);250.5
-    y0 = axes.y0;
-    // alert(y0);150.5
-    xscale = axes.xscale;//250000
-    yscale = axes.yscale;//75
-//alert(xscale);
-//alert(yscale);
-    ctx.beginPath();
-
-    var p = y0 - parseInt(pst) * yscale;
-//alert(p);
-
-    for (i = 0; i < 14; i++) {
-
-        xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
+    var p2 = y0 - parseFloat(pst || 0) * yscale;
+    for (var i = 0; i < axes.N; i++) {
+        xp = x0 + x2[i] * xscale;
+        yp = y0 - y2[i] * yscale + p2 - 175;
         if (i == 0)
             ctx.moveTo(xp, yp);
         else
             ctx.lineTo(xp, yp);
-
     }
-    ctx.lineTo(290, 120);
-
-    for (i = 59; i < 64; i++) {
-
-        xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-
-    }
-    ctx.lineTo(520, 120);
 
     ctx.stroke();
 
@@ -657,48 +512,9 @@ function singr() {
     yscale = axes.yscale;//75
     //alert(xscale+"  "+yscale);
     ctx.beginPath();
-    var p = y0 - parseInt(pos) * yscale;
-//    for (i = 0; i < axes.N; i++) {
-//        if (y[i] >= 0) {
-//            xp = x0 + x[i] * xscale;
-//            yp = y0 - (y[i]) * yscale;
-//
-//            // draw line to next point
-//            if (i == 0)
-//                ctx.moveTo(xp, yp);
-//            else
-//                ctx.lineTo(xp, yp);
-//
-//        }
-//    }
-//
-//    ctx.lineTo(500, yp);
-    for (i = 0; i < 26; i += 1) {
-        // if (y[i] >= 0) {
-        xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-        //alert(xp+"  "+yp);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-        // }
-    }
-    ctx.lineTo(260, yp);
-    for (i = 52; i < 76; i += 1) {
-        // if (y[i] >= 0) {
-        xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
-        //alert(xp+"  "+yp);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-        // }
-    }
-    ctx.lineTo(520, yp);
+    var p = y0 - parseFloat(pos || 0) * yscale;
+    ctx.moveTo(x0 + tstart * xscale, y0 + p - 175);
+    ctx.lineTo(x0 + tstop * xscale, y0 + p - 175);
     ctx.stroke();
 
 
@@ -707,74 +523,13 @@ function singr() {
     var pst = document.getElementById("flrec").value;
     var phss = document.getElementById("phases").value;
     var fo = document.getElementById("fo").value;
-    //var fo = 1000;
 
     ctx.beginPath();
     ctx.lineWidth = 1.5;
-    ctx.font = "20px Georgia";
-    ctx.fillStyle = "Black";
-    //  ctx.fillText("Output wave:", 40, 160);
     ctx.strokeStyle = "black";
-    var x = new Array(), y = new Array();  // x,y plotting variables
-    var dt, tstart, tstop;             // time variables
-
-    tstart = -tmaxs; //in sec
-    // alert(tstart);
-    tstop = tmaxs;
-    // alert(tstop );
-    dt = (tstop - tstart) / (101 - 1);
-    //  alert(dt);// time increment over N points
-
-    for (i = 0; i < 90; i++) {
-        x[i] = tstart + i * dt;
-
-        y[i] = vps * Math.sin(2 * 3.1415 * fo * x[i] + phss * 3.1415 / 180);      //       + parseInt(pos)               
-    }
-    //alert(x);
-    // alert(y);
-    // alert(z);
-    var i, x0, y0, xscale, yscale, xp, yp, z = new Array();
-    //var pos = document.getElementById("pstny").value;
-
-    x0 = axes.x0;
-    // alert(x0);250.5
-    y0 = axes.y0;
-    // alert(y0);150.5
-    xscale = axes.xscale;//250000
-    yscale = axes.yscale;//75
-//alert(xscale);
-//alert(yscale);
-    ctx.beginPath();
-
-    var p = y0 - parseInt(pst) * yscale;
-//alert(p);
-
-    for (i = 0; i < 14; i++) {
-
-        xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-
-    }
-    ctx.lineTo(290, 175);
-
-    for (i = 59; i < 64; i++) {
-
-        xp = x0 + x[i] * xscale;
-        yp = (y0 - (y[i]) * yscale + p - 175);
-        // draw line to next point
-        if (i == 0)
-            ctx.moveTo(xp, yp);
-        else
-            ctx.lineTo(xp, yp);
-
-    }
-    ctx.lineTo(520, 175);
-
+    var p2 = y0 - parseFloat(pst || 0) * yscale;
+    ctx.moveTo(x0 + tstart * xscale, y0 + p2 - 175);
+    ctx.lineTo(x0 + tstop * xscale, y0 + p2 - 175);
     ctx.stroke();
 
 
@@ -797,7 +552,7 @@ function drawAxis() {
     // axes.scale = 50;
     axes.xscale = (canvas.width) / (2 * tmaxs); 	// x pix per s//260000
     axes.yscale = (canvas.height) / (2 * vmaxs);    // y pix per V //43.75
-    axes.N = 101;
+    axes.N = 401;
     //alert(axes.xscale );
 //alert(axes.yscale );
 //alert(axes.N );

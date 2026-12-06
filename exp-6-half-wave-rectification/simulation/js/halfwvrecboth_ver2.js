@@ -122,7 +122,7 @@ function sinerectify(){
     // define plot paramaters
     tstart =0; //in sec
     tstop = tmaxs;
-    dt = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var i = 0; i < axes.N; i++) {
@@ -164,7 +164,7 @@ function sinerectify(){
     // define plot paramaters
     tstart1 =0; //in sec
     tstop1 = tmaxs;
-    dt1 = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt1 = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var j = 0; j < axes.N; j++) {
@@ -184,10 +184,10 @@ function sinerectify(){
     ctx.strokeStyle = "#ff6600";
     var p1 = y0 - parseInt(posy2) * yscale;
     for (j = 0; j < axes.N; j++) {
-if(y1[j]>=0){
+        var yPos = Math.max(0, y1[j]);
         // translate actual x,y to plot xp,yp
         xp1 = x0 + x1[j] * xscale;
-        yp1 = y0 - y1[j] * yscale + p1 - 175;
+        yp1 = y0 - yPos * yscale + p1 - 175;
 
         // draw line to next point
         if (j == 0)
@@ -195,8 +195,6 @@ if(y1[j]>=0){
         else
             ctx.lineTo(xp1, yp1);
     }
-    }
-    ctx.lineTo(520,yp1);
     ctx.stroke();
 
     

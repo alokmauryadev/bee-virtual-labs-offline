@@ -65,14 +65,14 @@ function check() {
     id = ((parseFloat(vr) - parseFloat(diodevalue)) / ((parseInt(rs))+parseFloat(rd))) * Math.pow(10, 3);
    //in mamp diode current
     // document.getElementById("amp").value = id;//in mamp
-    id1 = (parseFloat(vr) / (parseInt(rs)));
+    id1 = (parseFloat(vr) / (parseFloat(rs)));
 // in amp
 
     var id1_is = Math.log(id1 / isc);
 
     vd =n*vt * id1_is;// in volt diode voltage
     // document.getElementById("volt").value = vd.toPrecision(3);
-    if (vr < vdo) {
+    if (parseFloat(vr) < (parseFloat(diodevalue) || vdo)) {
         document.getElementById("amp").value = 0;
         document.getElementById("volt").value = 0;
     }

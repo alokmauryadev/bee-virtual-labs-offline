@@ -64,7 +64,7 @@ function check() {
 
     vd =n*vt * t;// in volt diode voltage
     // document.getElementById("volt").value = vd.toPrecision(3);
-    if (vr < vdo) {
+    if (parseFloat(vr) < vdo) {
         document.getElementById("amp").value = 0;
         document.getElementById("volt").value = 0;
     }

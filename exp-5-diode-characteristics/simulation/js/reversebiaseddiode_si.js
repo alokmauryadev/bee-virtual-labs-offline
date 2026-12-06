@@ -90,7 +90,7 @@ $(document).ready(function () {
 });
 // -------------------------------------canvas.js ------------------------//
 function plotrvs() {
-
+    dataPoints = [];
     for (var tabrowindex = 1; tabrowindex < table.rows.length; tabrowindex++) {
         var rwe1 = table.rows[tabrowindex].cells;
         

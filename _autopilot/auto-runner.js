@@ -361,7 +361,14 @@
     } else if (path.includes("nonohmc")) {
       // Fixed: nonohmvr.js strictly requires Vs = 5V
       setInput("vdc", 5);
-      const rSweep = pickDistinctSorted([100, 90, 82, 75, 68, 56, 51, 47, 33, 24, 18, 12, 10], 5, true);
+      const rSweep = [
+        pickOne([95, 90, 85]),
+        pickOne([72, 68, 62]),
+        pickOne([50, 46, 42]),
+        pickOne([33, 28, 24]),
+        pickOne([18, 15, 12]),
+        pickOne([8, 6, 5])
+      ];
       logHud(`Non-Ohmic Fixed Vs=5V; Varied R=[${rSweep.join(", ")}]kΩ`, 40);
       for (const r of rSweep) {
         setInput("res1", r);
@@ -398,22 +405,35 @@
     let diodeMaxV = 30;
     if (sel && sel.options.length > 1) {
       sel.disabled = false;
-      const idx = pickFresh("diode_idx", Array.from({ length: sel.options.length - 1 }, (_, k) => k + 1));
+      const validIdxs = [];
+      for (let k = 1; k < sel.options.length; k++) {
+        const v = parseFloat(sel.options[k].value);
+        if (!isRev || Number.isNaN(v) || v <= 30) validIdxs.push(k);
+      }
+      const idx = pickFresh("diode_idx", validIdxs.length ? validIdxs : [1]);
       sel.selectedIndex = idx;
       sel.dispatchEvent(new Event("change", { bubbles: true }));
       if (typeof window.setdiode === "function") window.setdiode();
       const optVal = parseFloat(sel.options[idx].value);
-      if (isRev && !Number.isNaN(optVal)) diodeMaxV = Math.max(12, optVal - 2);
+      if (isRev && !Number.isNaN(optVal)) diodeMaxV = Math.min(30, optVal);
       logHud(`Selected Diode: ${sel.options[idx].text}`, 45);
     }
-    // Ge forward diode checks res == 1
+    // Ge forward/reverse diode checks res == 1 kOhm
     const rVal = isGe ? 1 : pickFresh("diode_r", [500, 680, 820, 1000, 1200, 1500]);
     setInput("res1", rVal);
-    const sweeps = isRev
-      ? pickDistinctValues(3, Math.min(28, diodeMaxV), 2, 5)
-      : isGe
-        ? pickDistinctValues(0.4, 24, 1.5, 6)
-        : [0.3, ...pickDistinctValues(0.6, 4.9, 0.3, 5)];
+    let sweeps;
+    if (isRev) {
+      if (isGe) {
+        sweeps = [4, 10, 18, 25, 29.5, 30.2];
+      } else {
+        const vbr = diodeMaxV;
+        sweeps = [2.0, Math.round(vbr * 0.35), Math.round(vbr * 0.7), vbr - 1, Math.min(30.2, +(vbr + 0.2).toFixed(2))];
+      }
+    } else if (isGe) {
+      sweeps = [0.25, 0.5, 1.2, 3.0, 8.0, 16.0, 26.0];
+    } else {
+      sweeps = [0.3, ...pickDistinctValues(0.6, 4.9, 0.3, 5)];
+    }
     logHud(`R=${rVal}${isGe ? "kΩ (fixed)" : "Ω"}, Sweeps=[${sweeps.join(", ")}]V`, 55);
     for (let i = 0; i < sweeps.length; i++) {
       setInput("vdc", sweeps[i]);
@@ -442,17 +462,25 @@
     if (onBtn && onBtn.value === "On") { onBtn.click(); logHud("Switched Oscilloscope ON", 58); }
     await sleep(stepDelay);
 
-    const ampVal = pickFresh("rect_amp", [0.8, 1.0, 1.2, 1.5, 1.8, 2.0]);
-    const fqVal = pickFresh("rect_fq", [1000, 1500, 2000, 2500, 3000, 4000]);
+    const ampVal = pickFresh("rect_amp", [1.0, 1.2, 1.4, 1.5, 1.6, 1.8]);
+    const fqVal = pickFresh("rect_fq", [1000, 1500, 2000, 2500, 3000]);
+    const tDiv = fqVal <= 1000 ? 0.3 : (fqVal <= 2000 ? 0.2 : 0.1);
+    const vDiv = 0.5;
     if (window.jQuery) {
       try {
         window.jQuery("#amp-knob-fng").val(ampVal).trigger("change");
         window.jQuery("#fq-knob-fng").val(fqVal).trigger("change");
+        window.jQuery("#fq-knob").val(tDiv).trigger("change");
+        window.jQuery("#amp-knob1").val(vDiv).trigger("change");
+        window.jQuery("#amp-knob2").val(vDiv).trigger("change");
       } catch (_) {}
     }
+    setInput("fq-knob", tDiv);
+    setInput("amp-knob1", vDiv);
+    setInput("amp-knob2", vDiv);
     setInput("amp-knob-fng", ampVal);
     setInput("fq-knob-fng", fqVal);
-    logHud(`Varied FNG Amp=${ampVal}V, Freq=${fqVal}Hz`, 65);
+    logHud(`Varied FNG Amp=${ampVal}V, Freq=${fqVal}Hz (Time/div=${tDiv})`, 65);
 
     clickEl("sinecrv");
     logHud("Generated Input Sine Wave", 75);
@@ -465,7 +493,7 @@
     setStatus(`Completed: Dual-Trace CRO (RL=${rl}Ω)!`, 100);
   }
 
-  // Exp 8: Capacitative Rectification (Varied: peak amplitude & frequency sliders)
+  // Exp 8: Capacitative Rectification (Varied: synced peak amplitude & frequency sliders)
   async function runCapRect() {
     setStatus("Running Capacitative Rectification...", 10);
     const onBtn = document.getElementById("onff");
@@ -473,13 +501,17 @@
     await sleep(stepDelay);
     clickEl("sncr"); logHud("Rectified Input Plotted", 45);
     await sleep(stepDelay);
-    const pk = pickFresh("caprec_pk", [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]);
-    const fr = pickFresh("caprec_fr", [1000, 1500, 2000, 2500, 3000, 3500]);
+    const pk = pickFresh("caprec_pk", [1.0, 1.2, 1.4, 1.6, 1.8]);
+    const fr = pickFresh("caprec_fr", [1000, 1500, 2000, 2500, 3000]);
     setInput("peakslider", pk);
     setInput("frqs", fr);
+    setInput("peakslider2", pk);
+    setInput("fr", fr);
     if (typeof window.sliderChange === "function") window.sliderChange();
     if (typeof window.freqnc === "function") window.freqnc();
-    logHud(`Varied Vp=${pk}V, f=${fr}Hz`, 65);
+    if (typeof window.slidrchng === "function") window.slidrchng();
+    if (typeof window.frqs === "function") window.frqs();
+    logHud(`Varied Vp=${pk}V, f=${fr}Hz (CH1 & CH2 synced)`, 65);
     await sleep(stepDelay);
     clickEl("run"); logHud("Capacitor Filter Smoothing Applied", 85);
     await sleep(stepDelay);
@@ -487,7 +519,7 @@
     setStatus(`Completed: Cap Filter CRO (Vp=${pk}V, f=${fr}Hz)!`, 100);
   }
 
-  // Exp 9: Zener Regulator (Fixed: wiring; Varied: Vz, Rs, RL, sweep steps)
+  // Exp 9: Zener Regulator (Fixed: wiring; Varied: Vz, Rs, RL, pre+post breakdown sweep)
   async function runZener() {
     setStatus("Running Zener Voltage Regulator...", 5);
     clearVlabTableIfPresent();
@@ -503,13 +535,16 @@
         if (!Number.isNaN(parsed)) vzDiode = parsed;
         logHud(`Selected Zener: ${sel.options[idx].text} (Vz=${vzDiode}V)`, 35);
       }
-      // zener_charac.js requires unique voltzener per row; below Vz*100/12 each step gives a unique voltage, plus 1 breakdown point above Vz
-      const kneeRheo = Math.floor((vzDiode * 100) / 12);
-      const prePool = [];
-      for (let rv = 6; rv < kneeRheo && prePool.length < 15; rv += 5) prePool.push(rv);
-      const postPool = [];
-      for (let rv = Math.max(kneeRheo + 5, 51); rv <= 96; rv += 5) postPool.push(rv);
-      const rSweep = [...pickDistinctSorted(prePool, 4, false), ...(postPool.length ? [pickOne(postPool)] : [])];
+      // Sweep 4 points up to right before knee + 1 deep breakdown point so full L-curve appears
+      const kneeRheo = Math.max(10, Math.floor((vzDiode * 100) / 12));
+      const preNearKnee = Math.min(91, Math.max(6, Math.floor((kneeRheo - 2) / 5) * 5 + 1));
+      const preEarly = [];
+      for (let rv = 6; rv < preNearKnee; rv += 5) preEarly.push(rv);
+      const pickedPre = preEarly.length >= 3
+        ? [preEarly[0], preEarly[Math.floor(preEarly.length / 2)], preNearKnee]
+        : [6, 16, preNearKnee];
+      const postRh = Math.min(96, Math.max(preNearKnee + 5, 86 + pickOne([0, 5, 10])));
+      const rSweep = [...Array.from(new Set(pickedPre)).sort((a, b) => a - b), postRh];
       for (const r of rSweep) {
         setInput("res", r);
         await sleep(stepDelay);
@@ -524,15 +559,19 @@
       await wirePairs([["ld1","ld3"],["ld4","ld7"],["ld5","ld17"],["ld6","ld18"],["ld8","ld15"],["ld9","ld12"],["ld9","ld16"],["ld10","ld15"],["ld11","ld17"],["ld13","ld15"],["ld14","ld19"],["ld16","ld18"]]);
     }
     const isLoad = path.includes("znrlo");
-    const vz = pickFresh("znr_vz", [4.7, 5.1, 5.6, 6.2, 6.8, 7.5]);
+    const vz = pickFresh("znr_vz", [4.7, 5.1, 5.6, 6.2, 6.8]);
     setInput("znrvlt", vz);
     if (!isLoad) {
-      const rs = pickFresh("znr_rs_li", [800, 1000, 1200, 1500, 2000]);
-      const rl = pickFresh("znr_rl_li", [1500, 2000, 2500, 3000, 4000]);
+      const rs = pickFresh("znr_rs_li", [800, 1000, 1200]);
+      const rl = pickFresh("znr_rl_li", [1500, 2000, 2500]);
       setInput("res1", rs);
       setInput("res2", rl);
-      const vsSweep = pickDistinctValues(4, 24, 2, 5);
-      logHud(`Line Reg: Vz=${vz}V, Rs=${rs}Ω, RL=${rl}Ω`, 55);
+      const vsMin = (vz * (rs + rl)) / rl;
+      const preMid = Math.max(4, Math.round((vsMin * 0.65) * 5) / 5);
+      const preEdge = Math.max(preMid + 1, Math.round((vsMin - 0.8) * 5) / 5);
+      const postStart = Math.min(26, Math.ceil(vsMin + 1.2));
+      const vsSweep = Array.from(new Set([2, preMid, preEdge, postStart, 16, 20, 24])).sort((a, b) => a - b);
+      logHud(`Line Reg: Vz=${vz}V, Rs=${rs}Ω, RL=${rl}Ω (Knee≈${vsMin.toFixed(1)}V)`, 55);
       for (const v of vsSweep) {
         setInput("vdc", v);
         await sleep(stepDelay);
@@ -540,12 +579,18 @@
         logHud(`Line Reg: Vs=${v}V`, 75);
       }
     } else {
-      const rs = pickFresh("znr_rs_lo", [400, 500, 600, 800, 1000]);
-      const vs = pickFresh("znr_vs_lo", [16, 18, 20, 22, 24]);
+      const rs = pickFresh("znr_rs_lo", [600, 800, 1000]);
+      const vs = pickFresh("znr_vs_lo", [14, 16, 18]);
       setInput("res1", rs);
       setInput("vdc", vs);
-      const rlSweep = pickDistinctValues(200, 1200, 100, 5);
-      logHud(`Load Reg: Vz=${vz}V, Vs=${vs}V, Rs=${rs}Ω`, 55);
+      const rlCrit = (vz * rs) / Math.max(1, vs - vz);
+      const pre1 = 150;
+      const pre2 = Math.max(200, Math.min(1150, Math.round(pre1 + (rlCrit - pre1) * 0.48)));
+      const pre3 = Math.max(pre2 + 40, Math.min(1180, Math.round(rlCrit - 30)));
+      const post1 = Math.min(1200, Math.max(pre3 + 40, Math.round(rlCrit + 60)));
+      const post2 = Math.min(1220, Math.max(post1 + 60, Math.round(rlCrit + 260)));
+      const rlSweep = Array.from(new Set([pre1, pre2, pre3, post1, post2, 1250])).sort((a, b) => a - b);
+      logHud(`Load Reg: Vz=${vz}V, Vs=${vs}V, Rs=${rs}Ω (RLmin≈${Math.round(rlCrit)}Ω)`, 55);
       for (const rl of rlSweep) {
         setInput("res2", rl);
         await sleep(stepDelay);
@@ -557,7 +602,7 @@
     setStatus(`Completed: Zener Reg (Vz=${vz}V) Plotted!`, 100);
   }
 
-  // Exp 10 (VLab 13): RC Frequency Response (Fixed: wiring; Varied: RL, CL, Vin, log-freq sweep)
+  // Exp 10 (VLab 13): RC Frequency Response (Fixed: wiring; Varied: RL, CL centered at fc, Vin, decade sweep)
   async function runRCFreq() {
     setStatus("Running RC Frequency Response...", 5);
     clearVlabTableIfPresent();
@@ -565,18 +610,16 @@
     if (path.includes("_ver1")) {
       await wirePairs([["ld1","ld3"],["ld4","ld5"],["ld5","ld7"],["ld6","ld8"],["ld6","ld9"],["ld9","ld12"]]);
     }
-    const rl = pickFresh("rc_rl", [2000, 4700, 6800, 8200, 10000]);
-    const cl = isHpf
-      ? pickFresh("rc_cl_hpf", [1.01, 1.51, 1.91, 2.51, 3.31])
-      : pickFresh("rc_cl_lpf", [0.01, 0.11, 0.21, 0.41, 0.81]);
+    const rl = pickFresh("rc_rl", [2200, 3300, 4700, 6800, 10000]);
+    const cl = pickFresh("rc_cl_std", [1.01, 1.51, 2.21, 3.31, 4.71]);
     const vin = pickFresh("rc_vin", [5, 6, 8, 9, 10]);
     setInput("rl", rl);
     setInput("cl", cl);
     setInput("vin", vin);
-    // Use valid step=0.47 points from slider range (2.5 to 9.55) with slight subset/shift
-    const basePool = [2.5, 2.97, 3.44, 3.91, 4.38, 4.85, 5.32, 5.79, 6.26, 6.73, 7.2, 7.67, 8.14, 8.61, 9.08, 9.55];
-    const freqs = [2.5, ...pickDistinctSorted(basePool.slice(1, -1), 7), 9.55];
-    logHud(`RC ${isHpf ? "HPF" : "LPF"}: RL=${rl}Ω, CL=${cl}nF, Vin=${vin}V`, 48);
+    // Sweep 10 points (50 Hz to 2.52 MHz) so fc = 3.4..72 kHz is centered with clear flat band, -3dB knee, and ±20dB/dec rolloff
+    const freqs = [2.5, 2.97, 3.44, 3.91, 4.38, 4.85, 5.32, 5.79, 6.26, 6.73, 7.2];
+    const fcKhz = (1 / (2 * Math.PI * rl * cl * 1e-9) / 1000).toFixed(1);
+    logHud(`RC ${isHpf ? "HPF" : "LPF"}: RL=${rl}Ω, CL=${cl}nF (fc≈${fcKhz}kHz), Vin=${vin}V`, 48);
     for (let i = 0; i < freqs.length; i++) {
       setInput("fq", freqs[i]);
       await sleep(stepDelay);
@@ -585,7 +628,7 @@
     }
     setSelect("graphplot", "1");
     if (typeof window.showDiv === "function") window.showDiv();
-    setStatus(`Completed: RC Bode (${isHpf ? "HPF" : "LPF"}, RL=${rl}Ω) Plotted!`, 100);
+    setStatus(`Completed: RC Bode (${isHpf ? "HPF" : "LPF"}, fc≈${fcKhz}kHz) Plotted!`, 100);
   }
 
   // Exp 11 (VLab 15): Black Box (Fixed: R=1kΩ & Device ID; Varied: Vdc / fq sweeps)
@@ -600,15 +643,24 @@
     if (isCap) {
       const vs = pickFresh("bb_cap_vs", [3.0, 4.0, 4.6, 5.0, 5.6, 6.0]);
       setInput("vdc", vs);
-      const fqSweep = pickDistinctValues(0.004, 0.048, 0.004, 6);
-      logHud(`Black Box Cap: R=1kΩ (fixed), Vdc=${vs}V, fq=[${fqSweep.join(", ")}]`, 40);
+      const fqSweep = [0.002, 0.006, 0.012, 0.02, 0.032, 0.044];
+      logHud(`Black Box Cap: R=1kΩ (fixed), Vdc=${vs}V, t=[${fqSweep.join(", ")}]s`, 40);
       for (const f of fqSweep) {
         setInput("fq", f);
         await sleep(stepDelay);
         clickEl("add");
       }
+    } else if (isRes) {
+      const vSweep = pickDistinctValues(1.0, 11.8, 0.8, 6);
+      logHud(`Black Box Res: R=1kΩ (fixed), Vdc=[${vSweep.join(", ")}]V`, 40);
+      for (const v of vSweep) {
+        setInput("vdc", v);
+        await sleep(stepDelay);
+        clickEl("add");
+        logHud(`Swept Vdc=${v}V`, 60);
+      }
     } else {
-      const vSweep = pickDistinctValues(0.6, 11.8, 0.8, 7);
+      const vSweep = [0.2, 0.6, 1.0, 1.4, 3.0, 6.6, 11.4];
       logHud(`Black Box${isRevBb ? " Rev" : ""}: R=1kΩ (fixed), Vdc=[${vSweep.join(", ")}]V`, 40);
       for (const v of vSweep) {
         setInput("vdc", v);
@@ -634,7 +686,7 @@
     setStatus("Completed: Unknown Device Tested & Identified!", 100);
   }
 
-  // Exp 12 (VLab 16): Op-Amp (Fixed: wiring; Varied: R1, Rf, Vin sweeps)
+  // Exp 12 (VLab 16): Op-Amp (Fixed: wiring; Varied: R1, Rf, Vin within ±15V supply rails)
   async function runOpAmp() {
     setStatus("Running Op-Amp Amplifier (Randomized Gain)...", 5);
     clearVlabTableIfPresent();
@@ -643,13 +695,14 @@
       ? [["ld1","ld8"],["ld3","ld12"],["ld4","ld5"],["ld4","ld7"],["ld5","ld7"],["ld6","ld9"]]
       : [["ld1","ld3"],["ld4","ld5"],["ld4","ld7"],["ld5","ld7"],["ld6","ld9"],["ld8","ld12"]];
     await wirePairs(pairs);
-    const r1 = pickFresh("op_r1", [1, 2, 3, 4, 5]);
-    const rf = pickFresh("op_rf", [5, 6, 8, 9, 10, 12, 15, 18]);
+    const r1 = pickFresh("op_r1", [2, 3, 4, 5]);
+    const rf = pickFresh("op_rf", [4, 6, 8, 10, 12]);
     setInput("res1", r1);
     setInput("res1rf", rf);
-    const negV = pickDistinctValues(-12, -1, 1, 3);
-    const posV = pickDistinctValues(1, 12, 1, 3);
-    const vinSweep = [...negV, ...posV];
+    const absGain = isNonInv ? (1 + rf / r1) : (rf / r1);
+    const maxVin = Math.max(2, Math.min(12, Math.floor(14 / absGain)));
+    const midVin = Math.max(1, Math.round(maxVin / 2));
+    const vinSweep = Array.from(new Set([-maxVin, -midVin, -1, 1, midVin, maxVin])).sort((a, b) => a - b);
     logHud(`Op-Amp ${isNonInv ? "Non-Inv" : "Inv"}: R1=${r1}k, Rf=${rf}k, Vin=[${vinSweep.join(", ")}]V`, 50);
     for (const vin of vinSweep) {
       setInput("vdc", vin);

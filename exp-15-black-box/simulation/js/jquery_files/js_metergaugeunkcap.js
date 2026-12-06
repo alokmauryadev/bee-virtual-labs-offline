@@ -52,18 +52,18 @@ check();
 }
 function check() {
 
-    r = document.getElementById("res").value; // in kilo ohm
+    r = parseFloat(document.getElementById("res").value) || 1; // in kilo ohm
    rs=r*Math.pow(10,3);
     tau=c*rs; //sec
 
-    vc = document.getElementById("dc").value; // volt
+    vc = parseFloat(document.getElementById("dc").value) || 0; // volt
 
 trc=parseFloat(fq)/tau; 
 
 vcap=vc*(1-Math.exp(-trc)); //voltage across capacitance
 
 document.getElementById("volt").value=vcap.toPrecision(4);
-ic=vc/(r*Math.exp(-trc)); //mAmp
+ic=(vc/r)*Math.exp(-trc); //mAmp
 i=vc/r;
 document.getElementById("amp").value = ic.toPrecision(3); //Ammeter reading //
   

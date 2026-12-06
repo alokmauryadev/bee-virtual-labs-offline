@@ -106,7 +106,7 @@ tmaxs= document.getElementById("fq-knob").value *10*Math.pow(10,-3);// in msec  
     // define plot paramaters
     tstart = 0; //in sec
     tstop = tmaxs;
-    dt = (tstop - tstart) / (101 - 1);// time increment over N points
+    dt = (tstop - tstart) / (axes.N - 1);// time increment over N points
 
     // create function 
     for (var i = 0; i < axes.N; i++) {
@@ -126,10 +126,10 @@ tmaxs= document.getElementById("fq-knob").value *10*Math.pow(10,-3);// in msec  
     ctx.strokeStyle = "#ff6600";
     var p = y0 - parseInt(posy2) * yscale;
     for (i = 0; i < axes.N; i++) {
-if(y[i]>=0){
+        var yPos = Math.max(0, y[i]);
         // translate actual x,y to plot xp,yp
         xp = x0 + x[i] * xscale;
-        yp = y0 - y[i] * yscale + p - 175;
+        yp = y0 - yPos * yscale + p - 175;
 
         // draw line to next point
         if (i == 0)
@@ -137,8 +137,6 @@ if(y[i]>=0){
         else
             ctx.lineTo(xp, yp);
     }
-    }
-    ctx.lineTo(520,yp);
     ctx.stroke();
 
 }

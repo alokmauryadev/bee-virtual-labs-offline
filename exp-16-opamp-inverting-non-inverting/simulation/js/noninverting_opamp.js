@@ -21,20 +21,20 @@ var vo;
 var gain;
 function check(){
    
-    r1 = document.getElementById("res").value; // in kOhm
-    rf = document.getElementById("resrf").value; // in kOhm
-    vin = document.getElementById("dc").value;
+    r1 = parseFloat(document.getElementById("res").value) || 1; // in kOhm
+    rf = parseFloat(document.getElementById("resrf").value) || 0; // in kOhm
+    vin = parseFloat(document.getElementById("dc").value) || 0;
    
 
     vo =vin*(1+(rf/r1)); //volt
    
-  var  i=(parseInt(vin) + parseInt(vo))/(r1+rf); //miliamp
+  var  i=vo/(r1+rf); //miliamp
 	
 	gain=(1+(rf/r1));
    
     document.getElementById("voutput").value = vo.toPrecision(3);//volt  
      document.getElementById("amp").value=parseFloat(i).toPrecision(3); //miliamp
-	 document.getElementById("avgain").value=gain;
+	 document.getElementById("avgain").value=gain.toPrecision(3);
 }
 
 var tabrowindex = 0;
@@ -122,6 +122,7 @@ function printf() {
 
 // -------------------------------------canvas.js ------------------------//
 function plot() {
+    dataPoints = [];
     for (var tabrowindex = 1; tabrowindex < table.rows.length; tabrowindex++) {
         var rwe1 = table.rows[tabrowindex].cells;
 

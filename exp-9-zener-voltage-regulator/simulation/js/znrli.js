@@ -67,7 +67,7 @@ var dataPoints = [];
 function tabled() {
     vot = document.getElementById("volt").value;
     vin = document.getElementById("dc").value;
-    vr = parseInt(vot) / parseInt(vin);
+    vr = parseFloat(vot) / parseFloat(vin);
     vre = parseFloat(vr) * 100;
     table = document.getElementById("mytable");
     arr[0] = tabrowindex + 1;
@@ -207,7 +207,7 @@ $(document).ready(function () {
 });
 // -------------------------------------canvas.js ------------------------//
 function plot() {
-
+dataPoints = [];
 for (var tabrowindex = 1; tabrowindex < table.rows.length; tabrowindex++) {
         var rwe1 = table.rows[tabrowindex].cells;
         

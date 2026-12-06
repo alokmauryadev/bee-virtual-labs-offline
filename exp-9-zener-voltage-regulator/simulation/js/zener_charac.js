@@ -78,7 +78,7 @@ $(document).ready(function () {
 });
 // -------------------------------------canvas.js ------------------------//
 function plot() {
-
+    dataPoints = [];
     for (var tabrowindex = 1; tabrowindex < table.rows.length; tabrowindex++) {
         var rwe1 = table.rows[tabrowindex].cells;
 
@@ -99,13 +99,11 @@ function plot() {
         },
         axisX: {
             title: "Voltage (V)",
-            minimum: 0,
-            maximum: 7
+            minimum: 0
         },
         axisY: {
             title: "Current (mAmp)",
-              minimum: 0,
-            maximum: 0.003
+            minimum: 0
         },
         data: [
             {
