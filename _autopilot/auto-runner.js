@@ -79,99 +79,37 @@
     return pickDistinctSorted(pool, count, false);
   }
 
-  // ==================== FLOATING HUD ====================
+  // ==================== SILENT STATUS TRACKER (NO VISIBLE DIALOG) ====================
   let hudEl, logEl, statusEl, progEl;
-  function ensureHud(titleText) {
+  function ensureHud() {
     if (hudEl) return;
-    const style = document.createElement("style");
-    style.textContent = `
-      #bee-hud {
-        position: fixed; bottom: 16px; right: 16px; z-index: 999999;
-        width: 350px; max-width: calc(100vw - 24px);
-        background: #0f172a; color: #f1f5f9;
-        border: 1.5px solid #38bdf8; border-radius: 12px;
-        box-shadow: 0 12px 35px rgba(0,0,0,0.45);
-        font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12.5px;
-        overflow: hidden;
-      }
-      #bee-hud.min #bee-hud-body { display: none; }
-      #bee-hud-hdr {
-        display: flex; align-items: center; justify-content: space-between;
-        background: #1e293b; padding: 8px 11px; border-bottom: 1px solid #334155;
-        font-weight: 700; color: #38bdf8; gap: 6px;
-      }
-      #bee-hud-body { padding: 10px 11px; }
-      #bee-hud-status { font-weight: 600; color: #10b981; margin-bottom: 6px; }
-      #bee-hud-bar-wrap { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
-      #bee-hud-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #10b981); transition: width 0.25s; }
-      #bee-hud-log {
-        max-height: 128px; overflow-y: auto; background: #020617; border: 1px solid #1e293b;
-        border-radius: 6px; padding: 6px 8px; font-family: Consolas, monospace; font-size: 11px; color: #cbd5e1;
-      }
-      #bee-hud-log div { margin-bottom: 2px; }
-      .bee-hud-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-      .bee-hud-btn {
-        background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-        padding: 5px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-      }
-      .bee-hud-btn:hover { border-color: #38bdf8; color: #fff; }
-      .bee-hud-btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
-      .bee-hud-btn.emerald { background: #059669; border-color: #059669; color: #fff; }
-      @media print { #bee-hud { display: none !important; } }
-    `;
-    document.head.appendChild(style);
-
     hudEl = document.createElement("div");
     hudEl.id = "bee-hud";
-    hudEl.innerHTML = `
-      <div id="bee-hud-hdr">
-        <span id="bee-hud-title">⚡ ${titleText || "BEE Auto-Simulator"}</span>
-        <div style="display:flex;gap:4px;">
-          <button class="bee-hud-btn" id="bee-hud-min" title="Minimize">_</button>
-          <button class="bee-hud-btn" id="bee-hud-close" title="Close">×</button>
-        </div>
-      </div>
-      <div id="bee-hud-body">
-        <div id="bee-hud-status">Ready</div>
-        <div id="bee-hud-bar-wrap"><div id="bee-hud-bar"></div></div>
-        <div id="bee-hud-log"></div>
-        <div class="bee-hud-btns">
-          <button class="bee-hud-btn primary" id="bee-hud-run">▶ Auto-Simulate (New Run)</button>
-          <button class="bee-hud-btn emerald" id="bee-hud-copy">📋 Copy Table</button>
-          <button class="bee-hud-btn" id="bee-hud-speed">Speed: ${speedParam === "fast" ? "Fast" : "Guided"}</button>
-          <button class="bee-hud-btn" id="bee-hud-home">🏠 Command Center</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(hudEl);
+    hudEl.hidden = true;
+    hudEl.setAttribute("aria-hidden", "true");
+    hudEl.style.display = "none";
+    hudEl.innerHTML = `<div id="bee-hud-status">Ready</div><div id="bee-hud-bar"></div><div id="bee-hud-log"></div>`;
+    (document.body || document.documentElement).appendChild(hudEl);
     logEl = document.getElementById("bee-hud-log");
     statusEl = document.getElementById("bee-hud-status");
     progEl = document.getElementById("bee-hud-bar");
-
-    document.getElementById("bee-hud-min").onclick = () => hudEl.classList.toggle("min");
-    document.getElementById("bee-hud-close").onclick = () => hudEl.remove();
-    document.getElementById("bee-hud-home").onclick = () => { window.open("/autopilot.html", "_blank"); };
-    document.getElementById("bee-hud-speed").onclick = (e) => {
-      stepDelay = stepDelay < 100 ? 160 : 30;
-      e.target.textContent = "Speed: " + (stepDelay < 100 ? "Fast" : "Guided");
-    };
-    document.getElementById("bee-hud-run").onclick = () => startAutoRun(true);
-    document.getElementById("bee-hud-copy").onclick = copyVisibleTable;
   }
 
   function logHud(msg, pct) {
     if (!hudEl) ensureHud();
-    const d = document.createElement("div");
-    d.textContent = "• " + String(msg).replace(/\s+/g, " ").trim();
-    logEl.appendChild(d);
-    logEl.scrollTop = logEl.scrollHeight;
-    if (typeof pct === "number") progEl.style.width = Math.min(100, Math.max(0, pct)) + "%";
+    if (logEl) {
+      const d = document.createElement("div");
+      d.textContent = String(msg).replace(/\s+/g, " ").trim();
+      logEl.appendChild(d);
+    }
+    if (progEl && typeof pct === "number") progEl.style.width = Math.min(100, Math.max(0, pct)) + "%";
   }
 
   function setStatus(txt, pct) {
     if (!hudEl) ensureHud();
-    statusEl.textContent = txt;
-    if (typeof pct === "number") progEl.style.width = Math.min(100, Math.max(0, pct)) + "%";
+    if (statusEl) statusEl.textContent = txt;
+    window.__BEE_AUTOPILOT_STATUS__ = txt;
+    if (progEl && typeof pct === "number") progEl.style.width = Math.min(100, Math.max(0, pct)) + "%";
   }
 
   function copyVisibleTable() {
@@ -1226,7 +1164,6 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    ensureHud("BEE Auto-Simulator");
     let once = false;
     try {
       const k = "bee_autorun_once_" + path;
@@ -1236,9 +1173,8 @@
       }
     } catch (_) {}
     if (autoRunFlag || once) {
+      ensureHud();
       setTimeout(() => startAutoRun(true), 450);
-    } else {
-      setStatus("Ready — click ▶ Auto-Simulate anytime", 0);
     }
   });
 })();
