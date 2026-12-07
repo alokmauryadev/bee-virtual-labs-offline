@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Document</title>
+<link href="css/layout.css" rel="stylesheet"/>
+<link href="css/progressBar.css" rel="stylesheet"/>
+<script src="./vendor/anime.min.js"></script>
+<script src="./vendor/Chart.min.js"></script>
+<!-- <script src="./vendor/chart.umd.min.js"></script> -->
+<script   src="./vendor/jquery-3.7.1.js"></script>
+<link href="css/imgs.css" rel="stylesheet"/>
+<link href="css/scenes.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="css/table.css" /> -->
+<link href="css/quiz.css" rel="stylesheet"/>
+<link href="css/certificate.css" rel="stylesheet"/>
+<link href="css/chart.css" rel="stylesheet"/>
+<link href="css/component_styling.css" rel="stylesheet"/>
+<link href="css/sliders.css" rel="stylesheet"/>
+<script src="./js/typed.js"></script>
+<script src="./js/globals.js"></script>
+
+<link href="./toolkit/fix_styling.css" rel="stylesheet"/>
+<link href="./toolkit/toolkit.css" rel="stylesheet"/>
+<link href="./toolkit/main_spinner.css" rel="stylesheet"/>
+<script src="./toolkit/toolkit.js"></script>
+</head>
+<img alt="" src=""/>
+<body>
+<div class="main-spinner">
+<div class="loader">
+<span></span>
+</div>
+<p class="text">For Better User Experience, <span>reset zoom to 100% <br/>(by pressing 'Ctrl + 0')</span> and <span>refresh the page (by pressing 'Ctrl + R')</span></p>
+</div>
+
+<!-- <body  onmousemove="getCursor(event)"> -->
+<!-- Mouse Position -->
+<!-- <div id="demo" style="position: absolute">
+      <div id="info"></div>
+    </div> -->
+<div class="main-container">
+<!-- * Drawer Side Navbar -->
+<nav id="drawer">
+<div class="codelab-time-container" style="display: none"></div>
+<div class="steps">
+<ol>
+<!-- <li class=""> 
+              <a>
+                <span class="step">
+                  <span>Introduction</span>
+                </span>
+              </a>
+            </li>
+            <li class="">
+              <a>
+                <span class="step">
+                  <span>Objective</span>
+                </span>
+              </a>
+            </li> -->
+<li>
+<a>
+<span class="step">
+<span>Concept Development</span>
+</span>
+</a>
+</li>
+<li>
+<a>
+<span class="step">
+<span>
+                    Circuit Formulation.
+                  </span>
+</span>
+</a>
+</li>
+<!-- <li>
+              <a>
+                <span class="step">
+                  <span>Voltage and current waveforms of components.</span>
+                </span>
+              </a>
+            </li> -->
+<li>
+<a>
+<span class="step">
+<span>
+                    Performance Characteristics.
+                  </span>
+</span>
+</a>
+</li>
+<li>
+  <a>
+  <span class="step">
+  <span>
+                      Experimental Result.
+                    </span>
+  </span>
+  </a>
+  </li>
+</ol>
+</div>
+</nav>
+<div class="right-container">
+<div class="right-box">
+<!-- * Progress bar -->
+<section class="progress-bar">
+<div class="progressbar">
+<div class="progress" id="progress"></div>
+<div class="progress-step progress-step-active" data-title=""></div>
+<div class="progress-step" data-title=""></div>
+<div class="progress-step" data-title=""></div>
+<div class="progress-step" data-title=""></div>
+<!-- <div class="progress-step" data-title=""></div> -->
+</div>
+</section>
+<main class="main-window">
+<!-- transparent layer for question -->
+<div class="transparent-box"></div>
+<section class="anime-header">
+<p class="experiment_heading" style="text-transform: uppercase;position: relative;left: -116px;">IGBT Inverter</p>
+<div class="btn-popup-box">
+<p class="btn-popup">PROCEDURE</p>
+<p class="btn-popup">NOMENCLATURE</p>
+<p class="btn-popup">FORMULAE</p>
+<img class="btn-popup-window" src=""/>
+<div class="btn-popup-window blur">
+</div>
+</div>
+<img class="btn btn-mute" src="./src/images/template_imgs/speech_off_btn.png" style="height: 40px; z-index: 5; position: absolute; right: 5px" title="Click To Mute">
+</img></section>
+<!-- * Project Intro Goes Here -->
+<div class="project-intro">
+<span class="heading">Objective:</span>
+<p class="description">To Set the Beam and Slab using Flex System.</p>
+<span class="heading">Apparatus Materials:</span>
+<p class="description">
+                Tripod Stand, CT prop, fourway head, Aluminium Beam, Timber Beam, Plywood Sheathing, Beam Forming support. 
+              </p>
+</div>
+<!-- * Steps Heading Template -->
+<div class="step-heading">
+<p class="step-title">Step 1</p>
+<p class="step-description">
+                Calculation of cross-sectional area:
+              </p>
+</div>
+<!-- * Content Adder Box -->
+<ul class="content-adder-box">
+<!-- <li class="btn content-adder">Footing</li> -->
+</ul>
+<!-- * Blink Arrow -->
+<img class="blinkArrow" src="./src/images/template_imgs/blinkArrow.webp"/>
+<section class="anime-main">
+<!-- <section class="anime-main" onmousemove="getCursor(event)"> -->
+<!-- * Welcome note About Experiment-->
+<div class="welcome-box">
+<img alt="" class="iit-logo" src="./src/images/template_imgs/iit-delhi-logo.png"/>
+<div class="title">
+<span>Welcome to</span>
+<span>Foundation in Beam Formwork Experiment</span>
+<span>of Formwork Technology in Civil Engineering Virtual
+                    Lab</span>
+<span>developed by Prof. K. N. Jha, Department of Civil
+                    Engineering, IIT Delhi.</span>
+</div>
+<div class="prof-description">
+<img alt="Prof. K. N. Jha Image" class="prof-img" src="./src/images/template_imgs/man.png"/>
+<span>Prof. K. N. Jha</span>
+<span>IIT Delhi</span>
+</div>
+</div>
+<!-- * Student Name section -->
+<form class="user-input" onsubmit="return false">
+<p>Enter your name:</p>
+<input id="stuName" name="" type="text"/>
+<p class="error">Please enter your name before start</p>
+<input class="btn" id="nameSubmitBtn" type="submit" value="Start"/>
+</form>
+<!-- * Calculations Table -->
+<table class="measurements">
+<tbody>
+<tr>
+<th class="cell" colspan="2">Calculations:</th>
+</tr>
+<tr>
+<th class="cell" scope="col">Total Length(m)</th>
+<td class="cell"></td>
+</tr>
+<tr>
+<th class="cell" scope="col">Weight(kg)</th>
+<td class="cell"></td>
+</tr>
+<tr>
+<th class="cell" scope="col">
+                      Cross-sectional area (mm<sup>2</sup>)
+                    </th>
+<td class="cell"></td>
+</tr>
+</tbody>
+</table>
+<!-- * Graphs -->
+<div class="graph_box graph_box1">
+<canvas class="graph graph1"></canvas>
+</div>
+<div class="graph_box graph_box2">
+<canvas class="graph graph2"></canvas>
+</div>
+<div class="graph_box graph_box3">
+<canvas class="graph graph3"></canvas>
+</div>
+<div class="graph_box graph_box4">
+<canvas class="graph graph4"></canvas>
+</div>
+<div class="graph_box graph_box5">
+<canvas class="graph graph5"></canvas>
+</div>
+<div class="graph_box graph_box6">
+<canvas class="graph graph6"></canvas>
+</div>
+<div class="graph_box graph_box7">
+<canvas class="graph graph7"></canvas>
+</div>
+<div class="graph_box graph_box8">
+<canvas class="graph graph8"></canvas>
+</div>
+<!-- Label for graph -->
+<span class="temp xLabel" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp yLabel" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp xLabel2" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp yLabel2" style="background-color: transparent; font-weight: bold"></span>
+<!-- ! for cicuit formulation -->
+<!-- Connection Points -->
+<div class="vertex-box">
+<p class="vertex" id="vertex1"><span class="text"></span></p>
+<p class="vertex" id="vertex2"><span class="text"></span></p>
+<p class="vertex" id="vertex3"><span class="text"></span></p>
+<p class="vertex" id="vertex4"><span class="text"></span></p>
+<p class="vertex" id="vertex5"><span class="text"></span></p>
+<p class="vertex" id="vertex6"><span class="text"></span></p>
+<p class="vertex" id="vertex7"><span class="text"></span></p>
+<p class="vertex" id="vertex8"><span class="text"></span></p>
+<p class="vertex" id="vertex9"><span class="text"></span></p>
+<p class="vertex" id="vertex10"><span class="text"></span></p>
+<p class="vertex" id="vertex11"><span class="text"></span></p>
+<p class="vertex" id="vertex12"><span class="text"></span></p>
+<p class="vertex" id="vertex13"><span class="text"></span></p>
+<p class="vertex" id="vertex14"><span class="text"></span></p>
+<p class="vertex" id="vertex15"><span class="text"></span></p>
+<p class="vertex" id="vertex16"><span class="text"></span></p>
+<p class="vertex" id="vertex17"><span class="text"></span></p>
+<p class="vertex" id="vertex18"><span class="text"></span></p>
+<p class="vertex" id="vertex19"><span class="text"></span></p>
+<p class="vertex" id="vertex20"><span class="text"></span></p>
+<p class="vertex" id="vertex21"><span class="text"></span></p>
+<p class="vertex" id="vertex22"><span class="text"></span></p>
+<p class="vertex" id="vertex23"><span class="text"></span></p>
+<p class="vertex" id="vertex24"><span class="text"></span></p>
+</div>
+<!-- ! Conecpt Development -->
+<iframe class="concept_development" frameborder="0" height="700" src="./iframes/index.html" width="1200"></iframe>
+<!-- part 3 first table in EE3 -->
+<table class="table part3_table_one">
+<thead>
+<tr>
+<th rowspan="2">S.No.</th>
+<th rowspan="2">V<sub>in</sub>(V)</th>
+<th rowspan="2">M (Modulation Index)</th>
+<th rowspan="2">V<sub>0</sub>(V) (RMS)</th>
+<th rowspan="2">V<sub>0</sub> / V<sub>in</sub> </th>
+<th rowspan="2">V<sub>01</sub>(V) (Fundamental)</th>
+<th colspan="3">Harmonic Component
+                    <th rowspan="2">THD (%)</th>
+<tr>
+<th>3<sup>rd</sup> </th>
+<th>5<sup>th</sup> </th>
+<th>7<sup>th</sup> </th>
+</tr>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<!-- <tr>
+                    <td>7</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr> -->
+</tbody>
+</table>
+<table class="table part3_table_one part3_table_two">
+<thead>
+<tr>
+<th rowspan="2">S.No.</th>
+<th rowspan="2">V<sub>in</sub>(V)</th>
+<th rowspan="2">M (Modulation Index)</th>
+<th rowspan="2">V<sub>0</sub>(V) (RMS)</th>
+<th rowspan="2">V<sub>0</sub> / V<sub>in</sub> </th>
+<th rowspan="2">V<sub>01</sub>(V) (Fundamental)</th>
+<th colspan="3">Harmonic Component
+                    <th rowspan="2">THD (%)</th>
+<tr>
+<th>3<sup>rd</sup> </th>
+<th>5<sup>th</sup> </th>
+<th>7<sup>th</sup> </th>
+</tr>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<!-- <td></td>
+                    <td></td> -->
+</tr>
+<!-- <tr>
+                    <td>7</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr> -->
+</tbody>
+</table>
+<!-- 
+              <table class="table part3_table_two">
+                <thead>
+                  <tr>
+                    <th>S.No.</th>
+                    <th>V<sub>in</sub>(V)</th>
+                    <th>R(Ω)</th>
+                    <th>D</th>
+                    <th>M</th>
+                    <th>I<sub>in</sub>(A)</th>
+                    <th>I<sub>0</sub>(A)</th>
+                    <th>V<sub>0</sub>(V)</th>
+                    <th>P<sub>0</sub>(W)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td> 
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>6</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>7</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table> -->
+<table class="table part3_table_three">
+<colgroup>
+<col span="1" style="width: 1%;"/>
+</colgroup>
+<thead>
+<tr>
+<th>S.No.</th>
+<th>V<sub>in</sub>(V)</th>
+<th>D</th>
+<th>R(Ω)</th>
+<th>M</th>
+<th>I<sub>in</sub>(A)</th>
+<th>I<sub>0</sub>(A)</th>
+<th>V<sub>0</sub>(V)</th>
+<th>P<sub>0</sub>(W)</th>
+<th>P<sub>in</sub>(W)</th>
+<th>P<sub>loss</sub>(W)</th>
+<th>η (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<!-- part 3 four table -->
+<!-- <table class="part3_table_four">
+                <thead>
+                  <tr>
+                    <th>v<sub>g</sub>(V)</th>
+                    <th>D</th>
+                    <th>R</th>
+                    <th>v<sub>0</sub>(V)</th>
+                    <th>M</th>
+                    <th>I<sub>2</sub>(A)</th>
+                    <th>I<sub>0</sub>(A)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    
+                  </tr>
+                  
+                </tbody>
+              </table>
+
+              <table class="part3_table_four_2">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Voltage Rating (V)</th>
+                    <th>Current Rating (A)</th>
+                    <th>Power (W)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Switch(v<sub>Sw</sub>, i<sub>Sw</sub>)</td>
+                    <td>> v<sub>0</sub> (value)</td>
+                    <td>> i<sub>2</sub> (value)</td>
+                    <td>> P<sub>Sw</sub> (value)</td>
+
+                  </tr>
+                  <tr>
+                    <td>Diode(v<sub>Di</sub>, i<sub>Di</sub>)</td>
+                    <td>> v<sub>0</sub> (value)</td>
+                    <td>> i<sub>2</sub> (value)</td>
+                    <td>> P<sub>Di</sub> (value)</td>
+                  </tr> 
+                  <tr>
+                    <td>Capacitor(v<sub>C</sub>, i<sub>C</sub>)</td>
+                    <td>> v<sub>0</sub> (value)</td>
+                    <td>> (i<sub>2</sub>-i<sub>0</sub>) (value)</td>
+                  </tr>
+                </tbody>
+              </table> -->
+<!-- * Result table -->
+<!-- removed -->
+<!-- * chart Js Canvas-->
+<div class="chart">
+<canvas id="myChart"></canvas>
+</div>
+<!-- * Input box format for in anime questions -->
+<form class="temp-input" onsubmit="return false">
+<span class="text1"></span><input class="input" id="ipnum" name="" type="text"/><span class="text2"></span>
+<p class="error"></p>
+<input class="submit-btn btn" type="submit" value="Submit"/>
+</form>
+<!-- * Template element -->
+<div class="utm-button"></div>
+<!-- * Quiz container -->
+<div class="quiz-container" id="quiz">
+<div class="quiz-header">
+<div class="title">
+<h2 id="question">Question text</h2>
+<!-- <span id="closeQuiz">X</span> -->
+</div>
+<ul>
+<li>
+<input class="answer" id="a" name="answer" type="radio"/>
+<label for="a" id="a_text">Question</label>
+</li>
+<li>
+<input class="answer" id="b" name="answer" type="radio"/>
+<label for="b" id="b_text">Question</label>
+</li>
+<li>
+<input class="answer" id="c" name="answer" type="radio"/>
+<label for="c" id="c_text">Question</label>
+</li>
+<li>
+<input class="answer" id="d" name="answer" type="radio"/>
+<label for="d" id="d_text">Question</label>
+</li>
+<li>
+<p id="quizAns" style="color: green">India</p>
+</li>
+</ul>
+</div>
+<button id="quizSubmit">Submit</button>
+</div>
+<!-- * End Certificate Template -->
+<div class="certificate">
+<div class="header">
+<img alt="" class="logo" src="./src/images/template_imgs/logo.png"/>
+<span class="title cursive">Certificate of Completion</span>
+</div>
+<div class="student-detail">
+<div class="row">
+<span class="bold red" id="certificateStuName" style="text-transform: capitalize">Sneha Jadon</span>
+</div>
+<div class="row">
+<span class="cursive" style="text-align: center">has succesfully performed Virtaul Lab Experiment on
+                    </span>
+<span class="bold sans red" style="font-size: 1.5rem; text-transform: capitalize">Foundation in foamwork</span>
+</div>
+<div class="">
+<!-- <span class="cursive">and secured</span>
+                    <span class="bold sans" id="quizScore">0</span>
+                    <span class="bold sans">/5 Marks</span>
+                    <span class="cursive">at</span> -->
+<span class="bold sans" id="certificateDate">Date 10-10-2023</span>
+</div>
+<div class="row">
+<span class="cursive">which is developed by
+                      <span class="bold sans">VIRTUAL LABS - IIT Delhi</span>
+</span>
+</div>
+</div>
+</div>
+<!-- * Slider Box -->
+<!-- <div class="slider-box" style="z-index: 1000"> -->
+<!-- <div class="universal-slider" style="z-index: 1000">
+                  <img class="slider-circuit" src="./src/images/sliders/slider_circuit.png" alt="">
+                  <div class="slider">
+                    <img type="range" class="slider_V">
+                    <div class="v">
+                      <img src="./src/images/sliders/slider_V_back.png" alt="" class="meter">
+                      <img src="./src/images/sliders/slider_V_arrow.png" class="slider-V-arrow slider-v-r1">
+                      <div class="value-box">
+                        <input type="text" value="24" min="24" max="72" readonly>
+                        <span>V</span>
+                      </div>
+                    </div>
+                    <div class="d">
+                      <input type="range" class="slider_D range-slider" step="0.01" min="0.1" max="0.95" value="0.1">
+                      <img src="./src/images/sliders/slider_D_blank.png" class="slider-D-arrow">
+                      <div class="value-box">
+                        <span>0</span> -->
+<!-- <input type="text" value="0.1" min="0.1" max="0.95" onfocusout="">
+                      </div>
+                    </div>
+                    <div class="r">
+                      <input type="range" class="slider_R" step="1" min="50" max="500" value="50">
+                      <img src="./src/images/sliders/slider_R_arrow.png" class="slider-R-arrow">
+                      <div class="value-box">
+                        <input type="text" value="50" min="50" max="500" onfocusout="">
+                        <span>𝜴</span>
+                      </div>
+                    </div>
+                  </div>
+                </div> -->
+<!-- </div> -->
+<!-- !EE3 slider box  -->
+<div class="slider-box">
+<div class="row1">
+<div class="slider-box-container-3 select-container">
+<div class="header header_c">Characteristics</div>
+<select class="slider slider_C" id="" name="" value="D-vs-M">
+<option value="D-vs-M">D-vs-M</option>
+<option value="D-vs-I">D-vs-I<sub>0</sub></option>
+<option value="D-vs-V">D-vs-V<sub>0</sub></option>
+</select>
+</div>
+<div class="slider-box-container-1 select-container">
+<div class="header header_v">V<sub>in</sub> (V)</div>
+<select class="slider slider_vIn" id="" name="" value="24">
+<option value="220">220</option>
+<option value="240">240</option>
+<option value="260">260</option>
+</select>
+</div>
+<div class="slider-box-container-2 select-container">
+<div class="header header_r">R (Ω)</div>
+<select class="slider slider_R" id="" name="" value="12">
+<option value="12">12</option>
+<option value="24">24</option>
+<option value="36">36</option>
+</select>
+</div>
+</div>
+<div class="row2">
+<div class="slider-box-container-4 select-container">
+<div class="header header_d">D</div>
+<input class="slider_D" max="0.9" min="0.1" step="0.1" type="range" value="0.1"/>
+<input class="slider_D_input" type="text" value="0.1"/>
+</div>
+</div>
+</div>
+<!-- ! Delte Reset Buttons -->
+<!-- * Button template -->
+<div class="btn btn-record">
+                Record                
+              </div>
+<div class="btn btn-reset">
+                Reset                
+              </div>
+<div class="btn btn-delete">
+                Delete
+              </div>
+<div class="btn btn-check-connections">
+                Check Connections
+              </div>
+<div class="btn btn-circuit-diagram">
+                Circuit Diagram
+              </div>
+<!--! check reset hint button for exp3 -->
+<div class="btn ee3-btn-check">
+                Check                
+              </div>
+<div class="btn ee3-btn-reset">
+                Reset                
+              </div>
+<div class="btn ee3-btn-hint">
+                Hint               
+              </div>
+<!-- <div class="part1_box1">
+
+              </div> -->
+<!--! transparent html element  -->
+<button class="btn-transparent btn btn-disabled" disabled="" id="overPlayerNextBtn">
+                Next
+              </button>
+<!-- ! Conecpt Development -->
+<iframe class="concept_development" frameborder="0" height="700" src="./iframes/index.html" width="1200"></iframe>
+<!-- * Images that is used in all steps -->
+<!-- * class main-window-imgs -->
+<!-- ! Example -->
+<!-- ! Red blink arrow -->
+<img class="blinkArrowRed" src="./src/images/template_imgs/blinkArrowRed.png"/>
+<img alt="arrow" class="main-window-imgs" src="./src/images/template_imgs/arrow.png" title="arrow"/>
+<img class="main-window-imgs" src="./src/images/template_imgs/blinkArrow.webp"/>
+<img alt="laerrow" class="main-window-imgs" src="./src/images/template_imgs/laerrow.png" title="laerrow"/>
+<img alt="laerrow2" class="main-window-imgs" src="./src/images/template_imgs/laerrow2.png" title="laerrow2"/>
+<img alt="logo" class="main-window-imgs" src="./src/images/template_imgs/logo.png" title="logo"/>
+<img alt="man" class="main-window-imgs" src="./src/images/template_imgs/man.png" title="man"/>
+<img alt="measurearrow" class="main-window-imgs" src="./src/images/template_imgs/measurearrow.png" title="measurearrow"/>
+<img alt="measurearrow2" class="main-window-imgs" src="./src/images/template_imgs/measurearrow2.png" title="measurearrow2"/>
+<img alt="redsize" class="main-window-imgs" src="./src/images/template_imgs/redsize.png" title="redsize"/>
+<img alt="speech_off_btn" class="main-window-imgs" src="./src/images/template_imgs/speech_off_btn.png" title="speech_off_btn"/>
+<img alt="speech_on_btn" class="main-window-imgs" src="./src/images/template_imgs/speech_on_btn.png" title="speech_on_btn"/>
+<img alt="talk_cloud" class="main-window-imgs" src="./src/images/template_imgs/talk_cloud.png" title="talk_cloud"/>
+<img alt="iit-delhi-logo" class="main-window-imgs" src="./src/images/template_imgs/iit-delhi-logo.png" title="iit-delhi-logo"/>
+<!-- <img
+    class="main-window-imgs"
+    src="./src/images/template_imgs/logo.png"
+    title="aluminium_beam1.png"
+    alt="aluminium_beam1.png"
+/> -->
+<img alt="box_img.png" class="main-window-imgs" src="./src/images/box_img.png" title="box_img.png"/>
+<img alt="component_battery.png" class="main-window-imgs" src="./src/images/component_battery.png" title="component_battery.png"/>
+<img alt="component_capacitor.png" class="main-window-imgs" src="./src/images/component_capacitor.png" title="component_capacitor.png"/>
+<img alt="component_diode.png" class="main-window-imgs" src="./src/images/component_diode.png" title="component_diode.png"/>
+<img alt="component_inductor.png" class="main-window-imgs" src="./src/images/component_inductor.png" title="component_inductor.png"/>
+<img alt="component_mosfet.png" class="main-window-imgs" src="./src/images/component_mosfet.png" title="component_mosfet.png"/>
+<img alt="component_register.png" class="main-window-imgs" src="./src/images/component_register.png" title="component_register.png"/>
+<img alt="full_circuit.png" class="main-window-imgs" src="./src/images/full_circuit.png" title="full_circuit.png"/>
+<img alt="full_circuit2.png" class="main-window-imgs" src="./src/images/full_circuit2.png" title="full_circuit2.png"/>
+<img alt="circuit_full_2.png" class="main-window-imgs" src="./src/images/circuit_full_2.png" title="circuit_full_2.png"/>
+<img alt="circuit_full_3.png" class="main-window-imgs" src="./src/images/circuit_full_3.png" title="circuit_full_3.png"/>
+<img alt="part_3_graph_arrow.png" class="main-window-imgs" src="./src/images/part_3_graph_arrow.png" title="part_3_graph_arrow.png"/>
+<img alt="part_3_option_1.png" class="main-window-imgs" src="./src/images/part_3_option_1.png" style="cursor: pointer;" title="part_3_option_1.png"/>
+<img alt="part_3_option_2.png" class="main-window-imgs" src="./src/images/part_3_option_2.png" style="cursor: pointer;" title="part_3_option_2.png"/>
+<img alt="part_3_option_3.png" class="main-window-imgs" src="./src/images/part_3_option_3.png" style="cursor: pointer;" title="part_3_option_3.png"/>
+<img `="" alt="part_3_option_4.png" class="main-window-imgs" src="./src/images/part_3_option_4.png" style="cursor: pointer;" title="part_3_option_4.png"/>
+<img class="main-window-imgs" src="./src/images/record_btn.png" style="cursor: pointer;z-index: 1000;"/>
+<img class="main-window-imgs" src="./src/images/part_2_circuit.png"/>
+<img class="main-window-imgs" src="./src/images/part_2_graph_1.png"/>
+<img class="main-window-imgs" src="./src/images/part_2_graph_2.png"/>
+<img class="main-window-imgs" src="./src/images/part_2_graph_3.png"/>
+<img class="main-window-imgs" src="./src/images/run_btn.png"/>
+<img class="main-window-imgs" src="./src/images/right_tick.png"/>
+<img alt="right_tick.png" class="main-window-imgs" src="./src/images/right_tick.png"/>
+<img alt="right_tick.png" class="main-window-imgs" src="./src/images/right_tick.png"/>
+<img alt="right_tick.png" class="main-window-imgs" src="./src/images/right_tick.png"/>
+<img alt="right_tick.png" class="main-window-imgs" src="./src/images/right_tick.png"/>
+<img class="main-window-imgs" src="./src/images/graph2_arrow.png"/>
+<img class="main-window-imgs" src="./src/images/graph2_arrow.png"/>
+<img class="main-window-imgs" src="./src/images/part_2_graph_empty.png"/>
+<img class="main-window-imgs" src="./src/images/part_3_option_4_graph.png"/>
+<!-- Theory -->
+<img alt="slide_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_1.png"/>
+<img alt="slide_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_2.png"/>
+<img alt="slide_3_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_3_page_1.png"/>
+<img alt="slide_3_page_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_3_page_2.png"/>
+<img alt="slide_3_page_3.png" class="main-window-imgs theory" src="./src/images/Theory/slide_3_page_3.png"/>
+<img alt="slide_3_page_4.png" class="main-window-imgs theory" src="./src/images/Theory/slide_3_page_4.png"/>
+<img alt="slide_4_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_1.png"/>
+<img alt="slide_4_page_1_fan.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_1_fan.png"/>
+<img alt="slide_4_page_2_battery_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_2_battery_1.png"/>
+<img alt="slide_4_page_2_battery_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_2_battery_2.png"/>
+<img alt="slide_4_page_2_battery_3.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_2_battery_3.png"/>
+<img alt="slide_4_page_2_volt_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_2_volt_text.png"/>
+<img alt="slide_4_page_3_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_3_text_1.png"/>
+<img alt="slide_4_page_3_text_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_3_text_2.png"/>
+<img alt="slide_4_page_3_wire.png" class="main-window-imgs theory" src="./src/images/Theory/slide_4_page_3_wire.png"/>
+<img alt="slide_5_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_1.png"/>
+<img alt="slide_5_page_2_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_2_text_1.png"/>
+<img alt="slide_5_page_2_volt_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_2_volt_text.png"/>
+<img alt="slide_5_page_3_1_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_1_text_1.png"/>
+<img alt="slide_5_page_3_2_wire.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_2_wire.png"/>
+<img alt="slide_5_page_3_3_light.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_3_light.png"/>
+<img alt="slide_5_page_3_4_blast.gif" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_4_blast.gif"/>
+<img alt="slide_5_page_3_5_cross.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_5_cross.png"/>
+<img alt="slide_5_page_3_6_emoji.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_6_emoji.png"/>
+<img alt="slide_5_page_3_7_text_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_7_text_2.png"/>
+<img alt="slide_5_page_3_8_text_3.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_3_8_text_3.png"/>
+<img alt="slide_5_page_4_1_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_5_page_4_1_text_1.png"/>
+<img alt="slide_6_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_6_page_1.png"/>
+<img alt="slide_6_page_2_1_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_6_page_2_1_text_1.png"/>
+<img alt="slide_6_page_2_2_emoji_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_6_page_2_2_emoji_blink.png"/>
+<img alt="slide_6_page_3_1_text_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_6_page_3_1_text_1.png"/>
+<img alt="slide_6_page_3_2_emoji_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_6_page_3_2_emoji_blink.png"/>
+<img alt="slide_7_page_1_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_7_page_1_1.png"/>
+<img alt="slide_7_page_1_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_7_page_1_2.png"/>
+<img alt="slide_7_page_1_3.png" class="main-window-imgs theory" src="./src/images/Theory/slide_7_page_1_3.png"/>
+<img alt="slide_8_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_1.png"/>
+<img alt="slide_8_page_2_and_rotate_the_fan.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_2_and_rotate_the_fan.png"/>
+<img alt="slide_8_page_3_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_3_1.png"/>
+<img alt="slide_8_page_3_2_light.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_3_2_light.png"/>
+<img alt="slide_8_page_3_3_blank.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_3_3_blank.png"/>
+<img alt="slide_8_page_3_4_emoji.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_3_4_emoji.png"/>
+<img alt="slide_8_page_3_5_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_8_page_3_5_text.png"/>
+<img alt="slide_9.png" class="main-window-imgs theory" src="./src/images/Theory/slide_9.png"/>
+<img alt="slide_10_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_1.png"/>
+<img alt="slide_10_page_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_2.png"/>
+<img alt="slide_10_page_3.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_3.png"/>
+<img alt="slide_10_page_4_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_4_1.png"/>
+<img alt="slide_10_page_4_2_plus.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_4_2_plus.png"/>
+<img alt="slide_10_page_4_3_minus.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_4_3_minus.png"/>
+<img alt="slide_10_page_4_4_arrow.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_4_4_arrow.png"/>
+<img alt="slide_10_page_4_5_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_10_page_4_5_text.png"/>
+<img alt="slide_11_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_1.png"/>
+<img alt="slide_11_page_2_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_2_1.png"/>
+<img alt="slide_11_page_2_2_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_2_2_blink.png"/>
+<img alt="slide_11_page_3_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_3_1.png"/>
+<img alt="slide_11_page_3_2_rotate_it.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_3_2_rotate_it.png"/>
+<img alt="slide_11_page_3_3_text_and_arrow.png" class="main-window-imgs theory" src="./src/images/Theory/slide_11_page_3_3_text_and_arrow.png"/>
+<img alt="slide_12_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_1.png"/>
+<img alt="slide_12_page_2_1_pwm_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_2_1_pwm_blink.png"/>
+<img alt="slide_12_page_2_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_2_2.png"/>
+<img alt="slide_12_page_2_3_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_2_3_text.png"/>
+<img alt="slide_12_page_3_1_pwn_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_3_1_pwn_blink.png"/>
+<img alt="slide_12_page_3_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_3_2.png"/>
+<img alt="slide_12_page_3_3_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_3_3_text.png"/>
+<img alt="slide_12_page_3_4_text_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_12_page_3_4_text_2.png"/>
+<img alt="slide_13_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_1.png"/>
+<img alt="slide_13_page_2.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_2.png"/>
+<img alt="slide_13_page_3_1_plus.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_3_1_plus.png"/>
+<img alt="slide_13_page_3_2_minus_rotate_both.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_3_2_minus_rotate_both.png"/>
+<img alt="slide_13_page_3_4.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_3_4.png"/>
+<img alt="slide_13_page_3_5_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_13_page_3_5_text.png"/>
+<img alt="slide_14_helper.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_helper.png"/>
+<img alt="slide_14_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_1.png"/>
+<img alt="slide_14_page_1_ball.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_1_ball.png"/>
+<img alt="slide_14_page_2_1_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_2_1_blink.png"/>
+<img alt="slide_14_page_2_2_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_2_2_text.png"/>
+<img alt="slide_14_page_3_1_symbols.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_3_1_symbols.png"/>
+<img alt="slide_14_page_3_2_green_graph_and_start_ball.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_3_2_green_graph_and_start_ball.png"/>
+<img alt="slide_14_page_3_3_white_image_for_blue_line.png" class="main-window-imgs theory" src="./src/images/Theory/slide_14_page_3_3_white_image_for_blue_line.png"/>
+<img alt="slide_15_page_1.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_1.png"/>
+<img alt="slide_15_page_1_ball.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_1_ball.png"/>
+<img alt="slide_15_page_1_green_graph.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_1_green_graph.png"/>
+<img alt="slide_15_page_1_minus.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_1_minus.png"/>
+<img alt="slide_15_page_1_plus.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_1_plus.png"/>
+<img alt="slide_15_page_2_1_blink.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_2_1_blink.png"/>
+<img alt="slide_15_page_2_2_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_2_2_text.png"/>
+<img alt="slide_15_page_3_1_arrow_and_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_3_1_arrow_and_text.png"/>
+<img alt="slide_15_page_3_1_white.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_3_1_white.png"/>
+<img alt="slide_15_page_3_2_graph.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_3_2_graph.png"/>
+<img alt="slide_15_page_3_3_text.png" class="main-window-imgs theory" src="./src/images/Theory/slide_15_page_3_3_text.png"/>
+<img alt="formulas_component_stress.png" class="main-window-imgs" src="./src/images/formulas_component_stress.png"/>
+<img alt="formulas_efficiency.png" class="main-window-imgs" src="./src/images/formulas_efficiency.png"/>
+<img alt="formulas_ideal.png" class="main-window-imgs" src="./src/images/formulas_ideal.png"/>
+<img alt="formulas_nomenclautre.png" class="main-window-imgs" src="./src/images/formulas_nomenclautre.png"/>
+<img alt="formulas_non_ideal.png" class="main-window-imgs" src="./src/images/formulas_non_ideal.png"/>
+<img alt="formulas_procedure.png" class="main-window-imgs" src="./src/images/formulas_procedure.png"/>
+<img alt="formulas_universal.png" class="main-window-imgs" src="./src/images/formulas_universal.png"/>
+<!-- EE2 Images adding -->
+<img alt="part_3_option_select" class="main-window-imgs" src="./src/images/part_3_option_select.png"/>
+<img class="main-window-imgs" src="./src/images/part_1_text_for_crrct.png"/>
+<img class="main-window-imgs" src="./src/images/part_1_text_for_wrong.png"/>
+<!-- //*EE3 images added -->
+<img alt="box1.png" class="main-window-imgs ee3-imgs" src="./src/images/box1.png"/>
+<img alt="box2.png" class="main-window-imgs ee3-imgs" src="./src/images/box2.png"/>
+<img alt="box3.png" class="main-window-imgs ee3-imgs" src="./src/images/box3.png"/>
+<img alt="box4.png" class="main-window-imgs ee3-imgs" src="./src/images/box4.png"/>
+<img alt="box5.png" class="main-window-imgs ee3-imgs" src="./src/images/box5.png"/>
+<img alt="box6.png" class="main-window-imgs ee3-imgs" src="./src/images/box6.png"/>
+<img alt="part1_circuit.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_circuit.png"/>
+<img alt="part1_component_capacitor.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_capacitor.png"/>
+<img alt="part1_component_diode.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_diode.png"/>
+<img alt="part1_component_inductor.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_inductor.png"/>
+<img alt="part1_component_mosfet.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_mosfet.png"/>
+<img alt="part1_component_resistance.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_resistance.png"/>
+<img alt="part1_component_voltage.png" class="main-window-imgs ee3-imgs" src="./src/images/part1_component_voltage.png"/>
+<img alt="part_3_option_5.png" class="main-window-imgs ee3-imgs" src="./src/images/part_3_option_5.png"/>
+<img alt="part1_crrct_text.png" class="main-window-imgs ee3-box" src="./src/images/part1_crrct_text.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/part1_incrrct_text.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/part1_crrct_circuit.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/part4_table_graph.png"/>
+<!-- //! part1 symbol imgs added -->
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_vIn.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_L.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_C.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_S.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_D.png"/>
+<img class="main-window-imgs ee3-box" src="./src/images/symbol_R.png"/>
+<img class="main-window-imgs" src="./src/images/part_2_graph_data_upper.png"/>
+<!--* EE11 images added -->
+<img class="main-window-imgs btn-img" src="./src/images/EE11/btn_check.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/btn_delete.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/btn_record.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/btn_reset.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_capacitor.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_inductance.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_switch_1.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_switch_2.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_switch_3.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/component_switch_4.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_1_circuit.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_1_correct_text.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_2_1_heading.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_2_2_heading.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_2_3_circuit.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/part_2_select_option.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/part_2_select_option_1.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/part_2_select_option_2.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/part_2_select_option_3.png"/>
+<img class="main-window-imgs btn-img" src="./src/images/EE11/hint/btn_hint.png"/>
+<img class="main-window-imgs" src="./src/images/EE11/hint/hint_box.png"/>
+
+<img
+class="main-window-imgs"
+src="./src/images/new/hw_result_1_1.png"
+/>
+
+<img
+class="main-window-imgs"
+src="./src/images/new/hw_result_1_2.png"
+/>
+
+<img
+class="main-window-imgs"
+src="./src/images/new/hw_result_menu.png"
+/>
+
+<img
+class="main-window-imgs"
+src="./src/images/new/mask.png"
+/>
+
+<!-- * Videos -->
+<!-- <video muted class="main-window-videos" src="./src/videos/yoke_front_to_back.mp4"></video> -->
+<video class="main-window-videos" muted="" src="./src/videos/bfs_installation.mp4"></video>
+<!-- * Video Box -->
+<div class="video-box">
+<video autoplay="" class="video" muted="" src=""></video>
+<div class="controls" title="Click to Restart">
+<span class="title">Title</span>
+<button class="btn restart">
+<img alt="" src="./src/images/template_imgs/restart_btn.png"/>
+</button>
+</div>
+</div>
+<!-- * Question mark box -->
+<div class="qs qs1"></div>
+<div class="qs qs2"></div>
+<div class="qs qs3"></div>
+<div class="qs qs4"></div>
+<div class="qs qs5"></div>
+<div class="qs qs6"></div>
+<!-- * Image Box -->
+<div class="image-box">
+<img alt="" class="image" src=""/>
+<p class="title">Image Box</p>
+</div>
+<!-- * Temp texts for showing some text in anime -->
+<span class="temp-text" style="background-color:white; height: fit-content; font-size: large; border-radius: 5px; width: 120px; font-weight: bolder"></span>
+<span class="temp temp-text2" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title1" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title2" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title3" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title4" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title5" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title6" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title7" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title8" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title9" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title10" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title11" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title12" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title13" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title14" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title15" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title16" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title17" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title18" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title19" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title20" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title21" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title22" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title23" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title24" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title25" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title26" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title27" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title28" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title29" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title30" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title31" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title32" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title33" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title34" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title35" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title36" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title37" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title38" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title39" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title40" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title41" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title42" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title43" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title44" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title45" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title46" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title47" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title48" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title49" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title50" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title51" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title52" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title53" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title54" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title55" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title56" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title57" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title58" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title59" style="background-color: transparent; font-weight: bold"></span>
+<span class="temp temp-title60" style="background-color: transparent; font-weight: bold"></span>
+</section>
+<!-- * Anime Footer -->
+<section class="anime-footer">
+<btn class="btn btn-back" style="display: none;">Back</btn>
+<!-- * Bottom Subtitles Div -->
+<div class="steps-subtitle" style="margin-left: 40px;">
+<!-- <p class="user-name">Hey👋 Sneha</p> -->
+<p class="subtitle" id="subtitle" style="text-align: center; font-size: 1.3em; "></p>
+</div>
+<btn class="btn btn-next">Next</btn>
+<btn class="btn btn-save" style="position: absolute; right: 90px; bottom: 5px">Download</btn>
+</section>
+</main>
+</div>
+</div>
+
+<div class="toolkit">
+<div class="btn-group">
+<!-- <button class="btn mute">
+                <img class="btn-mute btn-logo"
+                    src="./src/images/template_imgs/speech_off_btn.png"
+                    title="Click To Mute"
+                />
+            </button> -->
+<button class="btn btn-download-pdf" title="Download">
+<span class="title">Download</span>
+<img alt="" class="btn-logo" src="./toolkit/btn_download.png"/>
+</button>
+</div>
+<img class="blinkArrowYellow" src="./toolkit/setBlinkArrowYellow.png"/>
+</div>
+</div>
+<script src="./js/Dom.js"></script>
+<script src="./js/Anime.js"></script>
+<script src="js/src.js"></script>
+<script src="js/progressBar.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/formulas.js"></script>
+<script src="js/sliders.js"></script>
+<script src="js/jsplumb.js"></script>
+<script src="js/main.js"></script>
+<script src="../assets/js/iframeResize.js"></script>
+        
+        <script src="/_autopilot/auto-runner.js"></script>
+</body>
+</html>

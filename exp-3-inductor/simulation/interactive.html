@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Exp 03: Familiarisation with Inductor — Interactive Studio</title>
+<title>Exp 03: Familiarisation with Inductor — RL Charging &amp; Discharging</title>
 <style>
   :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#fbbf24; --emerald:#10b981; --sky:#38bdf8; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -17,10 +17,11 @@
   .btn:hover { border-color:var(--accent); color:#fff; }
   .btn.primary { background:#d97706; border-color:#d97706; color:#fff; }
   .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
-  .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; margin-bottom:16px; }
+  .btn.sky { background:#0284c7; border-color:#0284c7; color:#fff; }
+  .grid { display:grid; grid-template-columns:1.05fr 1.15fr; gap:16px; margin-bottom:16px; }
   @media(max-width:920px){ .grid{ grid-template-columns:1fr; } }
   .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
-  .panel h2 { font-size:0.95rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:12px; }
+  .panel h2 { font-size:0.95rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
   .ctrl { margin-bottom:11px; }
   .ctrl label { display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px; color:#cbd5e1; }
   .ctrl input[type=range], .ctrl select { width:100%; accent-color:var(--accent); }
@@ -28,35 +29,39 @@
   .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
   .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; }
   .kpi .lbl { font-size:0.72rem; color:var(--muted); text-transform:uppercase; }
-  .kpi .val { font-size:1.05rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
+  .kpi .val { font-size:1.02rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
   canvas { width:100%; background:#050a08; border:1px solid var(--border); border-radius:8px; display:block; }
+  .status-pill { font-size:0.75rem; font-family:Consolas,monospace; padding:3px 9px; border-radius:999px; background:#0f172a; border:1px solid var(--border); color:#fbbf24; }
+  .status-pill.stopped { color:#34d399; border-color:#10b981; }
   table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:8px; }
-  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; }
-  th { background:#0f172a; color:var(--accent); }
+  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; font-family:Consolas,monospace; }
+  th { background:#0f172a; color:var(--accent); font-family:'Segoe UI',system-ui,sans-serif; }
+  .tag-chg { color:#34d399; font-weight:700; }
+  .tag-dis { color:#fbbf24; font-weight:700; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>Practical 03: Familiarisation with Inductor (Solenoid Geometry, RL Ramp &amp; Inductive Kick)</h1>
-      <div class="sub">Interactive Solenoid Inductance L = &mu;N&sup2;A/l, RL Current Response &amp; Magnetic Energy Storage</div>
+      <h1>Practical 03: Familiarisation with Inductor (RL Charging &amp; Discharging)</h1>
+      <div class="sub">SPDT Switch RL Circuit (R<sub>1</sub> Charge + R<sub>2</sub> Discharge) &rarr; Auto-Stop &amp; Graph Observation Table</div>
     </div>
     <div class="btn-row">
       <a class="btn" href="index.html">&larr; VLab Notice</a>
-      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt" target="_blank">Open in Falstad</a>
-      <button class="btn primary" id="btn-kick">Simulate Switch Open (Inductive Kick!)</button>
-      <button class="btn emerald" id="btn-record">+ Record Reading</button>
-      <button class="btn" id="btn-preset">Auto-Fill 4 Readings</button>
+      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&amp;autorun=1&amp;exp=3" target="_blank">Open in Falstad</a>
+      <button class="btn primary" id="btn-run">▶ Run Random Charge + Discharge</button>
+      <button class="btn sky" id="btn-stop">⏹ Stop</button>
+      <button class="btn emerald" id="btn-record">+ Sample Point</button>
       <button class="btn" id="btn-clear">Clear Table</button>
     </div>
   </header>
 
   <div class="grid">
     <div class="panel">
-      <h2>1. Coil Geometry &amp; RL Circuit Parameters</h2>
+      <h2>1. Inductor &amp; Dual-Resistor Loop Controls</h2>
       <div class="ctrl">
-        <label><span>Core Material (&mu;<sub>r</sub>)</span><strong id="lbl-core">Ferrite (&mu;<sub>r</sub> = 200)</strong></label>
+        <label><span>Core Material (&mu;<sub>r</sub>)</span><strong id="lbl-core">Ferrite (&mu;r = 200)</strong></label>
         <select id="sel-core">
           <option value="1">Air Core (&mu;r = 1)</option>
           <option value="200" selected>Ferrite Core (&mu;r = 200)</option>
@@ -64,53 +69,52 @@
         </select>
       </div>
       <div class="ctrl">
-        <label><span>Number of Turns (N)</span><strong id="lbl-n">200 turns</strong></label>
-        <input type="range" id="sl-n" min="50" max="500" step="25" value="200">
+        <label><span>Inductance (L)</span><strong id="lbl-l">3.0 H</strong></label>
+        <input type="range" id="sl-l" min="0.5" max="5.0" step="0.5" value="3.0">
       </div>
       <div class="ctrl">
-        <label><span>Coil Length (l)</span><strong id="lbl-len">5.0 cm</strong></label>
-        <input type="range" id="sl-len" min="2" max="15" step="0.5" value="5">
+        <label><span>Charge Resistor (R<sub>1</sub>)</span><strong id="lbl-r1">140 &Omega;</strong></label>
+        <input type="range" id="sl-r1" min="60" max="300" step="10" value="140">
       </div>
       <div class="ctrl">
-        <label><span>Cross-Section Diameter (D)</span><strong id="lbl-dia">2.0 cm</strong></label>
-        <input type="range" id="sl-dia" min="1" max="5" step="0.5" value="2">
-      </div>
-      <div class="ctrl">
-        <label><span>Series Resistance (R)</span><strong id="lbl-res">100 &Omega;</strong></label>
-        <input type="range" id="sl-res" min="20" max="500" step="20" value="100">
+        <label><span>Discharge Resistor (R<sub>2</sub>)</span><strong id="lbl-r2">140 &Omega;</strong></label>
+        <input type="range" id="sl-r2" min="60" max="300" step="10" value="140">
       </div>
       <div class="ctrl">
         <label><span>DC Voltage (V<sub>S</sub>) / AC Freq (f)</span><strong id="lbl-vs">10 V | 100 Hz</strong></label>
         <div style="display:flex;gap:10px;">
-          <input type="range" id="sl-vs" min="2" max="24" step="1" value="10">
-          <input type="range" id="sl-freq" min="50" max="2000" step="50" value="100">
+          <input type="range" id="sl-vs" min="5" max="24" step="1" value="10">
+          <input type="range" id="sl-freq" min="50" max="1000" step="50" value="100">
         </div>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><div class="lbl">Inductance L = &mu;N&sup2;A/l</div><div class="val" id="k-l">63.2 mH</div></div>
-        <div class="kpi"><div class="lbl">Time Constant &tau; = L/R</div><div class="val" id="k-tau">0.63 ms</div></div>
-        <div class="kpi"><div class="lbl">Steady Current I<sub>max</sub> = V/R</div><div class="val" id="k-imax">0.100 A</div></div>
-        <div class="kpi"><div class="lbl">Magnetic Energy &frac12;LI&sup2;</div><div class="val" id="k-energy">0.316 mJ</div></div>
-        <div class="kpi"><div class="lbl">Reactance X<sub>L</sub> = 2&pi;fL</div><div class="val" id="k-xl">39.7 &Omega;</div></div>
-        <div class="kpi"><div class="lbl">Inductive Kick V = &minus;L dI/dt</div><div class="val" id="k-kick">&minus;126 V</div></div>
+        <div class="kpi"><div class="lbl">&tau;<sub>chg</sub> = L/R<sub>1</sub></div><div class="val" id="k-tau">21.4 ms</div></div>
+        <div class="kpi"><div class="lbl">V<sub>L</sub>(t) Live</div><div class="val" id="k-vl">0.00 V</div></div>
+        <div class="kpi"><div class="lbl">I<sub>L</sub>(t) Live</div><div class="val" id="k-il">0.00 mA</div></div>
+        <div class="kpi"><div class="lbl">Max Energy &frac12;LI&sup2;</div><div class="val" id="k-energy">7.65 mJ</div></div>
+        <div class="kpi"><div class="lbl">Reactance X<sub>L</sub></div><div class="val" id="k-xl">1885 &Omega;</div></div>
+        <div class="kpi"><div class="lbl">Sim Time t</div><div class="val" id="k-time">0.0 ms</div></div>
       </div>
     </div>
 
     <div class="panel">
-      <h2>2. Live Solenoid Coil &amp; RL Current / Kickback Scope</h2>
-      <canvas id="coil-canvas" width="560" height="165" style="margin-bottom:12px;"></canvas>
-      <canvas id="scope-canvas" width="560" height="260"></canvas>
+      <h2>
+        <span>2. SPDT RL Circuit &amp; V<sub>L</sub>(t) / I<sub>L</sub>(t) Graph</span>
+        <span class="status-pill" id="sim-badge">Ready</span>
+      </h2>
+      <canvas id="ckt-canvas" width="580" height="150" style="margin-bottom:10px;"></canvas>
+      <canvas id="scope-canvas" width="580" height="275"></canvas>
     </div>
   </div>
 
   <div class="panel">
-    <h2>3. Observation Table — Factors Affecting Inductance &amp; RL Response</h2>
+    <h2>3. Observation Table — Values Sampled Directly from Graph (Charging &amp; Discharging)</h2>
     <table id="obs-tbl">
       <thead>
         <tr>
-          <th>S.No</th><th>Core (&mu;<sub>r</sub>)</th><th>Turns N</th><th>Length l (cm)</th><th>Dia D (cm)</th>
-          <th>L (mH)</th><th>R (&Omega;)</th><th>&tau; = L/R (ms)</th><th>Energy &frac12;LI&sup2; (mJ)</th><th>X<sub>L</sub> (&Omega;)</th>
+          <th>S.No</th><th>Phase</th><th>Time t (ms)</th><th>V<sub>L</sub>(t) (V)</th><th>I<sub>L</sub>(t) (mA)</th>
+          <th>Magnetic Energy &frac12;LI<sub>L</sub>&sup2; (mJ)</th><th>L (H)</th><th>R<sub>1</sub>/R<sub>2</sub> (&Omega;)</th><th>&tau;<sub>chg</sub> (ms)</th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -120,179 +124,265 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-let showKick = false;
-const rows = [];
+let rows = [];
+let simTimer = null;
+let simT = 0;
+let simSamples = [];
+let samplePlan = [];
 
-function getState() {
+function getParams() {
   const muR = parseFloat($('sel-core').value);
-  const N = parseFloat($('sl-n').value);
-  const lenCm = parseFloat($('sl-len').value);
-  const diaCm = parseFloat($('sl-dia').value);
-  const res = parseFloat($('sl-res').value);
+  const L = parseFloat($('sl-l').value);
+  const r1 = parseFloat($('sl-r1').value);
+  const r2 = parseFloat($('sl-r2').value);
   const vs = parseFloat($('sl-vs').value);
   const freq = parseFloat($('sl-freq').value);
-  const mu0 = 4 * Math.PI * 1e-7;
-  const area = Math.PI * Math.pow((diaCm * 1e-2) / 2, 2);
-  const lenM = lenCm * 1e-2;
-  const L = mu0 * muR * N * N * area / lenM;
-  const lMh = L * 1000;
-  const tauMs = (L / res) * 1000;
-  const imax = vs / res;
-  const energyMj = 0.5 * L * imax * imax * 1000;
-  const xl = 2 * Math.PI * freq * L;
-  const vKick = -(L * (imax / 5e-5)); // fast 50us switch opening
-  return { muR, N, lenCm, diaCm, res, vs, freq, L, lMh, tauMs, imax, energyMj, xl, vKick };
+  const tauChg = L / r1;
+  const tauDis = L / r2;
+  const tSwitch = 4 * tauChg;
+  const tStop = tSwitch + 4 * tauDis;
+  return { muR, L, r1, r2, vs, freq, tauChg, tauDis, tSwitch, tStop };
 }
 
-function fmtL(L) {
-  if (L >= 1) return L.toFixed(2) + ' H';
-  if (L >= 1e-3) return (L * 1000).toFixed(2) + ' mH';
-  return (L * 1e6).toFixed(1) + ' µH';
-}
-
-function drawCoil(s) {
-  const cv = $('coil-canvas'), ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  const cx = cv.width / 2, cy = cv.height / 2;
-  const coilW = 140 + s.lenCm * 12;
-  const coilH = 34 + s.diaCm * 10;
-  // core
-  ctx.fillStyle = s.muR === 1 ? 'rgba(148,163,184,0.12)' : s.muR === 200 ? '#475569' : '#64748b';
-  ctx.fillRect(cx - coilW / 2 - 12, cy - coilH / 2 + 6, coilW + 24, coilH - 12);
-  // windings
-  const loops = Math.min(26, Math.max(6, Math.round(s.N / 20)));
-  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
-  for (let i = 0; i < loops; i++) {
-    const x = cx - coilW / 2 + (i + 0.5) * (coilW / loops);
-    ctx.beginPath();
-    ctx.ellipse(x, cy, coilW / (loops * 2.2), coilH / 2, 0, 0, Math.PI * 2);
-    ctx.stroke();
+function evalRL(t, p) {
+  const iMax = p.vs / p.r1;
+  if (t <= p.tSwitch) {
+    const il = iMax * (1 - Math.exp(-t / p.tauChg));
+    const vl = p.vs * Math.exp(-t / p.tauChg);
+    return { phase: 'Charging', vl, il };
   }
-  // B-field lines
-  ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(cx - coilW/2 - 35, cy); ctx.lineTo(cx + coilW/2 + 35, cy); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#e2e8f0'; ctx.font = '12px Segoe UI';
-  ctx.fillText(`L = μ₀μrN²A/l = ${fmtL(s.L)} | N=${s.N}, l=${s.lenCm}cm, D=${s.diaCm}cm`, 16, 20);
-  ctx.fillText(`N doubles -> 4×L | spacing/length doubles -> ½L | diameter doubles -> 4×L`, 16, 152);
+  const i0 = iMax * (1 - Math.exp(-p.tSwitch / p.tauChg));
+  const dt = t - p.tSwitch;
+  const il = i0 * Math.exp(-dt / p.tauDis);
+  const vl = -(il * p.r2);
+  return { phase: 'Discharging', vl, il };
 }
 
-function drawScope(s) {
+function drawCircuit(p, phase) {
+  const cv = $('ckt-canvas'), ctx = cv.getContext('2d');
+  const w = cv.width;
+  ctx.clearRect(0, 0, w, cv.height);
+  const isDis = phase === 'Discharging';
+
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(110, 30); ctx.lineTo(110, 62); ctx.moveTo(110, 84); ctx.lineTo(110, 125); ctx.lineTo(275, 125); ctx.stroke();
+  ctx.strokeStyle = isDis ? '#64748b' : '#22c55e';
+  ctx.beginPath(); ctx.moveTo(110, 30); ctx.lineTo(255, 30); ctx.stroke();
+
+  // Battery
+  ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(96, 62); ctx.lineTo(124, 62); ctx.stroke();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(103, 72); ctx.lineTo(117, 72); ctx.stroke();
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Consolas';
+  ctx.fillText(`Vs=${p.vs}V`, 24, 72);
+
+  // R1 (charge) & R2 (discharge)
+  ctx.strokeStyle = isDis ? '#64748b' : '#22c55e'; ctx.fillStyle = '#0f172a';
+  ctx.fillRect(172, 117, 36, 16); ctx.strokeRect(172, 117, 36, 16);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '11px Consolas';
+  ctx.fillText(`R1=${p.r1}Ω`, 166, 110);
+
+  ctx.strokeStyle = isDis ? '#fbbf24' : '#475569'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(295, 30); ctx.lineTo(430, 30); ctx.lineTo(430, 125); ctx.lineTo(275, 125); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(336, 117, 36, 16); ctx.strokeRect(336, 117, 36, 16);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillText(`R2=${p.r2}Ω`, 330, 110);
+
+  // Inductor coil in middle branch
+  ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(275, 55); ctx.lineTo(275, 68); ctx.stroke();
+  for (let k = 0; k < 3; k++) {
+    ctx.beginPath(); ctx.arc(275, 75 + k * 12, 6, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(275, 105); ctx.lineTo(275, 125); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px Consolas';
+  ctx.fillText(`${p.L}H`, 292, 90);
+
+  // SPDT switch
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(275, 55); ctx.lineTo(isDis ? 295 : 255, 32); ctx.stroke();
+  ctx.fillStyle = isDis ? '#fbbf24' : '#22c55e';
+  ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText(isDis ? 'SPDT: DISCHARGING' : 'SPDT: CHARGING', 370, 20);
+}
+
+function drawScope(p) {
   const cv = $('scope-canvas'), ctx = cv.getContext('2d');
   const w = cv.width, h = cv.height;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(251,191,36,0.12)'; ctx.lineWidth = 1;
-  for (let x = 45; x < w - 15; x += 50) { ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, h - 28); ctx.stroke(); }
-  for (let y = 20; y < h - 28; y += 40) { ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(w - 15, y); ctx.stroke(); }
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(45, 15); ctx.lineTo(45, h - 28); ctx.lineTo(w - 15, h - 28); ctx.stroke();
-  const plotW = w - 65, plotH = h - 55, baseY = h - 28;
 
-  if (!showKick) {
-    // Current ramp I(t)
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    for (let i = 0; i <= 200; i++) {
-      const tNorm = (i / 200) * 5;
-      const yNorm = 1 - Math.exp(-tNorm);
-      const x = 45 + (i / 200) * plotW;
-      const y = baseY - yNorm * plotH;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    // Inductor voltage V_L(t) = Vs * e^(-t/tau)
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i <= 200; i++) {
-      const tNorm = (i / 200) * 5;
-      const yNorm = Math.exp(-tNorm);
-      const x = 45 + (i / 200) * plotW;
-      const y = baseY - yNorm * plotH;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.fillStyle = '#fbbf24'; ctx.font = '12px Consolas';
-    ctx.fillText(`Yellow: I(t) = (Vs/R)(1 - e^-Rt/L) -> ${(s.imax*1000).toFixed(1)} mA`, 55, 30);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText(`Blue: V_L(t) = L(dI/dt) = Vs·e^-Rt/L`, 55, 48);
-  } else {
-    // Inductive kickback spike at t = 50%
-    const midY = h / 2;
-    ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(45, midY); ctx.lineTo(w - 15, midY); ctx.stroke();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    for (let i = 0; i <= 200; i++) {
-      const x = 45 + (i / 200) * plotW;
-      let vNorm = 0.15;
-      if (i >= 100) {
-        const dt = (i - 100) / 8;
-        vNorm = -0.95 * Math.exp(-dt);
-      }
-      const y = midY - vNorm * (plotH * 0.48);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.fillStyle = '#fca5a5'; ctx.font = '12px Consolas';
-    ctx.fillText(`Inductive Kickback Spike! V = -L(dI/dt) = ${s.vKick.toFixed(0)} V`, 55, 32);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(`(Opening switch forces rapid dI/dt -> huge negative voltage pulse!)`, 55, 50);
+  const padL = 52, padR = 20, padT = 34, padB = 30;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const midY = padT + plotH * 0.52;
+
+  ctx.strokeStyle = 'rgba(251,191,36,0.12)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 8; i++) {
+    const x = padL + (i / 8) * plotW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
   }
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
+
+  const xSw = padL + (p.tSwitch / p.tStop) * plotW;
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(xSw, padT); ctx.lineTo(xSw, padT + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const iMax = p.vs / p.r1;
+  const vMaxAbs = Math.max(p.vs, iMax * p.r2);
+  const yScale = (midY - padT) * 0.88;
+
+  if (simSamples.length > 1) {
+    // IL(t) yellow
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    simSamples.forEach((pt, idx) => {
+      const x = padL + (pt.t / p.tStop) * plotW;
+      const y = midY - (pt.il / iMax) * yScale;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // VL(t) green
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    simSamples.forEach((pt, idx) => {
+      const x = padL + (pt.t / p.tStop) * plotW;
+      const y = midY - (pt.vl / vMaxAbs) * yScale;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  rows.forEach((r, idx) => {
+    const tSec = r.tMs / 1000;
+    if (tSec <= p.tStop + 1e-6) {
+      const x = padL + (tSec / p.tStop) * plotW;
+      const y = midY - ((r.ilMa / 1000) / iMax) * yScale;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Consolas';
+      ctx.fillText(`#${idx + 1}`, x + 5, y - 4);
+    }
+  });
+
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = '#facc15'; ctx.fillText(`Yellow: IL(t) [0..${(iMax * 1000).toFixed(1)}mA]`, padL + 6, 16);
+  ctx.fillStyle = '#22c55e'; ctx.fillText(`Green: VL(t) [±${vMaxAbs.toFixed(1)}V]`, padL + 225, 16);
+  ctx.fillStyle = '#cbd5e1'; ctx.fillText(`Switch @ ${(p.tSwitch*1000).toFixed(1)}ms`, xSw - 48, padT + plotH + 18);
+  ctx.fillText(`0`, padL - 12, midY + 4);
 }
 
-function update() {
-  const s = getState();
-  $('lbl-core').textContent = `${$('sel-core').selectedOptions[0].text}`;
-  $('lbl-n').textContent = `${s.N} turns`;
-  $('lbl-len').textContent = `${s.lenCm.toFixed(1)} cm`;
-  $('lbl-dia').textContent = `${s.diaCm.toFixed(1)} cm`;
-  $('lbl-res').textContent = `${s.res} Ω`;
-  $('lbl-vs').textContent = `${s.vs} V | ${s.freq} Hz`;
-  $('k-l').textContent = fmtL(s.L);
-  $('k-tau').textContent = `${s.tauMs.toFixed(2)} ms`;
-  $('k-imax').textContent = `${s.imax.toFixed(3)} A`;
-  $('k-energy').textContent = `${s.energyMj.toFixed(3)} mJ`;
-  $('k-xl').textContent = `${s.xl.toFixed(2)} Ω`;
-  $('k-kick').textContent = `${s.vKick.toFixed(0)} V`;
-  drawCoil(s);
-  drawScope(s);
+function updateLabels() {
+  const p = getParams();
+  const st = evalRL(simT, p);
+  const imax = p.vs / p.r1;
+  $('lbl-core').textContent = $('sel-core').selectedOptions[0].text;
+  $('lbl-l').textContent = `${p.L.toFixed(1)} H`;
+  $('lbl-r1').textContent = `${p.r1} Ω`;
+  $('lbl-r2').textContent = `${p.r2} Ω`;
+  $('lbl-vs').textContent = `${p.vs} V | ${p.freq} Hz`;
+  $('k-tau').textContent = `${(p.tauChg * 1000).toFixed(1)} ms`;
+  $('k-vl').textContent = `${st.vl.toFixed(2)} V`;
+  $('k-il').textContent = `${(st.il * 1000).toFixed(1)} mA`;
+  $('k-energy').textContent = `${(0.5 * p.L * imax * imax * 1000).toFixed(2)} mJ`;
+  $('k-xl').textContent = `${(2 * Math.PI * p.freq * p.L).toFixed(1)} Ω`;
+  $('k-time').textContent = `${(simT * 1000).toFixed(1)} ms`;
+  drawCircuit(p, st.phase);
+  drawScope(p);
 }
 
 function renderTable() {
   $('obs-tbl').querySelector('tbody').innerHTML = rows.map((r, i) => `<tr>
-    <td>${i+1}</td><td>${r.muR}</td><td>${r.N}</td><td>${r.lenCm}</td><td>${r.diaCm}</td>
-    <td>${r.lMh.toFixed(2)}</td><td>${r.res}</td><td>${r.tauMs.toFixed(2)}</td><td>${r.energyMj.toFixed(3)}</td><td>${r.xl.toFixed(2)}</td>
+    <td>${i + 1}</td>
+    <td class="${r.phase === 'Charging' ? 'tag-chg' : 'tag-dis'}">${r.phase}</td>
+    <td>${r.tMs.toFixed(2)}</td><td>${r.vl.toFixed(3)}</td><td>${r.ilMa.toFixed(2)}</td>
+    <td>${r.eMj.toFixed(3)}</td><td>${r.L.toFixed(1)}</td><td>${r.r1} / ${r.r2}</td><td>${r.tauMs.toFixed(2)}</td>
   </tr>`).join('');
 }
 
-function recordCurrent() {
-  rows.push(getState());
+function capturePoint(tSec) {
+  const p = getParams();
+  const st = evalRL(tSec, p);
+  rows.push({
+    phase: st.phase,
+    tMs: tSec * 1000,
+    vl: st.vl,
+    ilMa: st.il * 1000,
+    eMj: 0.5 * p.L * st.il * st.il * 1000,
+    L: p.L,
+    r1: p.r1,
+    r2: p.r2,
+    tauMs: p.tauChg * 1000
+  });
   renderTable();
 }
 
-$('btn-kick').addEventListener('click', () => {
-  showKick = !showKick;
-  $('btn-kick').textContent = showKick ? 'Back to RL Ramp Mode' : 'Simulate Switch Open (Inductive Kick!)';
-  update();
-});
-$('btn-record').addEventListener('click', recordCurrent);
-$('btn-clear').addEventListener('click', () => { rows.length = 0; renderTable(); });
-$('btn-preset').addEventListener('click', () => {
-  const presets = [
-    { mu:'1', N:200, len:5, dia:2, res:100 },
-    { mu:'200', N:200, len:5, dia:2, res:100 },
-    { mu:'200', N:400, len:5, dia:2, res:100 },
-    { mu:'200', N:200, len:10, dia:2, res:100 },
+function stopSim(reason) {
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  const b = $('sim-badge');
+  b.textContent = reason || `Stopped at ${(simT * 1000).toFixed(1)} ms`;
+  b.classList.add('stopped');
+  updateLabels();
+}
+
+function randomizeAndRun(fastMode) {
+  if (simTimer) clearInterval(simTimer);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  $('sel-core').value = pick(['1', '200', '1000']);
+  $('sl-l').value = pick([1.0, 1.5, 2.0, 3.0, 4.0]);
+  $('sl-r1').value = pick([100, 120, 140, 160, 200]);
+  $('sl-r2').value = pick([100, 120, 140, 160, 200]);
+  $('sl-vs').value = pick([5, 8, 10, 12, 15]);
+  $('sl-freq').value = pick([50, 100, 200, 500]);
+
+  const p = getParams();
+  rows = [];
+  simSamples = [];
+  simT = 0;
+  renderTable();
+
+  const jit = (lo, hi) => lo + Math.random() * (hi - lo);
+  samplePlan = [
+    jit(0.35, 0.7) * p.tauChg,
+    jit(1.0, 1.55) * p.tauChg,
+    jit(2.1, 3.0) * p.tauChg,
+    p.tSwitch + jit(0.35, 0.7) * p.tauDis,
+    p.tSwitch + jit(1.05, 1.6) * p.tauDis,
+    p.tSwitch + jit(2.15, 3.05) * p.tauDis
   ];
-  presets.forEach(p => {
-    $('sel-core').value = p.mu; $('sl-n').value = p.N; $('sl-len').value = p.len; $('sl-dia').value = p.dia; $('sl-res').value = p.res;
-    update(); recordCurrent();
-  });
-});
+  let nextIdx = 0;
+  const b = $('sim-badge');
+  b.classList.remove('stopped');
+  b.textContent = 'Running: Charging...';
 
-['sel-core','sl-n','sl-len','sl-dia','sl-res','sl-vs','sl-freq'].forEach(id => $(id).addEventListener('input', update));
-update();
+  const totalTicks = fastMode ? 45 : 95;
+  const dt = p.tStop / totalTicks;
+  simTimer = setInterval(() => {
+    simT = Math.min(p.tStop, simT + dt);
+    const st = evalRL(simT, p);
+    simSamples.push({ t: simT, vl: st.vl, il: st.il, phase: st.phase });
+    b.textContent = `Running: ${st.phase} (${(simT * 1000).toFixed(1)} ms)`;
+    while (nextIdx < samplePlan.length && simT >= samplePlan[nextIdx]) {
+      capturePoint(samplePlan[nextIdx]);
+      nextIdx++;
+    }
+    updateLabels();
+    if (simT >= p.tStop) {
+      stopSim(`Stopped at ${(simT * 1000).toFixed(1)} ms (6 pts logged)`);
+    }
+  }, fastMode ? 20 : 35);
+}
+
+window.__beeStartRandomRL = randomizeAndRun;
+$('btn-run').addEventListener('click', () => randomizeAndRun(false));
+$('btn-stop').addEventListener('click', () => stopSim(`Stopped by user at ${(simT * 1000).toFixed(1)} ms`));
+$('btn-record').addEventListener('click', () => { capturePoint(simT); updateLabels(); });
+$('btn-clear').addEventListener('click', () => { rows = []; renderTable(); updateLabels(); });
+['sel-core', 'sl-l', 'sl-r1', 'sl-r2', 'sl-vs', 'sl-freq'].forEach(id => $(id).addEventListener('input', updateLabels));
+updateLabels();
 </script>
-
 <script src="/_autopilot/auto-runner.js"></script>
 </body>
 </html>

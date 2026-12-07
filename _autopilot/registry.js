@@ -16,26 +16,26 @@ window.BEE_PRACTICALS = [
   {
     num: 2,
     title: "Familiarisation with Capacitor",
-    source: "Interactive Studio + Falstad",
-    defaultUrl: "/exp-2-capacitor/simulation/interactive.html?autorun=1&exp=2",
+    source: "Falstad + Interactive Studio",
+    defaultUrl: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2",
     modes: [
-      { id: "studio", shortLabel: "Cap Studio", core: true, label: "Capacitor Dielectric & RC Charging Studio", url: "/exp-2-capacitor/simulation/interactive.html?autorun=1&exp=2" },
-      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: RC Charging & Discharging", url: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2" }
+      { id: "falstad", shortLabel: "Falstad RC", core: true, label: "Falstad: RC Charging & Discharging (Auto-Stop + Table)", url: "/falstad/circuitjs.html?startCircuit=bee_02_capacitor.txt&autorun=1&exp=2" },
+      { id: "studio", shortLabel: "Cap Studio", core: false, label: "Capacitor Dielectric & RC Charge/Discharge Studio", url: "/exp-2-capacitor/simulation/interactive.html?autorun=1&exp=2" }
     ],
-    summary: "Computes parallel-plate C, plots RC charge/discharge (τ = RC), energy ½CV², reactance Xc, and logs 4 table readings."
+    summary: "Runs RC charging then toggles SPDT switch to discharging, stops automatically, and logs 5–6 random readings from the graph."
   },
   {
     num: 3,
     title: "Familiarisation with Inductor",
-    source: "Interactive Studio + Falstad",
-    defaultUrl: "/exp-3-inductor/simulation/interactive.html?autorun=1&exp=3",
+    source: "Falstad + Interactive Studio",
+    defaultUrl: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3",
     modes: [
-      { id: "studio", shortLabel: "Inductor Studio", core: true, label: "Solenoid Inductance & RL Ramp Studio", url: "/exp-3-inductor/simulation/interactive.html?autorun=1&exp=3" },
-      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: RL Transient & Inductor", url: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3" }
+      { id: "falstad", shortLabel: "Falstad RL", core: true, label: "Falstad: RL Charging & Discharging (Auto-Stop + Table)", url: "/falstad/circuitjs.html?startCircuit=bee_03_inductor.txt&autorun=1&exp=3" },
+      { id: "studio", shortLabel: "Inductor Studio", core: false, label: "Solenoid Inductance & RL Charge/Discharge Studio", url: "/exp-3-inductor/simulation/interactive.html?autorun=1&exp=3" }
     ],
-    summary: "Demonstrates L = μN²A/l factors, RL current ramp, inductive kickback (-L dI/dt), energy ½LI², and logs 4 readings."
+    summary: "Runs RL charging then toggles SPDT switch to discharging, stops automatically, and logs 5–6 random readings from the graph."
   },
   {
     num: 4,
@@ -179,15 +179,19 @@ window.BEE_PRACTICALS = [
   {
     num: 14,
     title: "Single phase IGBT inverter under sinusoidal PWM control",
-    source: "Studio + Falstad (Offline)",
-    defaultUrl: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=spwm",
+    source: "IITD VLab (PE1) + Falstad",
+    defaultUrl: "/exp-20-spwm-inverter/simulation/index.html?autorun=1&exp=14&mode=spwm",
     falstadUrl: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14",
     modes: [
-      { id: "spwm", shortLabel: "SPWM", core: true, label: "Single-Phase Unipolar SPWM Inverter (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=spwm" },
-      { id: "upwm", shortLabel: "UPWM", core: true, label: "Single-Phase Multiple-Pulse UPWM Inverter (Scope + FFT)", url: "/exp-20-spwm-inverter/index.html?autorun=1&exp=14&mode=upwm" },
-      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Bridge SPWM Inverter", url: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14" }
+      { id: "spwm", shortLabel: "IITD SPWM", core: true, label: "IITD VLab: Circuit Wiring + Sinusoidal PWM Analysis", url: "/exp-20-spwm-inverter/simulation/index.html?autorun=1&exp=14&mode=spwm" },
+      { id: "mpwm", shortLabel: "IITD MPWM", core: true, label: "IITD VLab: Circuit Wiring + Multiple-Pulse PWM Analysis", url: "/exp-20-spwm-inverter/simulation/index.html?autorun=1&exp=14&mode=mpwm" },
+      { id: "compare", shortLabel: "IITD Compare", core: false, label: "IITD VLab: Multi-Pulse vs Sinusoidal PWM Comparison", url: "/exp-20-spwm-inverter/simulation/index.html?autorun=1&exp=14&mode=compare" },
+      { id: "proc", shortLabel: "Procedure", core: false, label: "IITD VLab: Procedure & Theory", url: "/exp-20-spwm-inverter/procedure.html" },
+      { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITD VLab: Full Nav + Simulation Wrapper", url: "/exp-20-spwm-inverter/simulation.html?autorun=1&exp=14" },
+      { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Full-Bridge SPWM Inverter", url: "/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt&autorun=1&exp=14" },
+      { id: "studio", shortLabel: "Studio", core: false, label: "Custom SPWM Inverter Studio (Backup)", url: "/exp-20-spwm-inverter/studio.html?autorun=1&exp=14&mode=spwm" }
     ],
-    summary: "Runs Unipolar SPWM and Multiple-Pulse UPWM in separate tabs with varied Vin & mf, displaying waveforms & FFT THD."
+    summary: "IITD VLab 1-phase IGBT bridge wiring (12 terminals), randomized Vin & 6 M sweeps for SPWM & Multi-Pulse PWM with plots."
   },
   {
     num: 15,

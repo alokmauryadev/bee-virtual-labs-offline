@@ -51,7 +51,7 @@ function openUrlInBrowser(targetPath) {
 function shouldInjectAutoRunner(safeUrl) {
     const normalized = safeUrl.replace(/\\/g, '/').toLowerCase();
     if (normalized === '/falstad/circuitjs.html') return true;
-    if (normalized === '/exp-20-spwm-inverter/index.html') return true;
+    if (normalized === '/exp-20-spwm-inverter/studio.html') return true;
     if (
         normalized === '/exp-18-three-phase-conduction/studio/index.html' ||
         normalized === '/exp-19-regulated-power-supply/studio.html' ||

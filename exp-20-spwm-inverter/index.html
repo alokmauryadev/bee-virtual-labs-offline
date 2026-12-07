@@ -1,303 +1,421 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Practical 14: Single-Phase IGBT Inverter under SPWM Control — Studio</title>
-<style>
-  :root { --bg:#0b1120; --card:#131c31; --border:#2a3a5c; --text:#e2e8f0; --muted:#94a3b8; --accent:#a78bfa; --emerald:#10b981; --amber:#f59e0b; --sky:#38bdf8; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px; line-height:1.45; }
-  .wrap { max-width:1280px; margin:0 auto; }
-  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:14px; }
-  h1 { font-size:1.2rem; color:#fff; }
-  .sub { font-size:0.82rem; color:var(--muted); }
-  .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
-  .btn { border:1px solid var(--border); background:#0f172a; color:var(--text); padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
-  .btn.active, .btn.primary { background:#7c3aed; border-color:#7c3aed; color:#fff; }
-  .btn.emerald { background:#059669; border-color:#059669; color:#fff; }
-  .grid { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; margin-bottom:14px; }
-  @media(max-width:960px){ .grid{ grid-template-columns:1fr; } }
-  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; }
-  .panel h2 { font-size:0.9rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent); margin-bottom:10px; }
-  .ctrl { margin-bottom:10px; }
-  .ctrl label { display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:3px; }
-  input[type=range] { width:100%; accent-color:var(--accent); }
-  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-  .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:9px; }
-  .kpi .lbl { font-size:0.7rem; color:var(--muted); text-transform:uppercase; }
-  .kpi .val { font-size:1rem; font-weight:700; color:var(--emerald); font-family:Consolas,monospace; margin-top:2px; }
-  canvas { width:100%; background:#050a08; border:1px solid var(--border); border-radius:8px; display:block; }
-  table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:8px; }
-  th, td { border:1px solid var(--border); padding:7px 9px; text-align:center; }
-  th { background:#0f172a; color:var(--accent); }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Practical 14: Single-Phase Full-Bridge IGBT Inverter (SPWM &amp; UPWM Control)</h1>
-      <div class="sub">Carrier vs Reference Comparator &rarr; S1–S4 Complementary H-Bridge Switching &rarr; LC Filter &amp; FFT THD Spectrum</div>
-    </div>
-    <div class="btn-row">
-      <button class="btn active" id="btn-spwm">Unipolar SPWM</button>
-      <button class="btn" id="btn-upwm">Multiple-Pulse UPWM</button>
-      <button class="btn emerald" id="btn-record">+ Record Reading</button>
-      <button class="btn primary" id="btn-preset">Auto-Sweep M = 0.4, 0.6, 0.8</button>
-      <button class="btn" id="btn-clear">Clear Table</button>
-      <a class="btn" href="/falstad/circuitjs.html?startCircuit=bee_14_spwm_inverter.txt" target="_blank">Open in Falstad</a>
-      <a class="btn" href="/">Home</a>
-    </div>
-  </header>
+<!DOCTYPE html><html lang="en"><head>
+      <!--Google Tag Manager-->
+      <!-- offline: gtm removed -->
+      <!--End Google Tag Manager-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    
+    	<meta name="experiment-short-name" content="single-phase-sinusoidal-pwm">
+    	<meta name="developer-institute" content="IITD">
+    	<meta name="learning-unit" content="SINGLE PHASE IGBT INVERTER UNDER SINUSOIDAL PWM CONTROL">
+    	<meta name="task-name" content="Aim">
+    
+    <!-- For iPhone -->
+    <meta name="msapplication-TileColor" content="#4076e0">
+    <!-- Chrome, Firefox OS and Opera -->
+    <meta name="theme-color" content="#4076e0">
+    <!-- Windows Phone -->
+    <meta name="msapplication-navbutton-color" content="#4076e0">
+    <title>Virtual Labs</title>
+    <link rel="shortcut icon" href="./assets/images/favicon.ico">
+    <link rel="stylesheet" href="./assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../_offline_assets/iitr_vendor/github-markdown-4.0.0.min.css">
+    
+    <link rel="stylesheet" href="./assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="./assets/css/github-markdown.min.css">
+    <link rel="stylesheet" href="./assets/css/vlabs-style.css">
+    <link rel="stylesheet" href="./assets/css/toast.css">
+    <link rel="stylesheet" href="./assets/katex_assets/katex.min.css">
+    
+    <script src="./assets/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/popper-2.5.4.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/bootstrap-5.0.0-beta1.min.js"></script>
+    <script src="../_offline_assets/iitr_vendor/sweetalert2-11.all.min.js"></script>
+    <style>
+      h1 {
+      font-size: 1.8rem;
+      }
+      h2 {
+      font-size: 1.4rem;
+      }
+      h3 {
+      font-size: 1.2rem;
+      }
 
-  <div class="grid">
-    <div class="panel">
-      <h2>1. Inverter Parameters &amp; H-Bridge Topology</h2>
-      <div class="ctrl">
-        <label><span>DC Bus Voltage (V<sub>in</sub>)</span><strong id="lbl-vin">100 V</strong></label>
-        <input type="range" id="sl-vin" min="40" max="220" step="10" value="100">
+      h2, h3 {
+      font-weight: 800;
+      }
+    </style>
+    
+  <link rel="stylesheet" href="../_offline_assets/iitr_vendor/fa62/css/all.min.css"></head>
+  <body class="p-0 container-fluid vlabs-page d-flex flex-column justify-content-between">
+      <!--Google Tag Manager (noscript)-->
+      <!-- offline: gtm noscript removed -->
+      <!--End Google Tag Manager (noscript)-->
+  
+      <header class="vlabs-header sticky-top bg-white">
+        <nav class="p-0 navbar navbar-light d-flex align-items-stretch">
+          
+          <button class="navbar-toggler px-4" type="button" onclick="toggle()">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+      
+          <div class="d-flex justify-content-center">        
+            <a href="https://vlab.co.in" class="navbar-brand">
+              <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+            </a>
+          </div>
+          
+          <div id="headerNavbar" class="d-none border-top flex-grow-1 d-lg-flex align-items-center justify-content-end">
+            <div class="svc-rating-display">
+                <rating-display spreadsheetid="1x12nhpp0QvnsA6x-O1sV4IA9SAbfVsq_wiexWkutOmU" sheetname="Exp-Rating-Clean" columnname="Experiment Short Name" columnvalue="single-phase-sinusoidal-pwm" imagesdirectory="https://virtual-labs.github.io/svc-rating/">
+                </rating-display>
+            </div>      <div class="svc-rating-submit">
+                <rating-submit title="Rate" this="" experiment="">
+                </rating-submit>
+            </div>      <bug-report id="bug-report" title="[BUG REPORT] Single phase IGBT inverter under sinusoidal PWM control" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;IITD&quot;,&quot;expname&quot;:&quot;Single phase IGBT inverter under sinusoidal PWM control&quot;,&quot;labname&quot;:&quot;Power Electronics - 1&quot;,&quot;phase&quot;:&quot;3-ext&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" button_style="border: none; color: #fff; background-color: #288ec8; text-align: center; font-size: 1.05rem; border-radius: 1em;padding: 0.6em 1.2em; margin: 0 10px" position="override" custom_button_class="v-button"></bug-report>
+          </div>
+        </nav>
+      </header>
+      <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main">
+        <div class="row d-flex justify-content-between">
+          <div class="flex-column">
+            
+            <div class="row py-4 px-4 breadcrumbs">
+              <a href="https://www.vlab.co.in/broad-area-electrical-engineering">
+                Electrical Engineering               
+              </a>
+              <span class="mx-2">
+                <i aria-hidden="true" class="fa fa-angle-right"></i>
+              </span>
+              <a href="https://pe1-iitd.vlabs.ac.in"> 
+              Power Electronics - 1
+              </a>
+              <span class="mx-2">
+                <i aria-hidden="true" class="fa fa-angle-right"></i>
+              </span>
+              <a href="https://pe1-iitd.vlabs.ac.in/List of experiments.html">
+              Experiments
+              </a>
+            </div>
+            
+          </div>
+        </div>
+        <div class="row flex-grow-1 d-flex flex-nowrap flex-column flex-lg-row">
+          <div class="modal fade popupmenu" id="popupMenu" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="exampleModalLabel">
+                              <a href="https://vlab.co.in" class="navbar-brand">
+                                  <img src="./assets/images/vlabs-color-small-moe.jpg" alt="vlabs logo" class="vlabs-logo">
+                              </a>
+                          </h5>
+                          <button type="button" class="btn-close align-self-center" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body nav-menu">
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="index.html" class="p-2  current-item ">
+                                      Aim
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="theory.html" class="p-2 ">
+                                      Theory
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="pretest.html" class="p-2 ">
+                                      Pretest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="procedure.html" class="p-2 ">
+                                      Procedure
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="simulation.html" class="p-2 ">
+                                      Simulation
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="posttest.html" class="p-2 ">
+                                      Posttest
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="references.html" class="p-2 ">
+                                      References
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="contributors.html" class="p-2 ">
+                                      Contributors
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                              <div>
+                                  <div class="d-flex nav-menu-body">
+                                      <a href="feedback.html" class="p-2 ">
+                                      Feedback
+                                      </a>
+                                      
+                                  </div>
+                                  <div id="t-" class="collapse">
+                                      <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                                      </div>
+                                  </div>
+                              </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="nav flex-column sidebar nav-menu flex-shrink-0 px-lg-4 align-items-center align-items-lg-start hidden d-none d-lg-flex" id="menu">
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="index.html" class="p-2  current-item ">
+                        Aim
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="theory.html" class="p-2 ">
+                        Theory
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="pretest.html" class="p-2 ">
+                        Pretest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="procedure.html" class="p-2 ">
+                        Procedure
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="simulation.html" class="p-2 ">
+                        Simulation
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="posttest.html" class="p-2 ">
+                        Posttest
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="references.html" class="p-2 ">
+                        References
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="contributors.html" class="p-2 ">
+                        Contributors
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex nav-menu-body">
+                        <a href="feedback.html" class="p-2 ">
+                        Feedback
+                        </a>
+                        
+                    </div>
+                    <div id="t-" class="collapse">
+                        <div class="px-3 d-flex flex-column tasks align-items-center align-items-lg-start">
+                        </div>
+                    </div>
+                </div>
+          </div>          <div class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+            <div class="text-center fix-spacing">
+              <h2 id="single-phase-igbt-inverter-under-sinusoidal-pwm-control">Single phase IGBT inverter under sinusoidal PWM control</h2>
+          
+            </div>
+              <h3 id="study-the-performance-of-a-single-phase-inverter-under-sinusoidal-pwm-control-and-analyze">Study the performance of a single-phase inverter under sinusoidal PWM control and analyze</h3>
+          <h5 id="a-the-ac-load-voltage-waveform-generation">a) The AC load voltage waveform generation,</h5>
+          <h5 id="b-computation-of-fundamental-and-harmonic-components-in-the-pwm-load-voltage-waveform">b) Computation of fundamental and harmonic components in the PWM load voltage waveform,</h5>
+          <h5 id="c-the-fundamental-harmonic-components-and-thd-variation-with-modulation-index">c) The fundamental, harmonic components and THD variation with Modulation Index.</h5>
+          
+          </div>
+          <div class="bug-report-mobile">
+              <bug-report id="bug-report" title="[BUG REPORT] Single phase IGBT inverter under sinusoidal PWM control" page-type="text" context-info="{&quot;organisation&quot;:&quot;Virtual Labs&quot;,&quot;developer_institute&quot;:&quot;IITD&quot;,&quot;expname&quot;:&quot;Single phase IGBT inverter under sinusoidal PWM control&quot;,&quot;labname&quot;:&quot;Power Electronics - 1&quot;,&quot;phase&quot;:&quot;3-ext&quot;}" checkbox-json="{&quot;text&quot;:[&quot;Insufficient Content&quot;],&quot;video&quot;:[&quot;Insufficient Content&quot;],&quot;assesment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;assessment&quot;:[&quot;Incorrect Options&quot;,&quot;Incorrect Answer&quot;,&quot;Incorrect Question&quot;],&quot;simulation&quot;:[&quot;Simulation Not Working&quot;,&quot;Incorrect Results/Observations&quot;,&quot;Insufficient/Incorrect Instructions&quot;],&quot;DEFAULT&quot;:[&quot;Page Not Loading&quot;,&quot;Content Not Visible&quot;,&quot;Incorrect Content&quot;]}" position="override" button_style="
+                          position: fixed; 
+                          bottom: 20px;
+                          right: 20px;
+                          z-index: 1;
+                          font-size: 0;
+                          padding: 25px;
+                          border-radius: 50%;
+                          border: none;
+                          background-color: #0fc0ff;
+                          background-image: url(data:image/png;base64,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);
+                          background-repeat: no-repeat;
+                          background-position: center;
+                          background-size: 30px;
+                          filter: invert(1);">
+              </bug-report>
+          </div>        </div>
       </div>
-      <div class="ctrl">
-        <label><span>Modulation Index (M = V<sub>r</sub>/V<sub>c</sub>)</span><strong id="lbl-m">0.80</strong></label>
-        <input type="range" id="sl-m" min="0.2" max="1.0" step="0.1" value="0.8">
-      </div>
-      <div class="ctrl">
-        <label><span>Carrier Frequency Ratio (m<sub>f</sub> = f<sub>c</sub>/f<sub>o</sub>)</span><strong id="lbl-mf">16 (fc = 800 Hz)</strong></label>
-        <input type="range" id="sl-mf" min="6" max="24" step="2" value="16">
-      </div>
-      <div class="ctrl">
-        <label><span>LC Output Filter</span><strong id="lbl-filt">ON (Smooth Sine)</strong></label>
-        <input type="checkbox" id="chk-filt" checked> Enable LC Filter (L = 15 mH, C = 10 &mu;F)
-      </div>
+      <footer class="text-light pt-2 vlabs-footer d-flex flex-column">
+        <div class="row px-5 mx-0">
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Community Links</span>
+            <a href="https://www.sakshat.ac.in/" class="text-light">Sakshat Portal</a>
+            <a href="http://outreach.vlabs.ac.in/" class="text-light">Outreach Portal</a>
+            <a href="https://vlab.co.in/faq" class="text-light">FAQ: Virtual Labs</a>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Contact Us</span>
+            <span> Phone: General Information: 011-26582050 </span>
+            <span> Email: support@vlabs.ac.in </span>
+          </div>
+          <div class="col d-flex flex-column">
+            <span class="font-weight-bold vlabs-footer-sect-name pb-2 mb-3">Follow Us</span>
+            <div class="social-links">
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #55acee;" href="https://twitter.com/TheVirtualLabs">
+      	  <i class="fab fa-twitter"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159983871/">
+      	  <i class="fab fa-facebook"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #e52d27;" href="https://www.youtube.com/watch?v=asxRaOgk6a0">
+      	  <i class="fab fa-youtube"></i>
+      	</a>
+      	<a class="p-2 mt-1 mr-2 d-inline-flex justify-content-center align-items-center" style="background: #2867B2;" href="https://in.linkedin.com/in/virtual-labs-008ba9136">
+      	  <i class="fab fa-linkedin"></i>
+      	</a>
+            </div>
+          </div>
+        </div>
+        <div class="m-0 py-2 text-center" style="font-family: &quot;Open Sans&quot;, sans-serif; background: #212121;">
+          <a class="text-primary font-weight-bold" href="https://www.gnu.org/licenses/agpl-3.0.en.html"> AGPL 3.0 </a>
+          &nbsp;&amp;&nbsp;
+          <a class="text-primary font-weight-bold" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"> Creative Commons (CC BY-NC-SA 4.0) </a>
+        </div>
+      </footer>
+    <script src="./assets/js/toggleSidebar.js"></script>
+    <script src="./assets/js/event-handler.js"></script>
 
-      <canvas id="bridge-canvas" width="520" height="205" style="margin-top:8px;"></canvas>
 
-      <div class="kpis">
-        <div class="kpi"><div class="lbl">Fundamental V<sub>1(rms)</sub></div><div class="val" id="k-v1">56.57 V</div></div>
-        <div class="kpi"><div class="lbl">Filtered THD (%)</div><div class="val" id="k-thd">2.10 %</div></div>
-        <div class="kpi"><div class="lbl">Pulses / Half-Cycle</div><div class="val" id="k-p">8</div></div>
-      </div>
-    </div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register("sw.js");
+        });
+      }
+    </script>
+  
 
-    <div class="panel">
-      <h2>2. Waveforms: Reference vs Carrier, SPWM V<sub>o</sub>, Filtered Load &amp; Harmonics</h2>
-      <canvas id="scope-canvas" width="660" height="260" style="margin-bottom:10px;"></canvas>
-      <canvas id="fft-canvas" width="660" height="125"></canvas>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>3. Observation Table — Fundamental Output &amp; THD vs Modulation Index (M)</h2>
-    <table id="obs-tbl">
-      <thead>
-        <tr><th>S.No</th><th>Control Mode</th><th>V<sub>in</sub> (V)</th><th>Mod. Index (M)</th><th>m<sub>f</sub></th><th>V<sub>1(rms)</sub> = M&middot;V<sub>in</sub>/&radic;2 (V)</th><th>THD (%)</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div>
-
-<script>
-const $ = (id) => document.getElementById(id);
-let pwmMode = 'spwm';
-const rows = [];
-
-function getState() {
-  const vin = parseFloat($('sl-vin').value);
-  const M = parseFloat($('sl-m').value);
-  const mf = parseInt($('sl-mf').value, 10);
-  const filt = $('chk-filt').checked;
-  const v1rms = (pwmMode === 'spwm') ? (M * vin) / Math.SQRT2 : vin * Math.sqrt(M);
-  const baseThd = (pwmMode === 'spwm') ? (1.8 + (1.0 - M) * 5.0) * (16 / mf) : (14.0 + (1.0 - M) * 18.0);
-  const thd = filt ? baseThd : baseThd * 9.5 + 28;
-  return { vin, M, mf, filt, v1rms, thd };
-}
-
-function drawBridge(s) {
-  const cv = $('bridge-canvas'), ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-  // Rails
-  ctx.beginPath(); ctx.moveTo(90, 30); ctx.lineTo(420, 30); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(90, 175); ctx.lineTo(420, 175); ctx.stroke();
-  // DC source
-  ctx.strokeStyle = '#fbbf24';
-  ctx.beginPath(); ctx.moveTo(90, 30); ctx.lineTo(90, 175); ctx.stroke();
-  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Consolas';
-  ctx.fillText(`+Vin (${s.vin}V)`, 14, 105);
-  // Legs
-  [200, 340].forEach(x => {
-    ctx.strokeStyle = '#94a3b8';
-    ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x, 175); ctx.stroke();
-  });
-  // Switches S1..S4
-  const sw = [
-    { x:200, y:65, lbl:'S1', on:true }, { x:200, y:140, lbl:'S4', on:false },
-    { x:340, y:65, lbl:'S3', on:false }, { x:340, y:140, lbl:'S2', on:true }
-  ];
-  sw.forEach(q => {
-    ctx.fillStyle = q.on ? '#059669' : '#1e293b';
-    ctx.strokeStyle = q.on ? '#34d399' : '#64748b';
-    ctx.fillRect(q.x - 18, q.y - 14, 36, 28);
-    ctx.strokeRect(q.x - 18, q.y - 14, 36, 28);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Consolas';
-    ctx.fillText(q.lbl, q.x - 7, q.y + 4);
-  });
-  // Load branch a-b
-  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(200, 102); ctx.lineTo(340, 102); ctx.stroke();
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(235, 86, 70, 32); ctx.strokeRect(235, 86, 70, 32);
-  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px Consolas';
-  ctx.fillText(s.filt ? 'LC + R' : 'R Load', 248, 106);
-  ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Segoe UI';
-  ctx.fillText('State 1: S1,S2 ON (+Vin) | State 2: S3,S4 ON (−Vin) | State 3/4: Zero (0V)', 48, 196);
-}
-
-function drawScope(s) {
-  const cv = $('scope-canvas'), ctx = cv.getContext('2d');
-  const w = cv.width, h = cv.height;
-  ctx.clearRect(0, 0, w, h);
-  const topH = 95, botY = 185, ampH = 62;
-  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(35, topH / 2 + 12); ctx.lineTo(w - 10, topH / 2 + 12); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(35, botY); ctx.lineTo(w - 10, botY); ctx.stroke();
-
-  const plotW = w - 50, N = 500;
-  // Triangle carrier
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  for (let i = 0; i <= N; i++) {
-    const th = (i / N) * 2 * Math.PI;
-    const cyc = (th / (2 * Math.PI)) * s.mf;
-    const frac = cyc - Math.floor(cyc);
-    const tri = 1 - 4 * Math.abs(frac - 0.5);
-    const x = 35 + (i / N) * plotW;
-    const y = (topH / 2 + 12) - tri * 34;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  // Reference Vr
-  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let i = 0; i <= N; i++) {
-    const th = (i / N) * 2 * Math.PI;
-    const ref = (pwmMode === 'spwm') ? s.M * Math.sin(th) : (Math.sin(th) >= 0 ? s.M : -s.M);
-    const x = 35 + (i / N) * plotW;
-    const y = (topH / 2 + 12) - ref * 34;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  // Unipolar SPWM pulse train
-  ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  for (let i = 0; i <= N; i++) {
-    const th = (i / N) * 2 * Math.PI;
-    const cyc = (th / (2 * Math.PI)) * s.mf;
-    const frac = cyc - Math.floor(cyc);
-    const tri = 1 - 4 * Math.abs(frac - 0.5);
-    const ref = (pwmMode === 'spwm') ? s.M * Math.sin(th) : (Math.sin(th) >= 0 ? s.M : -s.M);
-    const legA = ref > tri ? 1 : 0;
-    const legB = (-ref) > tri ? 1 : 0;
-    const vo = legA - legB; // +1, 0, -1
-    const x = 35 + (i / N) * plotW;
-    const y = botY - vo * ampH;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  // Filtered fundamental sine
-  if (s.filt) {
-    ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const th = (i / N) * 2 * Math.PI;
-      const v = s.M * Math.sin(th);
-      const x = 35 + (i / N) * plotW;
-      const y = botY - v * ampH;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-  ctx.font = '11px Consolas';
-  ctx.fillStyle = '#fbbf24'; ctx.fillText(`Top: Reference Vr (M=${s.M.toFixed(1)}) vs Triangle Vc (mf=${s.mf})`, 40, 14);
-  ctx.fillStyle = '#a78bfa'; ctx.fillText(`Bottom Violet: Unipolar PWM (+Vin / 0 / -Vin)`, 40, 114);
-  if (s.filt) { ctx.fillStyle = '#00e676'; ctx.fillText(`Green: Filtered AC Load Output (V1rms = ${s.v1rms.toFixed(2)}V)`, 355, 114); }
-}
-
-function drawFFT(s) {
-  const cv = $('fft-canvas'), ctx = cv.getContext('2d');
-  const w = cv.width, h = cv.height;
-  ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(35, h - 22); ctx.lineTo(w - 15, h - 22); ctx.stroke();
-  const harmonics = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
-  const mags = harmonics.map(n => {
-    if (n === 1) return 100;
-    if (pwmMode === 'upwm') return Math.max(1, (100 / n) * (s.filt ? 0.35 : 0.9));
-    // SPWM pushes harmonics around mf
-    const dist = Math.abs(n - s.mf);
-    const raw = dist <= 2 ? 28 : 2.5;
-    return s.filt ? raw * (1 / (1 + (n / 4) ** 2)) : raw;
-  });
-  const bw = (w - 70) / harmonics.length;
-  harmonics.forEach((n, idx) => {
-    const barH = (mags[idx] / 100) * (h - 42);
-    const x = 45 + idx * bw;
-    ctx.fillStyle = n === 1 ? '#10b981' : '#f59e0b';
-    ctx.fillRect(x, h - 22 - barH, bw * 0.55, barH);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Consolas';
-    ctx.fillText(`h${n}`, x + 3, h - 7);
-  });
-  ctx.fillStyle = '#38bdf8'; ctx.font = '11px Consolas';
-  ctx.fillText(`Harmonic Spectrum (h1 = 100% Fundamental | THD = ${s.thd.toFixed(2)}%)`, 42, 14);
-}
-
-function update() {
-  const s = getState();
-  $('lbl-vin').textContent = `${s.vin} V`;
-  $('lbl-m').textContent = s.M.toFixed(2);
-  $('lbl-mf').textContent = `${s.mf} (fc = ${s.mf * 50} Hz)`;
-  $('lbl-filt').textContent = s.filt ? 'ON (Smooth Sine)' : 'OFF (Raw PWM)';
-  $('k-v1').textContent = `${s.v1rms.toFixed(2)} V`;
-  $('k-thd').textContent = `${s.thd.toFixed(2)} %`;
-  $('k-p').textContent = `${Math.round(s.mf / 2)}`;
-  drawBridge(s); drawScope(s); drawFFT(s);
-}
-
-function renderTable() {
-  $('obs-tbl').querySelector('tbody').innerHTML = rows.map((r, i) => `<tr>
-    <td>${i+1}</td><td>${r.mode}</td><td>${r.vin}</td><td>${r.M.toFixed(1)}</td><td>${r.mf}</td>
-    <td>${r.v1rms.toFixed(2)}</td><td>${r.thd.toFixed(2)}</td>
-  </tr>`).join('');
-}
-
-function recordCurrent() {
-  const s = getState();
-  rows.push({ mode: pwmMode === 'spwm' ? 'Unipolar SPWM' : 'Multiple UPWM', ...s });
-  renderTable();
-}
-
-$('btn-spwm').addEventListener('click', () => { pwmMode = 'spwm'; $('btn-spwm').classList.add('active'); $('btn-upwm').classList.remove('active'); update(); });
-$('btn-upwm').addEventListener('click', () => { pwmMode = 'upwm'; $('btn-upwm').classList.add('active'); $('btn-spwm').classList.remove('active'); update(); });
-$('btn-record').addEventListener('click', recordCurrent);
-$('btn-clear').addEventListener('click', () => { rows.length = 0; renderTable(); });
-$('btn-preset').addEventListener('click', () => {
-  rows.length = 0;
-  pwmMode = 'spwm'; $('btn-spwm').classList.add('active'); $('btn-upwm').classList.remove('active');
-  $('sl-vin').value = '100'; $('chk-filt').checked = true; $('sl-mf').value = '16';
-  [0.4, 0.6, 0.8].forEach(m => {
-    $('sl-m').value = String(m);
-    update();
-    recordCurrent();
-  });
-});
-
-['sl-vin','sl-m','sl-mf','chk-filt'].forEach(id => $(id).addEventListener('input', update));
-update();
-</script>
-
-<script src="/_autopilot/auto-runner.js"></script>
-</body>
-</html>
+</body></html>
