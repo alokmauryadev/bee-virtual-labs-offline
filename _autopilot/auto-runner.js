@@ -1062,19 +1062,20 @@
       ["breadbutton", "supplybutton", "resistancebutton", "ledbutton"].forEach(clickEl);
       await sleep(Math.max(80, stepDelay));
 
-      const ledOrderSer = shuffle(["led21", "led22", "led23"]);
-      const rSer = pickOne([true, false]) ? ["R21_A01", "R21_B01"] : ["R21_B01", "R21_A01"];
+      const ledOrderSer = ["led21", "led22", "led23"];
+      const rPad = pickOne(["01", "02"]);
+      const lPad = pickOne(["01", "02"]);
       await wireEpPairs([
-        [findEp("supply2", "VCC"), findEp("R21", rSer[0])],
-        [findEp("R21", rSer[1]), findEp(ledOrderSer[0], ledOrderSer[0] + "_A01")],
-        [findEp(ledOrderSer[0], ledOrderSer[0] + "_C01"), findEp(ledOrderSer[1], ledOrderSer[1] + "_A01")],
-        [findEp(ledOrderSer[1], ledOrderSer[1] + "_C01"), findEp(ledOrderSer[2], ledOrderSer[2] + "_A01")],
-        [findEp(ledOrderSer[2], ledOrderSer[2] + "_C01"), findEp("supply2", "GND")],
+        [findEp("supply2", "VCC"), findEp("R21", "R21_A" + rPad)],
+        [findEp("R21", "R21_B" + rPad), findEp("led21", "led21_A" + lPad)],
+        [findEp("led21", "led21_C" + lPad), findEp("led22", "led22_A" + lPad)],
+        [findEp("led22", "led22_C" + lPad), findEp("led23", "led23_A" + lPad)],
+        [findEp("led23", "led23_C" + lPad), findEp("supply2", "GND")],
       ], "Series", 25, 45);
       clickEl("check");
-      logHud(`Series OK (Order: ${ledOrderSer.join("->")})`, 90);
+      logHud(`Series OK (R21 -> L1 -> L2 -> L3)`, 90);
       if (stage === "series") {
-        setStatus(`Completed: Breadboard Series LEDs (${ledOrderSer.join(" -> ")})!`, 100);
+        setStatus(`Completed: Breadboard Series LEDs (L1 -> L2 -> L3)!`, 100);
         return;
       }
       await sleep(stepDelay);
@@ -1089,29 +1090,44 @@
       ["breadbutton3", "supplybutton3", "resistancebutton3", "ledbutton3"].forEach(clickEl);
       await sleep(Math.max(80, stepDelay));
 
-      const pTopRow = pickFresh("bb_par_top", ["row1", "row2", "row3", "row4"]);
-      const pBotRow = pickFresh("bb_par_bot", ["row5", "row6", "row7", "row8"]);
-      const pTopEps = shuffle(findRowEps("board3", pTopRow));
-      const pBotEps = shuffle(findRowEps("board3", pBotRow));
-      const ledPar = shuffle(["led31", "led32", "led33"]);
-      const resPar = ["R31", "R32", "R33"];
-      const parFlip = pickFresh("bb_par_flip", [false, true]);
+      const findEpByName = (divId, epName) => findEp(divId, epName);
+      const useRow2 = pickFresh("bb_par_top_row", ["row1", "row2"]) === "row2";
+      const useRow6 = pickFresh("bb_par_bot_row", ["row5", "row6"]) === "row6";
+      const tOff = useRow2 ? 25 : 0;   // row1: r1..r25, row2: r26..r50
+      const trOff = useRow2 ? 75 : 50; // row3: r51..r75, row4: r76..r100
+      const bOff = useRow6 ? 125 : 100; // row5: r101..r125, row6: r126..r150
+      const brOff = useRow6 ? 175 : 150; // row7: r151..r175, row8: r176..r200
+      const hole = (n) => findEpByName("board3", "r" + n);
+      const rPad = pickOne(["01", "02"]);
+      const lPad = pickOne(["01", "02"]);
 
       const parWires = [
-        [findEp("supply3", "VCC"), pTopEps[0]],
-        [findEp("supply3", "GND"), pBotEps[0]],
+        // Supply to left power rails
+        [findEp("supply3", "VCC"), hole(tOff + 3)],
+        [findEp("supply3", "GND"), hole(bOff + 4)],
+        // Bridge center split gap between left & right power rails
+        [hole(tOff + 24), hole(trOff + 2)],
+        [hole(bOff + 24), hole(brOff + 2)],
+        // Branch 1: R31 + led31 (left section)
+        [hole(tOff + 6), findEp("R31", "R31_A" + rPad)],
+        [findEp("R31", "R31_B" + rPad), findEp("led31", "led31_A" + lPad)],
+        [findEp("led31", "led31_C" + lPad), hole(bOff + 10)],
+        // Branch 2: R32 + led32 (middle section)
+        [hole(tOff + 17), findEp("R32", "R32_A" + rPad)],
+        [findEp("R32", "R32_B" + rPad), findEp("led32", "led32_A" + lPad)],
+        [findEp("led32", "led32_C" + lPad), hole(bOff + 21)],
+        // Branch 3: R33 + led33 (right section)
+        [hole(trOff + 5), findEp("R33", "R33_A" + rPad)],
+        [findEp("R33", "R33_B" + rPad), findEp("led33", "led33_A" + lPad)],
+        [findEp("led33", "led33_C" + lPad), hole(brOff + 10)],
       ];
-      for (let k = 0; k < 3; k++) {
-        const r = resPar[k], l = ledPar[k];
-        parWires.push([pTopEps[k + 1], findEp(r, r + (parFlip ? "_B01" : "_A01"))]);
-        parWires.push([findEp(r, r + (parFlip ? "_A01" : "_B01")), findEp(l, l + "_A01")]);
-        parWires.push([findEp(l, l + "_C01"), pBotEps[k + 1]]);
-      }
       await wireEpPairs(parWires, "Parallel", 35, 50);
       clickEl("check");
-      logHud(`Parallel OK (${pTopRow}/${pBotRow})`, 95);
+      const topLbl = useRow2 ? "row2+row4" : "row1+row3";
+      const botLbl = useRow6 ? "row6+row8" : "row5+row7";
+      logHud(`Parallel OK (${topLbl} / ${botLbl})`, 95);
       if (stage === "parallel") {
-        setStatus(`Completed: Breadboard Parallel LEDs (${pTopRow}/${pBotRow})!`, 100);
+        setStatus(`Completed: Breadboard Parallel LEDs (${topLbl} / ${botLbl})!`, 100);
         return;
       }
       await sleep(stepDelay);
