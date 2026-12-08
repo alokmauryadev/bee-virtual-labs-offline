@@ -3087,101 +3087,104 @@
     },
     {
       num: 16,
-      title: "Basics of Breadboard (Series, Parallel & IC 7432)",
+      title: "Basics of Breadboard (Series & Parallel)",
       variants: [
         {
-          aim: "To understand internal breadboard bus connections and verify Series LED, Parallel LED, and IC 7432 OR gate.",
-          apparatus: "Breadboard, +5 V DC Supply, 220 Ω Resistors, 3× LEDs, IC 7432, Switches A & B.",
+          aim: "To study internal breadboard connections and construct Series and Parallel LED circuits.",
+          apparatus: "Solderless Breadboard, +5 V DC Supply, Current-Limiting Resistors (R), 3× LEDs, Connecting Wires.",
           theory: [
-            "A solderless breadboard uses hidden spring-clip strips: top and bottom power rails run horizontally to distribute +5 V and GND, while middle terminal strips (a–e and f–j) connect vertically in 5-hole columns split by a central trench.",
-            "Series LEDs share the same current through one resistor and three LEDs; parallel LEDs connect three separate (R + LED) branches across the +5 V and GND rails. Straddling 14-pin IC 7432 across the center groove (Pin 14 = +5 V, Pin 7 = GND) implements OR logic Y = A + B."
+            "A solderless breadboard enables circuit prototyping without soldering using internal spring-clip metal strips. The top and bottom power rails (+ and −) are connected horizontally (with a center split), while the middle terminal strips (rows a–e and f–j) are connected vertically in 5-hole columns separated by a central groove.",
+            "In a Series LED circuit, one resistor and three LEDs are wired end-to-end across distinct vertical columns so the same current flows through every LED. In a Parallel LED circuit, three separate (R + LED) branches are connected across the +5 V and GND power rails so each branch receives the full +5 V independently."
           ],
           formulae: [
-            "Rails: Horizontal   |   Terminal Strips: Vertical (5 holes)",
-            "IC 7432 OR Gate: Y = A + B   (Pin 14 = Vcc, Pin 7 = GND)"
+            "Power Rails (+/−): Horizontal   |   Terminal Strips: Vertical (5 holes)",
+            "Series: I_total = I1 = I2 = I3,  Vs = V_R + V_L1 + V_L2 + V_L3",
+            "Parallel: V_branch = +5 V,  I_total = I1 + I2 + I3"
           ],
           procedure: [
-            "Series Tab: Wire +5 V -> R -> LED1 -> LED2 -> LED3 -> GND across separate columns.",
-            "Parallel Tab: Power horizontal rails and wire 3 parallel (R + LED) branches.",
-            "IC 7432 Tab: Mount IC across center gap, connect Vcc/GND, inputs A/B, and output LED.",
-            "Test inputs (0,0), (0,1), (1,0), (1,1) and verify OR truth table."
+            "Inspect horizontal power rails and vertical 5-hole terminal columns on the breadboard.",
+            "Series Mode: Wire +5 V -> R -> LED1 -> LED2 -> LED3 -> GND across separate columns and click Check.",
+            "Parallel Mode: Feed +5 V and GND to the top and bottom horizontal rails (bridging the center split).",
+            "Connect three separate (R + LED) branches between the +5 V and GND rails and verify all LEDs glow."
           ],
-          notes: "IC 7432 Truth Table: Y = 0 only when A = 0 and B = 0; Y = 1 for all other cases.",
+          notes: "Each LED requires its own series resistor in parallel mode; never place both LED leads in the same 5-hole vertical column.",
           precautions: [
-            "Never plug both leads of one component into the same 5-hole vertical column.",
-            "Always place DIP ICs across the central insulating trench."
+            "Never insert both leads of a resistor or LED into the same 5-hole vertical column (shorts the part).",
+            "Observe LED polarity (Anode '+' toward +5 V, Cathode '−' toward GND) and include limiting resistors."
           ],
-          result: "Verified breadboard continuity, Series/Parallel LED circuits, and IC 7432 OR gate truth table (0, 1, 1, 1)."
+          result: "Verified breadboard continuity and assembled working Series and Parallel LED circuits."
         },
         {
-          aim: "Study of breadboard layout through Series/Parallel LED wiring and IC 7432 logic testing.",
-          apparatus: "Solderless Breadboard, +5 V Supply, Resistors, LEDs, Quad OR IC 7432, Logic Switches.",
+          aim: "Study of breadboard layout through Series and Parallel LED wiring verification.",
+          apparatus: "Breadboard, +5 V Regulated DC Source, Resistors (R1–R3), 3× Green LEDs, Jumper Wires.",
           theory: [
-            "Knowing which breadboard holes are internally shorted prevents accidental short circuits. Long outer bus strips carry power horizontally, whereas short inner columns link component leads vertically without soldering.",
-            "In series, total voltage divides across LEDs with single current; in parallel, each branch gets full +5 V independently. Using one gate of IC 7432 (e.g., pins 1,2 -> 3) lights the output LED whenever either input A or B is HIGH."
+            "Understanding internal breadboard routing avoids short circuits during rapid prototyping. Outer bus lines carry supply voltage horizontally across left and right halves, whereas inner 5-pin vertical slots interconnect component leads.",
+            "Wiring three LEDs in series forces identical current through one shared path, causing source voltage to divide across R and the three LEDs. Wiring three (R + LED) branches in parallel gives every branch equal +5 V potential, so one open branch does not turn off the others."
           ],
           formulae: [
-            "Series: I_total = I1 = I2 = I3   |   Parallel: V1 = V2 = V3 = +5 V",
-            "OR Logic: Y = A + B"
+            "Series Current: I = (Vs − 3·V_LED) / R",
+            "Parallel Branch Current: I_k = (Vs − V_LED) / R_k"
           ],
           procedure: [
-            "Build the Series LED circuit and check that all three LEDs glow.",
-            "Build the Parallel LED circuit using top (+5 V) and bottom (GND) rails.",
-            "Wire IC 7432 with Pin 14 (+5 V), Pin 7 (GND), inputs A/B, and 220 Ω + LED output.",
-            "Toggle A and B across all 4 combinations and verify the truth table."
+            "Place breadboard, +5 V supply, resistor(s), and LEDs onto the Series workspace.",
+            "Wire +5 V -> R -> L1 -> L2 -> L3 -> GND in sequence and verify illumination.",
+            "Switch to Parallel mode, wire +5 V and GND to top/bottom power rails, and jumper the split rail gap.",
+            "Wire branches R1-L1, R2-L2, and R3-L3 between the rails and confirm all three LEDs light up."
           ],
-          notes: "Gate pins on 7432: G1 (1,2->3), G2 (4,5->6), G3 (9,10->8), G4 (12,13->11).",
+          notes: "If the left and right halves of the top/bottom power rails have a center break, bridge them with a jumper wire.",
           precautions: [
-            "Always include a series resistor with LEDs on +5 V to prevent burnout.",
-            "Verify LED anode/cathode and IC notch orientation."
+            "Always connect a current-limiting resistor in series with LEDs powered from +5 V.",
+            "Check anode (+) and cathode (−) orientation on every LED before clicking Check Connection."
           ],
-          result: "Assembled Series, Parallel, and IC 7432 OR gate circuits and verified truth table (0, 1, 1, 1)."
+          result: "Successfully constructed and verified Series and Parallel LED circuits on the solderless breadboard."
         },
         {
-          aim: "To verify Series, Parallel, and 2-input OR Gate (IC 7432) circuits on a solderless breadboard.",
-          apparatus: "Breadboard, 5 V Supply, Limiting Resistors, 3 LEDs, IC 7432, Input Switches.",
+          aim: "To verify Series and Parallel LED network behaviour on a solderless prototype board.",
+          apparatus: "Prototype Breadboard, 5 V DC Supply, Limiting Resistors, 3× LEDs, Hookup Wires.",
           theory: [
-            "Breadboards separate prototyping into horizontal supply buses and 5-pin vertical node groups divided by an IC valley. Placing a DIP chip across the valley keeps opposing pins electrically isolated.",
-            "Connecting three LEDs in series chains anode-to-cathode across distinct columns; connecting them in parallel places each resistor-LED pair between the +5 V and GND rails. IC 7432 outputs HIGH (LED ON) if A = 1, B = 1, or both."
+            "A breadboard separates supply distribution from component wiring: continuous edge rails distribute +5 V and Ground horizontally, while central rows (a–e and f–j) tie groups of 5 holes vertically across an insulating center channel.",
+            "In the series configuration, components chain sequentially from +5 V to GND so total resistance limits a single loop current. In the parallel configuration, each resistor-LED pair forms an independent path across the power rails, delivering higher brightness and independent branch operation."
           ],
           formulae: [
-            "OR Gate Output: Y = 0 (0,0),  1 (0,1),  1 (1,0),  1 (1,1)"
+            "Series: V_total = V1 + V2 + V3 + V_R",
+            "Parallel: V1 = V2 = V3 = +5 V   |   I_supply = I1 + I2 + I3"
           ],
           procedure: [
-            "Wire Series LEDs across separate vertical strips and click Check.",
-            "Wire Parallel LEDs using horizontal +5 V and GND buses and click Check.",
-            "Connect IC 7432 power (14, 7), gate inputs (A, B), and output LED via R.",
-            "Verify all 4 truth-table states."
+            "Select Series mode, place components, and wire +5 V through R and L1–L3 back to GND.",
+            "Click Check Connection to verify all three series LEDs glow.",
+            "Select Parallel mode and energize the horizontal +5 V and GND power rails.",
+            "Wire R1->L1, R2->L2, and R3->L3 cleanly across the +5 V and GND rails and verify."
           ],
-          notes: "If both LED legs share one 5-hole vertical strip, the LED is shorted and stays dark.",
+          notes: "Putting two pins of any component in the same vertical 5-hole strip shorts it out and keeps the LED dark.",
           precautions: [
-            "Keep Pin 14 (+5 V) and Pin 7 (GND) wired correctly on IC 7432.",
-            "Use current-limiting resistors for every LED branch."
+            "Keep resistor leads in distinct vertical columns.",
+            "Verify supply polarity (+5 V to top rail, COM/GND to bottom rail) before testing."
           ],
-          result: "Successfully verified breadboard Series, Parallel, and IC 7432 OR gate operation."
+          result: "Confirmed Series (common current) and Parallel (common +5 V rail) LED operation on the breadboard."
         },
         {
-          aim: "Experimental familiarisation with breadboard rails, LED networks, and IC 7432 OR logic.",
-          apparatus: "Breadboard, +5 V DC Source, Resistors, LEDs, IC 7432 DIP Chip, Switches.",
+          aim: "Experimental familiarisation with breadboard buses and Series/Parallel LED connections.",
+          apparatus: "Solderless Breadboard, +5 V Power Supply, Three Resistors, Three LEDs, Jumper Leads.",
           theory: [
-            "Rapid circuit testing relies on breadboard spring contacts: continuous horizontal power rails feed supply/ground along the edges, while 5-hole vertical groups interconnect components in the center.",
-            "Wiring LEDs in series forces equal current through every diode, while parallel branches share +5 V across independent paths. Powering IC 7432 across the central trench enables testing digital OR behaviour Y = A + B."
+            "Protoboard sockets hide spring-metal strips beneath the plastic grid: outer rows run horizontally as power buses, while inner 5-hole columns run vertically up to the central trench so component pins can interconnect cleanly.",
+            "Connecting three LEDs in series passes one common current along a single loop from +5 V to COM. Connecting three resistor-LED branches in parallel places all branches directly across the +5 V and GND rails, keeping voltage uniform across every branch."
           ],
           formulae: [
-            "Y = A + B   |   Vcc = Pin 14 (+5 V),  GND = Pin 7 (0 V)"
+            "Series: I_L1 = I_L2 = I_L3   |   Parallel: V_branch = Vs (+5 V)",
+            "1 / R_eq(parallel) = 1/R1 + 1/R2 + 1/R3"
           ],
           procedure: [
-            "Complete Series LED wiring across distinct vertical columns and verify.",
-            "Complete Parallel LED wiring from +5 V rail to GND rail and verify.",
-            "Mount IC 7432 across the center groove, wire any gate (1–4) + LED, and test.",
-            "Record and validate truth table outputs for (0,0), (0,1), (1,0), (1,1)."
+            "Assemble the Series LED circuit (+5 V -> R -> L1 -> L2 -> L3 -> GND) and verify.",
+            "Switch to Parallel mode and place the breadboard, supply, 3 resistors, and 3 LEDs.",
+            "Connect +5 V to the upper power rail and COM to the lower power rail (bridging left/right rails).",
+            "Wire each branch (R1-L1, R2-L2, R3-L3) from +5 V rail to GND rail and test."
           ],
-          notes: "Truth Table: (0,0)->0, (0,1)->1, (1,0)->1, (1,1)->1.",
+          notes: "Parallel branches draw 3× the single-branch current from the 5 V supply, while series shares one current.",
           precautions: [
-            "Straddle IC 7432 across the center divider so opposing pins never short.",
-            "Check resistor placement in series with every LED."
+            "Never connect an LED across +5 V and GND without a series limiting resistor.",
+            "Match each resistor cleanly with its own LED branch to avoid crossing wires."
           ],
-          result: "Verified breadboard connections, Series/Parallel LEDs, and IC 7432 OR truth table."
+          result: "Verified internal breadboard bus layout and tested both Series and Parallel LED circuits."
         }
       ]
     }

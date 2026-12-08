@@ -218,12 +218,12 @@ window.BEE_PRACTICALS = [
     modes: [
       { id: "series", shortLabel: "BB Series", core: true, label: "IITR VLab: Breadboard Series LED Circuit", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=series" },
       { id: "parallel", shortLabel: "BB Parallel", core: true, label: "IITR VLab: Breadboard Parallel LED Circuit", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=parallel" },
-      { id: "ic7432", shortLabel: "IC 7432 OR", core: true, label: "IITR VLab: Breadboard IC 7432 OR Gate + Truth Table", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=ic7432" },
+      { id: "ic7432", shortLabel: "IC 7432 OR", core: false, label: "IITR VLab: Breadboard IC 7432 OR Gate + Truth Table", url: "/exp-21-breadboard-basics/simulation/index.html?autorun=1&exp=16&stage=ic7432" },
       { id: "proc", shortLabel: "Procedure", core: false, label: "IITR VLab: Procedure & Diagrams", url: "/exp-21-breadboard-basics/procedure.html" },
       { id: "wrap", shortLabel: "Wrapper", core: false, label: "IITR VLab: Full Nav + Simulation Wrapper", url: "/exp-21-breadboard-basics/simulation.html?autorun=1&exp=16" },
       { id: "falstad", shortLabel: "Falstad", core: false, label: "Falstad: Breadboard 5V + 330Ω + LED Circuit", url: "/falstad/circuitjs.html?startCircuit=bee_16_breadboard_led.txt&autorun=1&exp=16" },
       { id: "studio", shortLabel: "Studio", core: false, label: "Custom Breadboard Continuity Studio (Backup)", url: "/exp-21-breadboard-basics/studio.html?autorun=1&exp=16" }
     ],
-    summary: "Runs Series LEDs, Parallel LEDs, and IC 7432 OR Gate in 3 separate tabs so each breadboard circuit stays live."
+    summary: "Runs Series LEDs and Parallel LEDs in 2 separate tabs so both breadboard circuits stay live."
   }
 ];
